@@ -1,4 +1,4 @@
-# Thakaan — project guide for Claude
+# Thakaan — project guide
 
 Thakaan (थकान) is an on-device, offline Android app (Kotlin + Compose) for the iQOO 15 that turns an outdoor worker's phone into a personal heat-strain guardian: it senses body, brain and sun, fuses them into one Strain Score (TSS), and routes the worker to shade and water (Chhaya Route) before heat takes them down. Built by a 3-person team for the 48-hour iQOO Hackathon 2026 Grand Finale (Bengaluru, 9 to 11 Oct).
 
@@ -46,7 +46,7 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 ## Working rules
 
 - **Golden rule:** do not start a ticket until its blockers pass their own Test. "Mostly works" is not done. Tickets are in strict dependency order (`Blocked by` only points lower).
-- Work one ticket at a time with `/ticket <n>`; it loads the ticket, checks blockers, builds, runs the ticket's Test, and ticks `docs/TICKETS.md`.
+- Work one ticket at a time: load the ticket, check its blockers, build, run the ticket's Test, and tick `docs/TICKETS.md`.
 - Priority: 🟥 CORE first (the spine), 🟨 SUPPORTING after the spine works end to end, ⬜ SEED token or narrate only. Phase 9 is cut first when time runs out.
 - Light tags: ⚪ PRE-BUILD (decide/source before coding), 🟢 GREEN (needs laptop: NDK, model conversion, console), 🔴 RED-OK (phone-only; keep Office Kit mirror running).
 - Everything is demoable at each phase boundary. Prefer deterministic parts (routing) in the live demo; use REPLAY for the shift story.
@@ -76,42 +76,3 @@ docs/                   bibles, build map, TICKETS.md
 - Credit: "© OpenStreetMap contributors" wherever OSM data is shown. Water points are "listed, quality unverified" until riders confirm.
 - Tests: property test for the safety invariant (#41) runs on the laptop in CI; ECTemp vectors run on-device and on the laptop.
 - Do not commit model files, OSM extracts, or API keys (see `.gitignore`); stage them via Office Kit and list them in `docs/ASSETS.md` (#4).
-
-<!-- code-review-graph MCP tools -->
-## MCP Tools: code-review-graph
-
-**IMPORTANT: This project has a knowledge graph. ALWAYS use the
-code-review-graph MCP tools BEFORE using Grep/Glob/Read to explore
-the codebase.** The graph is faster, cheaper (fewer tokens), and gives
-you structural context (callers, dependents, test coverage) that file
-scanning cannot.
-
-### When to use graph tools FIRST
-
-- **Exploring code**: `semantic_search_nodes` or `query_graph` instead of Grep
-- **Understanding impact**: `get_impact_radius` instead of manually tracing imports
-- **Code review**: `detect_changes` + `get_review_context` instead of reading entire files
-- **Finding relationships**: `query_graph` with callers_of/callees_of/imports_of/tests_for
-- **Architecture questions**: `get_architecture_overview` + `list_communities`
-
-Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
-
-### Key Tools
-
-| Tool | Use when |
-| ------ | ---------- |
-| `detect_changes` | Reviewing code changes — gives risk-scored analysis |
-| `get_review_context` | Need source snippets for review — token-efficient |
-| `get_impact_radius` | Understanding blast radius of a change |
-| `get_affected_flows` | Finding which execution paths are impacted |
-| `query_graph` | Tracing callers, callees, imports, tests, dependencies |
-| `semantic_search_nodes` | Finding functions/classes by name or keyword |
-| `get_architecture_overview` | Understanding high-level codebase structure |
-| `refactor_tool` | Planning renames, finding dead code |
-
-### Workflow
-
-1. The graph auto-updates on file changes (via hooks).
-2. Use `detect_changes` for code review.
-3. Use `get_affected_flows` to understand impact.
-4. Use `query_graph` pattern="tests_for" to check coverage.

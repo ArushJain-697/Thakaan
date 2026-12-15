@@ -3,7 +3,7 @@
 Honest label: there are no labelled real rides yet, so every model here is trained on a simple simulator written in this
 file. They run in SHADOW MODE in the app: shown in Diagnostics next to the rule-based code, never deciding a level. The
 one exception is the strain forecast, where the app takes max(rule, model) so a model can only raise a warning, never
-lower it (CLAUDE.md invariant 3). Replace the simulators with real recordings (ticket #7 replay files) and re-run.
+lower it (docs/PROJECT_GUIDE.md invariant 3). Replace the simulators with real recordings (ticket #7 replay files) and re-run.
 
 Usage (needs tensorflow, xgboost, scikit-learn; use a throwaway venv):
     python tools/models/train_models.py app/src/main/assets/models

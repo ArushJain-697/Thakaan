@@ -38,9 +38,6 @@ recordings/
 # smoke-test probe build output (APK + debug keystore)
 tools/smoketest/build/
 
-# Claude Code runtime state
-.claude/scheduled_tasks.lock
-
 console/viewer_qr.svg
 
 # Face landmarker model (staged locally, listed in docs/ASSETS.md)
@@ -60,4 +57,3 @@ assets/osm/*.log
 roboflow.zip
 roboflow/
 
-.claude/
