@@ -28,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -213,7 +215,12 @@ fun GlyphIcon(g: Glyph, tint: Color, modifier: Modifier = Modifier.size(24.dp)) 
 /** Round icon button with a 48 dp hit area. */
 @Composable
 fun IconAction(g: Glyph, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) { GlyphIcon(g, Ink.ink) }
+    // The description is the button's spoken label for TalkBack; without it the gear and back arrow were unlabelled.
+    Box(
+        Modifier.size(48.dp).clickable(onClick = onClick, onClickLabel = description, role = androidx.compose.ui.semantics.Role.Button)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { GlyphIcon(g, Ink.ink) }
 }
 
 /** Top bar for pushed screens: back arrow and a title. */

@@ -168,12 +168,11 @@ private fun SharingRulesCard(ctx: Context) {
         }
         if (rules.isEmpty()) Text("No rules yet: your supervisor sees your level, coarse reasons and (if you allowed it) location.", fontSize = 13.sp, color = Ink.sub)
         rules.forEach { r ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(r.describe(), fontSize = 15.sp, modifier = Modifier.weight(1f))
-                SecondaryAction("Remove", onClick = {
-                    com.thakaan.settings.SharingStore.apply(ctx, com.thakaan.settings.ProposedRule(r, allow = true, confirmText = "")); version++
-                })
-            }
+            // Text above its button: SecondaryAction fills the width, so side by side it squeezed the text to one letter wide.
+            Text(r.describe(), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            SecondaryAction("Remove this rule", onClick = {
+                com.thakaan.settings.SharingStore.apply(ctx, com.thakaan.settings.ProposedRule(r, allow = true, confirmText = "")); version++
+            })
         }
         Text("Heart rate, voice and test scores never leave this phone, whatever the rules say.", fontSize = 13.sp, color = Ink.sub)
     }
