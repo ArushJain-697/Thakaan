@@ -14,8 +14,19 @@ class NoNetworkTest {
     private val sources = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.toList()
 
     @Test fun manifestDeclaresNoNetworkPermissions() {
+        // A line that names a network permission is allowed only to strip it (tools:node="remove"), because a library's
+        // manifest can add one to the final build even when this one never asks for it.
+        val lines = manifest.lines()
         for (p in listOf("android.permission.INTERNET", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "CHANGE_NETWORK_STATE", "NEARBY_WIFI_DEVICES")) {
-            assertFalse("manifest must not declare $p", manifest.contains(p))
+            for (line in lines.filter { it.contains(p) && !it.trimStart().startsWith("<!--") }) {
+                assertTrue("manifest may name $p only to remove it: $line", line.contains("tools:node=\"remove\""))
+            }
+        }
+    }
+
+    @Test fun libraryNetworkPermissionsAreStripped() {
+        for (p in listOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE")) {
+            assertTrue("$p must be removed from the final manifest", Regex("""name="$p"\s+tools:node="remove"""").containsMatchIn(manifest))
         }
     }
 

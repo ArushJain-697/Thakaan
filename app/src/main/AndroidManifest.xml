@@ -20,6 +20,10 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <!-- MediaPipe's telemetry library adds these. Thakaan is offline by design (invariant 1), so they are stripped from the
+         final manifest; the telemetry upload then simply never happens. NoNetworkTest only allows them as removals. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Camera / microphone / health foreground types are added by the tickets that use them (#8, #34, #25). -->
