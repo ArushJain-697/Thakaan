@@ -44,6 +44,21 @@ class AlertDelivery(private val ctx: Context) {
         nm.notify(1002, n)
     }
 
+    /**
+     * A drink, rest or check-in reminder between level alerts: a short buzz, the action spoken in the worker's language when
+     * it has one, and a notification with the words for a phone in a pocket.
+     */
+    fun remind(r: com.thakaan.shift.Reminder, lang: Lang) {
+        vibrate(longArrayOf(0, 200))
+        r.action?.let { speak(com.thakaan.risk.AlertLadder.actionLine(it, lang), lang) }
+        val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("reminders", "Drink and rest reminders", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let { android.app.PendingIntent.getActivity(ctx, 0, it, android.app.PendingIntent.FLAG_IMMUTABLE) }
+        val n = androidx.core.app.NotificationCompat.Builder(ctx, "reminders").setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("Thakaan").setContentText(r.text).setAutoCancel(true).setContentIntent(open).build()
+        nm.notify(1003, n)
+    }
+
     /** Per language: whether the on-device engine has a voice. Used by Diagnostics so a missing voice is visible before a shift. */
     fun voiceStatus(): List<Pair<Lang, String>> = Lang.entries.map { l ->
         l to when {

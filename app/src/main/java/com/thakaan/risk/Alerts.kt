@@ -68,6 +68,9 @@ object AlertLadder {
 
     fun collapsePrompt(lang: Lang): String = areYouOk.getValue(lang)
 
+    /** One action's spoken line in the worker's language, with its time cost filled in (invariant 9). */
+    fun actionLine(action: AlertAction, lang: Lang): String = lines.getValue(lang).getValue(action).replace("{n}", action.minutes.toString())
+
     fun actionFor(level: Level): AlertAction? = when (level) {
         Level.COOL -> null
         Level.WARMING -> AlertAction.DRINK

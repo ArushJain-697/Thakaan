@@ -48,6 +48,8 @@ object ShiftRuntime {
         onAlert: ((com.thakaan.risk.AlertPlan) -> Unit)? = null,
         /** Called when a check is due (and again every 10 minutes while it is overdue). Not used for delivery riders, whose check is at pickup. */
         onCheckDue: (() -> Unit)? = null,
+        /** Called with a drink, rest or check-in reminder between level alerts; never while riding or during a collapse. */
+        onReminder: ((Reminder) -> Unit)? = null,
     ) {
         stop()
         com.thakaan.settings.SharingStore.load(context)
@@ -61,6 +63,9 @@ object ShiftRuntime {
         val e = ShiftEngine(profile?.toShiftConfig(startEpochSec) ?: ShiftConfig(startEpochSec), weather, Wbgt(), airQuality = air)
         val lang = profile?.language ?: com.thakaan.risk.Lang.HI
         var lastAlerted = com.thakaan.risk.Level.COOL
+        val reminders = ReminderPlanner()
+        val checkIns = com.thakaan.settings.PrefsCheckInStore(context)
+        val wallStart = System.currentTimeMillis() / 1000
         engine = e
         log = ShiftLog()
         val sg: ChainSigner = try { KeystoreSigner(context = context) } catch (_: Throwable) { SoftwareSigner() }
@@ -87,6 +92,17 @@ object ShiftRuntime {
                             context.applicationContext, e.position.first, e.position.second, e.gnssSpeedMs, s.activity == com.thakaan.motion.Activity.RIDING,
                             com.thakaan.chhaya.SignalWatcher.level, s.provenance == com.thakaan.core.Provenance.REAL && e.gnssProvenance == com.thakaan.core.Provenance.REAL,
                         )
+                    }
+                    if (onReminder != null && s.provenance == com.thakaan.core.Provenance.REAL) {
+                        val nowSec = System.currentTimeMillis() / 1000
+                        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+                        reminders.next(
+                            ReminderInputs(
+                                nowSec, s.level, s.activity, s.minutesSinceRest, e.hydration.needsDrinkNudge(),
+                                collapseBusy = s.collapseSecondsLeft > 0 || s.collapseAlarm || s.collapseStage != null,
+                                shiftSec = nowSec - wallStart, checkInDoneToday = checkIns.load()?.date == today,
+                            ),
+                        )?.let(onReminder)
                     }
                     log.add(s.tNanos, s.level, s.tss, s.provenance)
                     if (s.level > peakSeen) peakSeen = s.level
