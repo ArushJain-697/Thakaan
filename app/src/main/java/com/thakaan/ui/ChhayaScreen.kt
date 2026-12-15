@@ -117,7 +117,13 @@ fun ChhayaScreen(onBack: (() -> Unit)?) {
             val tss = if (override != null || live == null) demoTss(level) else live.tss
             val g = data.graph
             val pos = ShiftRuntime.engine?.position
-            var origin by remember { mutableStateOf(pos ?: (12.9655 to 77.5900)) }
+            // Follow the live position (the snapshot updates every second), rounded to about 50 m so GPS jitter does not
+            // re-run the router each second. A position outside the offline map falls back to the map's default start
+            // instead of leaving the screen stuck on "No route found". Before, the first position was kept for as long as
+            // the screen stayed open, so opening Route before the first fix (or moving) routed from a stale point.
+            val inMap = remember(g) { (g.nodeLat.min()..g.nodeLat.max()) to (g.nodeLon.min()..g.nodeLon.max()) }
+            val origin = pos?.takeIf { it.first in inMap.first && it.second in inMap.second }
+                ?.let { Math.round(it.first * 2000) / 2000.0 to Math.round(it.second * 2000) / 2000.0 } ?: (12.9655 to 77.5900)
             var dest by remember { mutableStateOf(12.9850 to 77.6100) }
             val minute = remember { Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) } }
             var floodVersion by remember { mutableStateOf(0) }
