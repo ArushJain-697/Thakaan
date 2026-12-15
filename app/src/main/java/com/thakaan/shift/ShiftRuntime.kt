@@ -50,6 +50,7 @@ object ShiftRuntime {
         onCheckDue: (() -> Unit)? = null,
     ) {
         stop()
+        com.thakaan.settings.SharingStore.load(context)
         lastCheckEpochSec = null; lastAnnounceSec = 0L
         val weather = try {
             context.assets.open("weather/bengaluru_open-meteo.json").bufferedReader().use { WeatherCache.fromOpenMeteoJson(it.readText()) }
@@ -123,9 +124,16 @@ object ShiftRuntime {
         val s = _snapshot.value ?: return null
         val sg = signer ?: return null
         val pos = engine?.position
+        // The worker's own rules decide what the supervisor sees; a running collapse ladder may override level and location.
+        val rules = com.thakaan.settings.SharingStore.current
+        val alarm = engine?.ladder != null
+        val sup = com.thakaan.settings.Audience.SUPERVISOR
+        val level = if (rules.allows(sup, com.thakaan.settings.Shared.LEVEL, alarm)) s.level.name else "HIDDEN"
+        val reasons = helpCodes() + if (rules.allows(sup, com.thakaan.settings.Shared.REASONS, alarm)) s.driverCodes else emptyList()
+        val loc = shareLocation && rules.allows(sup, com.thakaan.settings.Shared.LOCATION, alarm)
         val status = CrewStatus(
-            member, s.level.name, s.trend, s.minutesSinceRest.toInt(), s.sunDoseMin.toInt(), s.provenance.name,
-            ConsoleSafe.labels(helpCodes() + s.driverCodes), System.currentTimeMillis(), if (shareLocation) pos?.first else null, if (shareLocation) pos?.second else null, nonce,
+            member, level, s.trend, s.minutesSinceRest.toInt(), s.sunDoseMin.toInt(), s.provenance.name,
+            ConsoleSafe.labels(reasons), System.currentTimeMillis(), if (loc) pos?.first else null, if (loc) pos?.second else null, nonce,
         )
         return CrewStatusCodec.seal(status, sg)
     }

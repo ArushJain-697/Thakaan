@@ -71,7 +71,7 @@
 </main>
 <script src="verify.js"></script>
 <script>
-const SHAPE = { COOL:'●', WARMING:'▲', STRAINED:'◆', DANGER:'■' };
+const SHAPE = { COOL:'●', WARMING:'▲', STRAINED:'◆', DANGER:'■', HIDDEN:'○' }; // HIDDEN: the worker chose not to share their level
 const ORDER = ['COOL','WARMING','STRAINED','DANGER'];
 const params = new URLSearchParams(location.search);
 const viewer = params.has('view');
@@ -103,7 +103,7 @@ function drawMap(rows) {
   if (!pts.length) { g.fillStyle = '#777'; g.font = '14px sans-serif'; g.fillText('No positions shared', 12, 24); return; }
   const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
   const minLa = Math.min(...lats) - 0.002, maxLa = Math.max(...lats) + 0.002, minLo = Math.min(...lons) - 0.002, maxLo = Math.max(...lons) + 0.002;
-  const col = { COOL:'#1b7f3b', WARMING:'#b26a00', STRAINED:'#c03a00', DANGER:'#9b0000' };
+  const col = { COOL:'#1b7f3b', WARMING:'#b26a00', STRAINED:'#c03a00', DANGER:'#9b0000', HIDDEN:'#777777' };
   pts.forEach(p => {
     const x = 20 + (p.lon - minLo) / (maxLo - minLo) * (c.width - 40), y = c.height - 20 - (p.lat - minLa) / (maxLa - minLa) * (c.height - 40);
     g.fillStyle = col[p.level]; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();

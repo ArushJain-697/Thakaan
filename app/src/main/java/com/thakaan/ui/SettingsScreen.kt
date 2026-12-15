@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -84,6 +85,9 @@ fun SettingsScreen(
                     if (running) Text("Stop sensing on Today to replay.", fontSize = 13.sp, color = Ink.warnInk)
                 }
 
+                SectionLabel("What others can see")
+                SharingRulesCard(ctx)
+
                 SectionLabel("Share")
                 AppCard {
                     SecondaryAction("Copy status for console", onClick = { copy(ctx, "Thakaan status", ShiftRuntime.crewStatusSealed("Me", null, true)) }, enabled = snap != null)
@@ -125,4 +129,42 @@ fun SettingsScreen(
 private fun copy(ctx: Context, label: String, text: String?) {
     if (text == null) return
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+/**
+ * The worker's own sharing rules, set in their words ("supervisor ko location mat dikhao") and read back for a haan before
+ * they apply. Typed for now; any transcript can be passed to the same parser.
+ */
+@Composable
+private fun SharingRulesCard(ctx: Context) {
+    var words by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var proposed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<com.thakaan.settings.ProposedRule?>(null) }
+    var notUnderstood by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var version by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+    val rules = androidx.compose.runtime.remember(version) { com.thakaan.settings.SharingStore.load(ctx).rules.toList() }
+    AppCard {
+        Text("Say who should not see what. For example: \"Supervisor ko location mat dikhao\" or \"Don't share my level with the crew\".", fontSize = 14.sp, color = Ink.sub)
+        androidx.compose.material3.OutlinedTextField(words, { words = it; notUnderstood = false }, Modifier.fillMaxWidth(), label = { Text("Your rule") })
+        SecondaryAction("Set rule", onClick = {
+            proposed = com.thakaan.settings.SharingRules.parse(words); notUnderstood = proposed == null
+        }, enabled = words.isNotBlank())
+        if (notUnderstood) Text("Not sure who or what you mean. Name the supervisor or crew, and level, reasons or location.", fontSize = 13.sp, color = Ink.warnInk)
+        proposed?.let { p ->
+            Text(p.confirmText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryAction("Haan", onClick = { com.thakaan.settings.SharingStore.apply(ctx, p); proposed = null; words = ""; version++ }, modifier = Modifier.weight(1f))
+                SecondaryAction("Nahi", onClick = { proposed = null }, modifier = Modifier.weight(1f))
+            }
+        }
+        if (rules.isEmpty()) Text("No rules yet: your supervisor sees your level, coarse reasons and (if you allowed it) location.", fontSize = 13.sp, color = Ink.sub)
+        rules.forEach { r ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(r.describe(), fontSize = 15.sp, modifier = Modifier.weight(1f))
+                SecondaryAction("Remove", onClick = {
+                    com.thakaan.settings.SharingStore.apply(ctx, com.thakaan.settings.ProposedRule(r, allow = true, confirmText = "")); version++
+                })
+            }
+        }
+        Text("Heart rate, voice and test scores never leave this phone, whatever the rules say.", fontSize = 13.sp, color = Ink.sub)
+    }
 }

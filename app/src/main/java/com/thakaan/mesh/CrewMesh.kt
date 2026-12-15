@@ -93,6 +93,7 @@ object CrewMesh {
     /** Called when this phone's level rises. Only Strained and Danger go to buddies, and only when paired. */
     fun onLevelRise(level: Level) {
         if (level < Level.STRAINED) return
+        if (!com.thakaan.settings.SharingStore.current.allows(com.thakaan.settings.Audience.CREW, com.thakaan.settings.Shared.LEVEL)) return
         node?.originateBuddy(level.ordinal, System.currentTimeMillis() / 1000)
     }
 
