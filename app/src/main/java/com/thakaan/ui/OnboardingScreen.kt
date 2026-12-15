@@ -93,8 +93,11 @@ fun OnboardingScreen(onDone: (UserProfile) -> Unit) {
                     }
                     OnboardingStep.CONTACT -> {
                         Text("Who should we message if you collapse? (optional)", fontSize = 18.sp)
-                        OutlinedTextField(flow.contact, { flow.contact = it.filter { c -> c.isDigit() || c == '+' }.take(15); tick++ },
-                            label = { Text("Phone number") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
+                        // Local state, like NumberField: flow.contact is a plain field Compose cannot observe, and reading it directly
+                        // drew the first keystroke from a stale value, which moved the cursor and saved digits in the wrong order.
+                        var contactText by remember { mutableStateOf(flow.contact) }
+                        OutlinedTextField(contactText, { contactText = it.filter { c -> c.isDigit() || c == '+' }.take(15); flow.contact = contactText; tick++ },
+                            label = { Text("Phone number") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(), singleLine = true)
                     }
                     OnboardingStep.PRIVACY -> {
                         Text("Your pulse, brain scores and symptoms never leave this phone. Your supervisor sees only your level.", fontSize = 18.sp)
