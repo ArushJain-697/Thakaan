@@ -205,6 +205,25 @@ class ShiftEngine(
         if (chestHighSince == null) chestHighSince = c.tNanos
         lastHrProv = Provenance.combine(lastHrProv, c.provenance) // a replayed or simulated chest stream must show on the snapshot
     }
+    /**
+     * A wrist pulse summary from the optional watch. Same rule as the chest pocket: it can only RAISE concern. A sustained
+     * resting rate above 90 starts the high-rest-HR clock; a low wrist rate never clears it (only a fingertip check does),
+     * and it never counts as a fresh heart reading for the risk engine.
+     */
+    @Synchronized fun onWristHeart(bpm: Double, quality: Double) {
+        val st = lastStamp
+        val resting = st.state == MoveState.RESTING || (st.state == MoveState.STOPPED && (st.secSinceStop ?: 0) >= 60)
+        if (!resting || st.hrWeight() < 1.0 || quality < 0.6) return
+        if (bpm <= 90.0) { wristHighRun = 0; return }
+        if (++wristHighRun < CHEST_HIGH_RUN) return
+        chestRestHr = maxOf(chestRestHr ?: 0.0, bpm)
+        if (chestHighSince == null) chestHighSince = lastTickNanos ?: return
+    }
+    private var wristHighRun = 0
+
+    /** A suspected fall from the optional watch: starts the same spoken countdown as the phone's own collapse detector. */
+    @Synchronized fun onWristFall() { countdown.start(lastNowMs, com.thakaan.motion.CollapseKind.FALL) }
+
     private var pendingChest: com.thakaan.ml.ScgReading? = null
     private var chestHighRun = 0
     private var chestRestHr: Double? = null

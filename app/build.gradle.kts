@@ -68,6 +68,8 @@ dependencies {
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
     // Offline digit recogniser for the speech code (#34); small models are pushed to the phone, nothing is downloaded at run time.
     implementation("com.alphacephei:vosk-android:0.3.75")
+    // Optional watch companion (wear/): messages over the phone-to-watch Bluetooth link only; unused unless turned on.
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250107")

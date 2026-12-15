@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Thakaan"
 include(":app")
+include(":wear") // optional watch companion

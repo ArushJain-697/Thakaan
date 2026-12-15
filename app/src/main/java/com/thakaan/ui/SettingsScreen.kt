@@ -85,6 +85,16 @@ fun SettingsScreen(
                     if (running) Text("Stop sensing on Today to replay.", fontSize = 13.sp, color = Ink.warnInk)
                 }
 
+                SectionLabel("Watch (optional)")
+                AppCard {
+                    var wristOn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.thakaan.wrist.WristPrefs.enabled(ctx)) }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Use a watch", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Switch(wristOn, { wristOn = it; com.thakaan.wrist.WristPrefs.setEnabled(ctx, it) })
+                    }
+                    Text("Thakaan works without one. With a Wear OS watch running the Thakaan watch app, a high wrist pulse at rest and a hard fall on the wrist are added. A low wrist pulse never lowers your level.", fontSize = 13.sp, color = Ink.sub)
+                }
+
                 SectionLabel("What others can see")
                 SharingRulesCard(ctx)
 
