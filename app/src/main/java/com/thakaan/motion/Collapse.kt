@@ -145,39 +145,73 @@ class CollapseDetector(private val rules: CollapseRules = CollapseRules()) {
     }
 }
 
-enum class CountdownState { IDLE, COUNTDOWN, ALARM }
+enum class CountdownState { IDLE, COUNTDOWN, VERIFYING, BUDDY_CHECK, ALARM }
 
 /**
- * The countdown ALWAYS runs first: ALARM is reachable only from COUNTDOWN after it times out. A voice "haan" or a tap
- * cancels it. Without this, sitting down on a kerb would set off a siren.
+ * The countdown ALWAYS runs first: ALARM is reachable only from COUNTDOWN after it times out, or from VERIFYING when the
+ * worker asks for help. A voice "haan" or a tap no longer ends it on the spot: it starts the Get-Up Vote ([GetUpVote]),
+ * and the body decides between clearing, a buddy check, or asking again. Without the countdown, sitting down on a kerb
+ * would set off a siren; without the vote, a heat-confused "haan" would switch everything off.
  */
-class CountdownMachine(private val countdownMs: Long = 15_000L) {
+class CountdownMachine(
+    private val countdownMs: Long = 15_000L,
+    private val verify: Boolean = true,
+    private val rules: GetUpRules = GetUpRules(),
+) {
     var state: CountdownState = CountdownState.IDLE
         private set
     private var startedAt = 0L
+    private var lastNowMs = 0L
     var trigger: CollapseKind? = null
+        private set
+    /** Set from the current level: at Strained or Danger two body votes are needed to clear. */
+    var strict: Boolean = false
+    var vote: GetUpVote? = null
+        private set
+    /** How the last vote ended, for the screen and the log; null until one has. */
+    var lastTier: GetUpTier? = null
         private set
 
     fun start(nowMs: Long, kind: CollapseKind) {
+        lastNowMs = maxOf(lastNowMs, nowMs)
         if (state != CountdownState.IDLE) return
-        state = CountdownState.COUNTDOWN; startedAt = nowMs; trigger = kind
+        state = CountdownState.COUNTDOWN; startedAt = nowMs; trigger = kind; lastTier = null
     }
 
     /** The worker said "haan" or tapped "I'm OK". */
-    fun confirmSafe() {
-        if (state == CountdownState.COUNTDOWN) { state = CountdownState.IDLE; trigger = null }
+    fun confirmSafe(nowMs: Long = lastNowMs) {
+        if (state != CountdownState.COUNTDOWN) return
+        if (!verify) { state = CountdownState.IDLE; trigger = null; return }
+        vote = GetUpVote(nowMs, nowMs - startedAt, strict, rules)
+        state = CountdownState.VERIFYING
     }
+
+    /** The worker said they are hurt or pressed "I need help" while being checked. */
+    fun reportHurt() { if (state == CountdownState.VERIFYING) vote?.reportHurt() }
+
+    fun onAccel(tMs: Long, ax: Double, ay: Double, az: Double) { if (state == CountdownState.VERIFYING) vote?.onAccel(tMs, ax, ay, az) }
+    fun onStep(tMs: Long) { if (state == CountdownState.VERIFYING) vote?.onStep(tMs) }
 
     /** Call at least once a second. Returns true exactly when the alarm starts. */
     fun tick(nowMs: Long): Boolean {
-        if (state == CountdownState.COUNTDOWN && nowMs - startedAt >= countdownMs) { state = CountdownState.ALARM; return true }
+        lastNowMs = maxOf(lastNowMs, nowMs)
+        when (state) {
+            CountdownState.COUNTDOWN -> if (nowMs - startedAt >= countdownMs) { state = CountdownState.ALARM; return true }
+            CountdownState.VERIFYING -> when (val tier = vote?.result(nowMs)) {
+                null -> {}
+                GetUpTier.CLEAR, GetUpTier.UNKNOWN -> { lastTier = tier; vote = null; state = CountdownState.IDLE; trigger = null }
+                GetUpTier.CHECK -> { lastTier = tier; vote = null; state = CountdownState.BUDDY_CHECK }
+                GetUpTier.HELP -> { lastTier = tier; vote = null; state = CountdownState.ALARM; return true }
+            }
+            else -> {}
+        }
         return false
     }
 
     fun secondsLeft(nowMs: Long): Int = if (state == CountdownState.COUNTDOWN) ((countdownMs - (nowMs - startedAt) + 999) / 1000).toInt().coerceAtLeast(0) else 0
 
-    /** Someone has taken charge of the alarm (bystander screen dismissed, contact confirmed). */
-    fun resolve() { state = CountdownState.IDLE; trigger = null }
+    /** Someone has taken charge (bystander screen dismissed, buddy arrived, contact confirmed). */
+    fun resolve() { state = CountdownState.IDLE; trigger = null; vote = null }
 }
 
 /** The text a bystander screen offers to send. It is a PREVIEW: nothing is sent without the worker or a bystander tapping send. */

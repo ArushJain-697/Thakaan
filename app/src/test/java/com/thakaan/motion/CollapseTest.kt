@@ -66,12 +66,21 @@ class CollapseTest {
         assertEquals(CountdownState.ALARM, c.state)
     }
 
-    @Test fun haanOrTapCancelsTheCountdown() {
-        val c = CountdownMachine(15_000)
+    @Test fun haanOrTapCancelsTheCountdownWhenVerificationIsOff() {
+        val c = CountdownMachine(15_000, verify = false)
         c.start(0, CollapseKind.FALL)
         c.confirmSafe()
         assertEquals(CountdownState.IDLE, c.state)
         assertFalse(c.tick(60_000))
+    }
+
+    @Test fun haanStartsTheGetUpVoteInsteadOfEndingTheCountdown() {
+        val c = CountdownMachine(15_000)
+        c.start(0, CollapseKind.SLUMP)
+        c.tick(9_000)
+        c.confirmSafe(9_000)
+        assertEquals(CountdownState.VERIFYING, c.state)
+        assertFalse("a haan never raises the alarm by itself", c.tick(20_000))
     }
 
     @Test fun alarmIsNotReachableWithoutTheCountdown() {

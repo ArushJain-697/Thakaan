@@ -177,8 +177,24 @@ private fun CheckDueCard(level: Level, workType: com.thakaan.settings.WorkType, 
 /** The "Are you OK?" countdown, and the alarm once it runs out, with the one button that answers it. Shown on every screen a worker can be on. */
 @Composable
 internal fun CollapseBanner(s: com.thakaan.shift.ShiftSnapshot) {
-    if (s.collapseSecondsLeft > 0 || s.collapseAlarm) AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
-        Text(if (s.collapseAlarm) "Alarm: help is being called" else "Are you OK? Say haan or tap. ${s.collapseSecondsLeft} s", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk, style = Tabular)
-        PrimaryAction(if (s.collapseAlarm) "I'm OK, stop the alarm" else "I'm OK", onClick = { ShiftRuntime.engine?.resolveCollapse() }, danger = true)
+    val engine = ShiftRuntime.engine
+    when {
+        s.collapseAlarm -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
+            Text("Alarm: help is being called", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            PrimaryAction("Someone is with me, stop the alarm", onClick = { engine?.resolveCollapse() }, danger = true)
+        }
+        s.collapseSecondsLeft > 0 -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
+            Text("Are you OK? Say haan or tap. ${s.collapseSecondsLeft} s", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk, style = Tabular)
+            PrimaryAction("I'm OK", onClick = { engine?.confirmSafe() }, danger = true)
+        }
+        // Get-Up Vote: the words were heard, now the body gets its say.
+        s.collapseStage == "verifying" -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
+            Text("Good. Now stand up and walk a few steps.", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            PrimaryAction("I need help", onClick = { engine?.reportHurt() }, danger = true)
+        }
+        s.collapseStage == "buddy_check" -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
+            Text("Asking your buddy to come and check on you", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            PrimaryAction("My buddy is here", onClick = { engine?.resolveCollapse() }, danger = true)
+        }
     }
 }

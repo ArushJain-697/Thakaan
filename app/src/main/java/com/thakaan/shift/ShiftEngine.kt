@@ -91,6 +91,9 @@ class ShiftSnapshot(
     val rainCue: String? = null,
     /** The next 20 minutes: chance of reaching Strained and what to do about it. Can only add concern, never promise recovery. */
     val outlook: com.thakaan.risk.Outlook? = null,
+    /** Where a collapse stands after the countdown: "verifying" while the Get-Up Vote runs, "buddy_check" when the worker
+     *  said fine but the body did not agree, or null. */
+    val collapseStage: String? = null,
 )
 
 /**
@@ -229,6 +232,8 @@ class ShiftEngine(
     fun onSymptoms(tNanos: Long, set: Set<Symptom>, effort: Int?, trigger: String) = symptoms.record(tNanos, set, effort, trigger)
     fun onRecoveryPassed() { recoveryPassed = true }
     fun confirmSafe() = countdown.confirmSafe()
+    /** "I need help" while the Get-Up Vote is running: goes straight to the alarm. */
+    fun reportHurt() = countdown.reportHurt()
     /** The worker (or a bystander) says "I'm OK": ends the countdown, or clears a running alarm so it does not stay on for ever. */
     fun resolveCollapse() = countdown.resolve()
 
@@ -249,6 +254,7 @@ class ShiftEngine(
             Stream.ACCEL -> {
                 gx = 0.98 * gx + 0.02 * r.values[0]; gy = 0.98 * gy + 0.02 * r.values[1]; gz = 0.98 * gz + 0.02 * r.values[2]
                 collapse.onAccel(r.tNanos, r.values[0].toDouble(), r.values[1].toDouble(), r.values[2].toDouble())?.let { countdown.start(r.tNanos / 1_000_000L, it.kind) }
+                countdown.onAccel(r.tNanos / 1_000_000L, r.values[0].toDouble(), r.values[1].toDouble(), r.values[2].toDouble())
             }
             else -> {}
         }
@@ -337,6 +343,7 @@ class ShiftEngine(
             ),
         )
         recoveryPassed = false
+        countdown.strict = out.level >= Level.STRAINED
 
         if (forecastHistory.isEmpty() || tNanos / 60_000_000_000.0 - forecastHistory.last().tMin >= 1.0) {
             forecastHistory += TssSample(tNanos / 60_000_000_000.0, out.tss)
@@ -354,6 +361,7 @@ class ShiftEngine(
             band.text, headline, countdown.secondsLeft(nowMs), alarmNow || countdown.state == CountdownState.ALARM, airDose.summary(),
             when (rainCue) { com.thakaan.chhaya.RainCue.Level.LIKELY -> "Rain is likely starting: check for flooded roads"; com.thakaan.chhaya.RainCue.Level.POSSIBLE -> "Rain may be starting"; else -> null },
             outlook,
+            collapseStage = when (countdown.state) { CountdownState.VERIFYING -> "verifying"; CountdownState.BUDDY_CHECK -> "buddy_check"; else -> null },
         )
     }
 
