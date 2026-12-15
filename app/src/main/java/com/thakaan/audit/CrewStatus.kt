@@ -14,6 +14,8 @@ object ConsoleSafe {
         code.startsWith("brain") -> "Slower reactions than usual"
         code.startsWith("symptom") -> "Worker reported feeling unwell"
         code == "collapse" -> "Possible fall"
+        code == "help_alarm" -> "Collapse alarm: needs someone now"
+        code == "help_check" -> "Asked for someone to check on them"
         else -> "Body strain" // core, psi, rest_hr, excess_hr, hydration, body, held_body, no_fresh_hr
     }
 

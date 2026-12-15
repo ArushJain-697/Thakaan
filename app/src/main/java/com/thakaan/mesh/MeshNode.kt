@@ -60,7 +60,7 @@ class MeshNode(
     @Synchronized fun originateBuddy(levelOrdinal: Int, atSec: Long): ByteArray? {
         val key = buddyKey() ?: return null
         val tag = ownTag() ?: return null
-        val a = BuddyAlert(random.nextInt(), tag, levelOrdinal.coerceIn(0, 3), atSec)
+        val a = BuddyAlert(random.nextInt(), tag, if (levelOrdinal in MeshCodec.ASK_CODES) levelOrdinal else levelOrdinal.coerceIn(0, 3), atSec)
         val bytes = MeshCodec.encodeBuddy(a, MAX_HOPS, key)
         seen[a.id] = nowSec(); queue(bytes)
         return bytes

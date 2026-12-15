@@ -71,6 +71,11 @@ object ShiftRuntime {
             SensorHub.readings.collect { r ->
                 e.onReading(r)?.let { s ->
                     _snapshot.value = s
+                    for (rung in e.drainAsks()) when (rung) {
+                        com.thakaan.risk.Rung.CREW -> com.thakaan.mesh.CrewMesh.requestHelp(alarm = e.ladder?.reason == com.thakaan.risk.EscalationReason.ALARM)
+                        com.thakaan.risk.Rung.SUPERVISOR -> {} // carried in the next console status as a help reason (see crewStatusSealed)
+                        com.thakaan.risk.Rung.SMS -> {} // the screen offers the SMS; nothing is ever sent without a tap
+                    }
                     if (onCheckDue != null && profile?.workType != com.thakaan.settings.WorkType.DELIVERY && s.provenance == com.thakaan.core.Provenance.REAL) {
                         val nowSec = System.currentTimeMillis() / 1000
                         if (com.thakaan.shift.CheckSchedule.dueInSec(lastCheckEpochSec, nowSec, s.level) <= 0 && nowSec - lastAnnounceSec > 600) { lastAnnounceSec = nowSec; onCheckDue() }
@@ -107,13 +112,20 @@ object ShiftRuntime {
     fun exportChain(): String? = chain?.export()
 
     /** The sealed crew status for the console: level and coarse reasons only (see ConsoleSafe). */
+    /** While the ladder has asked the supervisor, the console status leads with why someone is needed. */
+    private fun helpCodes(): List<String> {
+        val l = engine?.ladder ?: return emptyList()
+        if (com.thakaan.risk.Rung.SUPERVISOR !in l.view().asked) return emptyList()
+        return listOf(if (l.reason == com.thakaan.risk.EscalationReason.ALARM) "help_alarm" else "help_check")
+    }
+
     fun crewStatusSealed(member: String, nonce: String?, shareLocation: Boolean): String? {
         val s = _snapshot.value ?: return null
         val sg = signer ?: return null
         val pos = engine?.position
         val status = CrewStatus(
             member, s.level.name, s.trend, s.minutesSinceRest.toInt(), s.sunDoseMin.toInt(), s.provenance.name,
-            ConsoleSafe.labels(s.driverCodes), System.currentTimeMillis(), if (shareLocation) pos?.first else null, if (shareLocation) pos?.second else null, nonce,
+            ConsoleSafe.labels(helpCodes() + s.driverCodes), System.currentTimeMillis(), if (shareLocation) pos?.first else null, if (shareLocation) pos?.second else null, nonce,
         )
         return CrewStatusCodec.seal(status, sg)
     }

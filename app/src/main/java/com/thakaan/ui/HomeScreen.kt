@@ -181,6 +181,7 @@ internal fun CollapseBanner(s: com.thakaan.shift.ShiftSnapshot) {
     when {
         s.collapseAlarm -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
             Text("Alarm: help is being called", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            EscalationLines(s)
             PrimaryAction("Someone is with me, stop the alarm", onClick = { engine?.resolveCollapse() }, danger = true)
         }
         s.collapseSecondsLeft > 0 -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
@@ -193,8 +194,36 @@ internal fun CollapseBanner(s: com.thakaan.shift.ShiftSnapshot) {
             PrimaryAction("I need help", onClick = { engine?.reportHurt() }, danger = true)
         }
         s.collapseStage == "buddy_check" -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
-            Text("Asking your buddy to come and check on you", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
-            PrimaryAction("My buddy is here", onClick = { engine?.resolveCollapse() }, danger = true)
+            Text(s.escalation?.text ?: "Asking your crew to check on you", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            EscalationLines(s)
+            PrimaryAction("Someone is here", onClick = { engine?.resolveCollapse() }, danger = true)
         }
+    }
+}
+
+/**
+ * Who has been asked, and the SMS button once the ladder offers it. The SMS opens the phone's own messaging app with the
+ * text filled in; it is sent only when the worker or a bystander taps send there. 112 is shown, never dialled.
+ */
+@Composable
+private fun EscalationLines(s: com.thakaan.shift.ShiftSnapshot) {
+    val e = s.escalation ?: return
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val asked = e.asked.joinToString(", ") { when (it) { com.thakaan.risk.Rung.CREW -> "crew"; com.thakaan.risk.Rung.SUPERVISOR -> "supervisor"; com.thakaan.risk.Rung.SMS -> "SMS" } }
+    Text("Asked: $asked", fontSize = 16.sp, color = Ink.alertInk)
+    if (e.smsReady && e.coming == null) {
+        val profile = remember { com.thakaan.settings.PrefsProfileStore(ctx).load() }
+        val contact = profile?.emergencyContact.orEmpty()
+        val pos = ShiftRuntime.engine?.position
+        val sms = com.thakaan.motion.SmsPreview.of(
+            profile?.name?.ifBlank { null } ?: "A worker", ShiftRuntime.engine?.countdown?.trigger ?: com.thakaan.motion.CollapseKind.SLUMP,
+            pos?.first, pos?.second, listOfNotNull(contact.ifBlank { null }),
+        )
+        SecondaryAction(if (contact.isBlank()) "Write an SMS for help" else "Send SMS to $contact", onClick = {
+            val i = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:" + sms.toNumbers.joinToString(";")))
+                .putExtra("sms_body", sms.body).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            try { ctx.startActivity(i) } catch (_: Exception) {}
+        })
+        Text("Emergency: 112", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
     }
 }

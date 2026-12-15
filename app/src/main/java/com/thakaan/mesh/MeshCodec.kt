@@ -37,6 +37,13 @@ object MeshCodec {
     const val TYPE_BUDDY = 2
     const val MAX_HOPS = 3
     const val MAX_TTL_MIN = 180
+    /** Help requests ride in the buddy level byte, above the four levels, so the wire format and MAC stay the same.
+     *  An older phone drops them as invalid rather than misreading them. */
+    const val ASK_CHECK = 0x11
+    const val ASK_ALARM = 0x12
+    const val ASK_COMING = 0x13
+    const val ASK_CANNOT = 0x14
+    val ASK_CODES = setOf(ASK_CHECK, ASK_ALARM, ASK_COMING, ASK_CANNOT)
     private const val FLOOD_LEN = 20
     private const val BUDDY_LEN = 23
 
@@ -70,7 +77,7 @@ object MeshCodec {
                     val id = b.int; val tag = b.int; val level = b.get().toInt() and 0xFF; val at = b.int.toLong() and 0xFFFFFFFFL
                     val got = ByteArray(8).also { b.get(it) }
                     val alert = BuddyAlert(id, tag, level, at)
-                    if (level > 3 || !MessageDigest.isEqual(got, mac(buddyKey, alert))) null else MeshMessage.Buddy(alert, hops)
+                    if ((level > 3 && level !in ASK_CODES) || !MessageDigest.isEqual(got, mac(buddyKey, alert))) null else MeshMessage.Buddy(alert, hops)
                 }
                 else -> null
             }

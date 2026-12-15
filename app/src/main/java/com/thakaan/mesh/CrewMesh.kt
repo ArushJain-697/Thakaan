@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.UUID
 
-class BuddyEvent(val tag: String, val level: Level, val atSec: Long)
+/** [ask] is set when the buddy is asking for help ([MeshCodec.ASK_CHECK] or [MeshCodec.ASK_ALARM]) or answering one. */
+class BuddyEvent(val tag: String, val level: Level, val atSec: Long, val ask: Int? = null)
 
 class CrewMeshState(
     val enabled: Boolean = false,
@@ -95,6 +96,17 @@ object CrewMesh {
         node?.originateBuddy(level.ordinal, System.currentTimeMillis() / 1000)
     }
 
+    /** Ask paired crew to come and check (Get-Up Vote CHECK) or to come now (collapse alarm). Level-sized: no position,
+     *  no physiology; the crew mate finds the worker through the supervisor or by calling. No-op while off or unpaired. */
+    fun requestHelp(alarm: Boolean) {
+        node?.originateBuddy(if (alarm) MeshCodec.ASK_ALARM else MeshCodec.ASK_CHECK, System.currentTimeMillis() / 1000)
+    }
+
+    /** Answer a crew mate's request: on the way, or cannot come (which moves their ladder on at once). */
+    fun answer(coming: Boolean) {
+        node?.originateBuddy(if (coming) MeshCodec.ASK_COMING else MeshCodec.ASK_CANNOT, System.currentTimeMillis() / 1000)
+    }
+
     /** Flood reports heard since the last call; the map applies them to its road graph. */
     @Synchronized fun drainFloods(): List<FloodNotice> = floodInbox.toList().also { floodInbox.clear() }
 
@@ -106,7 +118,14 @@ object CrewMesh {
                 _state.value = copy(heard = _state.value.heard + 1, lastHeardSec = now, floodVersion = _state.value.floodVersion + (if (r.applied) 1 else 0))
             }
             is Received.Buddy -> if (!r.mine) {
-                val ev = BuddyEvent("%04X".format(r.alert.memberTag and 0xFFFF), Level.entries[r.alert.levelOrdinal.coerceIn(0, 3)], r.alert.atSec)
+                val code = r.alert.levelOrdinal
+                val ask = code.takeIf { it in MeshCodec.ASK_CODES }
+                when (ask) {
+                    MeshCodec.ASK_COMING -> ShiftRuntime.engine?.onHelperAnswer(com.thakaan.risk.Rung.CREW, com.thakaan.risk.Answer.COMING)
+                    MeshCodec.ASK_CANNOT -> ShiftRuntime.engine?.onHelperAnswer(com.thakaan.risk.Rung.CREW, com.thakaan.risk.Answer.CANNOT)
+                }
+                val level = when (ask) { null -> Level.entries[code.coerceIn(0, 3)]; MeshCodec.ASK_ALARM -> Level.DANGER; else -> Level.STRAINED }
+                val ev = BuddyEvent("%04X".format(r.alert.memberTag and 0xFFFF), level, r.alert.atSec, ask)
                 _state.value = copy(heard = _state.value.heard + 1, lastHeardSec = now, buddy = (listOf(ev) + _state.value.buddy).take(8))
             }
             is Received.Ignored -> Unit

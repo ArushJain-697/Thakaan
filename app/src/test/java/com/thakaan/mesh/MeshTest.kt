@@ -55,6 +55,18 @@ class MeshTest {
         assertEquals(2, again.hops); assertEquals(2, again.alert.levelOrdinal)
     }
 
+    @Test fun helpRequestsAndAnswersRideTheBuddyMessageAndOtherBytesStayInvalid() {
+        val key = MeshCodec.keyFromCode("482913")
+        for (code in MeshCodec.ASK_CODES) {
+            val raw = MeshCodec.encodeBuddy(BuddyAlert(9, MeshCodec.memberTag(key, "Ravi"), code, now), 3, key)
+            assertEquals(code, (MeshCodec.decode(raw, key) as MeshMessage.Buddy).alert.levelOrdinal)
+        }
+        for (bad in listOf(4, 0x10, 0x15, 0xFF)) {
+            val raw = MeshCodec.encodeBuddy(BuddyAlert(9, MeshCodec.memberTag(key, "Ravi"), bad, now), 3, key)
+            assertNull("level byte $bad is not a level or a help code", MeshCodec.decode(raw, key))
+        }
+    }
+
     @Test fun aMessageTravelsThreeHopsBeyondTheOriginAndNoFurther() {
         val net = Net(longArrayOf(now), 7, null)
         net.nodes[0].originateFlood(12.9655, 77.5900, now)

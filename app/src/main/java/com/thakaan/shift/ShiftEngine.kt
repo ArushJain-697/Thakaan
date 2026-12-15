@@ -91,6 +91,8 @@ class ShiftSnapshot(
     val rainCue: String? = null,
     /** The next 20 minutes: chance of reaching Strained and what to do about it. Can only add concern, never promise recovery. */
     val outlook: com.thakaan.risk.Outlook? = null,
+    /** Who has been asked to come after a collapse, who is coming, and whether the SMS is ready. Null when nothing is running. */
+    val escalation: com.thakaan.risk.EscalationView? = null,
     /** Where a collapse stands after the countdown: "verifying" while the Get-Up Vote runs, "buddy_check" when the worker
      *  said fine but the body did not agree, or null. */
     val collapseStage: String? = null,
@@ -234,6 +236,30 @@ class ShiftEngine(
     fun confirmSafe() = countdown.confirmSafe()
     /** "I need help" while the Get-Up Vote is running: goes straight to the alarm. */
     fun reportHurt() = countdown.reportHurt()
+
+    /** The ladder that is climbing now, if any. Created when the countdown reaches a buddy check or the alarm. */
+    var ladder: com.thakaan.risk.EscalationLadder? = null
+        private set
+    private val newAsks = ArrayList<com.thakaan.risk.Rung>()
+    private var lastNowMs = 0L
+
+    /** Rungs the ladder has asked since the last call. The runtime sends the mesh request or flags the console. */
+    @Synchronized fun drainAsks(): List<com.thakaan.risk.Rung> = newAsks.toList().also { newAsks.clear() }
+
+    /** A helper answered over the mesh or in person. */
+    @Synchronized fun onHelperAnswer(rung: com.thakaan.risk.Rung, answer: com.thakaan.risk.Answer) { ladder?.onAnswer(rung, answer, lastNowMs) }
+
+    @Synchronized private fun stepLadder(nowMs: Long) {
+        lastNowMs = nowMs
+        val reason = when (countdown.state) {
+            CountdownState.ALARM -> com.thakaan.risk.EscalationReason.ALARM
+            CountdownState.BUDDY_CHECK -> com.thakaan.risk.EscalationReason.CHECK
+            else -> null
+        }
+        if (reason == null) { ladder = null; return }
+        if (ladder?.reason != reason) ladder = com.thakaan.risk.EscalationLadder(reason, nowMs) // a check that turns into an alarm starts the alarm ladder
+        newAsks += ladder!!.tick(nowMs)
+    }
     /** The worker (or a bystander) says "I'm OK": ends the countdown, or clears a running alarm so it does not stay on for ever. */
     fun resolveCollapse() = countdown.resolve()
 
@@ -272,6 +298,7 @@ class ShiftEngine(
         collapse.setRiding(activity == Activity.RIDING)
         val nowMs = tNanos / 1_000_000L
         val alarmNow = countdown.tick(nowMs)
+        stepLadder(nowMs)
 
         val w = weather?.at(epoch)
         val sun = SolarPosition.at(epoch, lat, lon)
@@ -361,6 +388,7 @@ class ShiftEngine(
             band.text, headline, countdown.secondsLeft(nowMs), alarmNow || countdown.state == CountdownState.ALARM, airDose.summary(),
             when (rainCue) { com.thakaan.chhaya.RainCue.Level.LIKELY -> "Rain is likely starting: check for flooded roads"; com.thakaan.chhaya.RainCue.Level.POSSIBLE -> "Rain may be starting"; else -> null },
             outlook,
+            escalation = ladder?.view(),
             collapseStage = when (countdown.state) { CountdownState.VERIFYING -> "verifying"; CountdownState.BUDDY_CHECK -> "buddy_check"; else -> null },
         )
     }

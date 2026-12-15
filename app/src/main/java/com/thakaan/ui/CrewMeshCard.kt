@@ -73,7 +73,22 @@ fun CrewMeshCard() {
             }
         }
         val fmt = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-        st.buddy.forEach { Text("Buddy ${it.tag}: ${it.level.shape} ${it.level.word} at ${fmt.format(Date(it.atSec * 1000))}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = it.level.color) }
-        Text("Shares: flood reports (no name or device) and, to paired buddies only, your level when it reaches Strained or Danger. Never heart rate or scores.", fontSize = 11.sp, color = Color.DarkGray)
+        st.buddy.forEach { ev ->
+            val at = fmt.format(Date(ev.atSec * 1000))
+            when (ev.ask) {
+                null -> Text("Buddy ${ev.tag}: ${ev.level.shape} ${ev.level.word} at $at", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ev.level.color)
+                com.thakaan.mesh.MeshCodec.ASK_CHECK, com.thakaan.mesh.MeshCodec.ASK_ALARM -> {
+                    val what = if (ev.ask == com.thakaan.mesh.MeshCodec.ASK_ALARM) "may have collapsed: go now" else "asks you to check on them"
+                    Text("Buddy ${ev.tag} $what ($at)", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ev.level.color)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { CrewMesh.answer(coming = true) }) { Text("I'm coming") }
+                        OutlinedButton(onClick = { CrewMesh.answer(coming = false) }) { Text("Can't come") }
+                    }
+                }
+                com.thakaan.mesh.MeshCodec.ASK_COMING -> Text("Buddy ${ev.tag} is on the way ($at)", fontSize = 15.sp, color = Color.DarkGray)
+                else -> Text("Buddy ${ev.tag} can't come ($at)", fontSize = 15.sp, color = Color.DarkGray)
+            }
+        }
+        Text("Shares: flood reports (no name or device) and, to paired buddies only, your level when it reaches Strained or Danger. Never heart rate or scores. After a collapse, paired buddies are also asked to come.", fontSize = 11.sp, color = Color.DarkGray)
     }
 }
