@@ -50,6 +50,8 @@ object ShiftRuntime {
         onCheckDue: (() -> Unit)? = null,
         /** Called with a drink, rest or check-in reminder between level alerts; never while riding or during a collapse. */
         onReminder: ((Reminder) -> Unit)? = null,
+        /** Called once when a collapse countdown starts, to say "Are you OK? Say haan" aloud: the worker may be on the ground. */
+        onCollapsePrompt: (() -> Unit)? = null,
     ) {
         stop()
         com.thakaan.settings.SharingStore.load(context)
@@ -64,6 +66,7 @@ object ShiftRuntime {
         val lang = profile?.language ?: com.thakaan.risk.Lang.HI
         var lastAlerted = com.thakaan.risk.Level.COOL
         val reminders = ReminderPlanner()
+        var countdownWasRunning = false
         val checkIns = com.thakaan.settings.PrefsCheckInStore(context)
         val wallStart = System.currentTimeMillis() / 1000
         engine = e
@@ -77,6 +80,9 @@ object ShiftRuntime {
             SensorHub.readings.collect { r ->
                 e.onReading(r)?.let { s ->
                     _snapshot.value = s
+                    val countdownRunning = s.collapseSecondsLeft > 0
+                    if (countdownRunning && !countdownWasRunning) onCollapsePrompt?.invoke()
+                    countdownWasRunning = countdownRunning
                     for (rung in e.drainAsks()) when (rung) {
                         com.thakaan.risk.Rung.CREW -> com.thakaan.mesh.CrewMesh.requestHelp(alarm = e.ladder?.reason == com.thakaan.risk.EscalationReason.ALARM)
                         com.thakaan.risk.Rung.SUPERVISOR -> {} // carried in the next console status as a help reason (see crewStatusSealed)

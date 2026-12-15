@@ -71,7 +71,11 @@ class AlertDelivery(private val ctx: Context) {
         }
     }
 
-    fun collapsePrompt(lang: Lang) = speak(AlertLadder.collapsePrompt(lang), lang)
+    /** The collapse countdown's question, aloud and with a strong buzz: a worker on the ground will not be looking at the screen. */
+    fun collapsePrompt(lang: Lang) {
+        vibrate(longArrayOf(0, 600, 300, 600, 300, 600))
+        speak(AlertLadder.collapsePrompt(lang), lang)
+    }
 
     fun speak(text: String, lang: Lang) {
         if (!ready) { lastFallback = "speech engine not ready"; return }
