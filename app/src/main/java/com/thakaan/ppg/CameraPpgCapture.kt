@@ -119,9 +119,10 @@ class CameraPpgCapture(private val ctx: Context) {
         b.set(CaptureRequest.EDGE_MODE, CameraMetadata.EDGE_MODE_OFF)
         b.set(CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE, CameraMetadata.COLOR_CORRECTION_ABERRATION_MODE_OFF)
         b.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_TORCH)
-        val maxTorch = chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+        // Torch strength control exists from Android 15 (API 35); on 13 and 14 the torch simply runs at its fixed level.
+        val maxTorch = if (android.os.Build.VERSION.SDK_INT >= 35) chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1 else 1
         val torch = maxTorch // full strength keeps the sensor gain low; ThermalGuard still blocks a capture on a hot phone
-        if (maxTorch > 1) b.set(CaptureRequest.FLASH_STRENGTH_LEVEL, torch)
+        if (maxTorch > 1 && android.os.Build.VERSION.SDK_INT >= 35) b.set(CaptureRequest.FLASH_STRENGTH_LEVEL, torch)
         applied = Applied(exposure, iso, 33_333_333L, torch)
         return b
     }

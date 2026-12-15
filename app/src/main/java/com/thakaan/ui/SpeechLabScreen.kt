@@ -78,7 +78,8 @@ fun SpeechLabScreen(onBack: () -> Unit) {
                         busy = true; transcript = null
                         scope.launch {
                             status = "Listening for 6 seconds. Speak now..."
-                            val pcm = withContext(Dispatchers.IO) { record(6) }
+                            val pcm = withContext(Dispatchers.IO) { record(ctx, 6) }
+                            if (pcm.isEmpty()) { mic = false; status = "The microphone could not start. Allow it and try again."; busy = false; return@launch }
                             status = "Reading it (the first run loads the model)..."
                             val res = withContext(Dispatchers.Default) {
                                 runCatching { WhisperRunner(ModelFiles.file(ctx, ModelFiles.WHISPER)).use { it.transcribe(pcm, lang) } }
@@ -98,10 +99,15 @@ fun SpeechLabScreen(onBack: () -> Unit) {
 }
 
 /** Records [seconds] of mono 16 kHz audio into memory as floats in -1..1. Nothing is written to storage. */
-private fun record(seconds: Int): FloatArray {
+/** Returns an empty array if the microphone permission was taken away or the recorder could not start. */
+private fun record(ctx: android.content.Context, seconds: Int): FloatArray {
+    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return FloatArray(0)
     val rate = 16000
     val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-    val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, 16384))
+    val rec = try {
+        AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, 16384))
+    } catch (_: SecurityException) { return FloatArray(0) }
+    if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); return FloatArray(0) } // stop() on it would throw
     val out = FloatArray(seconds * rate)
     try {
         val buf = ShortArray(rate / 10)
