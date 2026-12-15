@@ -77,7 +77,9 @@ fun CrewMeshCard() {
             val at = fmt.format(Date(ev.atSec * 1000))
             when (ev.ask) {
                 null -> Text("Buddy ${ev.tag}: ${ev.level.shape} ${ev.level.word} at $at", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ev.level.color)
-                com.thakaan.mesh.MeshCodec.ASK_CHECK, com.thakaan.mesh.MeshCodec.ASK_ALARM -> {
+                com.thakaan.mesh.MeshCodec.ASK_CHECK, com.thakaan.mesh.MeshCodec.ASK_ALARM -> if (System.currentTimeMillis() / 1000 - ev.atSec > 20 * 60) {
+                    Text("Buddy ${ev.tag} asked for help at $at", fontSize = 15.sp, color = Color.DarkGray) // too old to answer from here
+                } else {
                     val what = if (ev.ask == com.thakaan.mesh.MeshCodec.ASK_ALARM) "may have collapsed: go now" else "asks you to check on them"
                     Text("Buddy ${ev.tag} $what ($at)", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ev.level.color)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

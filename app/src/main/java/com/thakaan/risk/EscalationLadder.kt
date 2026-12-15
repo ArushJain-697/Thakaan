@@ -55,7 +55,7 @@ class EscalationLadder(
 
     /** Advance the clock. Returns the rungs that should be asked now (the caller sends the mesh request or flags the
      *  console); each rung is returned once. */
-    fun tick(nowMs: Long): List<Rung> {
+    @Synchronized fun tick(nowMs: Long): List<Rung> {
         val dt = nowMs - startMs
         val due = ArrayList<Rung>()
         fun ask(r: Rung) { if (asked.add(r)) due += r }
@@ -80,7 +80,7 @@ class EscalationLadder(
     }
 
     /** A helper answered: COMING stops the climb (until [EscalationRules.arrivalMs] passes); CANNOT moves on at once. */
-    fun onAnswer(rung: Rung, answer: Answer, nowMs: Long) {
+    @Synchronized fun onAnswer(rung: Rung, answer: Answer, nowMs: Long) {
         if (rung !in asked) return
         when (answer) {
             Answer.COMING -> if (coming == null) { coming = rung; comingAtMs = nowMs }
@@ -88,7 +88,7 @@ class EscalationLadder(
         }
     }
 
-    fun view(): EscalationView {
+    @Synchronized fun view(): EscalationView {
         val text = when {
             coming == Rung.CREW -> "A crew mate is coming"
             coming == Rung.SUPERVISOR -> "Your supervisor is coming"

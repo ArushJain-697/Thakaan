@@ -32,7 +32,7 @@ class WristService : Service(), SensorEventListener {
         nm.createNotificationChannel(NotificationChannel("wrist", "Wrist sensing", NotificationManager.IMPORTANCE_LOW))
         val n = Notification.Builder(this, "wrist").setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Thakaan").setContentText("Sending pulse and falls to your phone").setOngoing(true).build()
-        startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
+        if (android.os.Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH) else startForeground(1, n)
         sensors.getDefaultSensor(Sensor.TYPE_HEART_RATE)?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         running = true
