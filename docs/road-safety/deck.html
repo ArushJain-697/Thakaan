@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thakaan: pitch deck, Road Safety Innovation Challenge 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Source of "Thakaan Pitch Deck.pdf". Print with a Chromium browser (Edge or Chrome):
+  msedge --headless --no-pdf-header-footer --print-to-pdf="Thakaan Pitch Deck.pdf" deck.html
+  Colours, card shape and the level glyphs come from the app itself (ui/Design.kt, risk/Level.kt).
+  Every screenshot in shots/ was taken from the app running on an Android emulator.
+-->
+<style>
+  @font-face { font-family: "Kohinoor"; font-weight: 400; src: local("KohinoorDevanagari-Regular"), local("Kohinoor Devanagari Regular"); }
+  @font-face { font-family: "Kohinoor"; font-weight: 500; src: local("KohinoorDevanagari-Medium"), local("Kohinoor Devanagari Medium"); }
+  @font-face { font-family: "Kohinoor"; font-weight: 600; src: local("KohinoorDevanagari-Semibold"), local("Kohinoor Devanagari Semibold"); }
+  @font-face { font-family: "Kohinoor"; font-weight: 700; src: local("KohinoorDevanagari-Bold"), local("Kohinoor Devanagari Bold"); }
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ground: #F5F2EC; --card: #FFFFFF; --ink: #14202B; --sub: #4A5864; --line: #E2DDD3;
+    --accent: #0F3D63; --accent-soft: #E3EDF6; --alert-bg: #FCE8E6; --alert-ink: #9B0000;
+    --cool: #1B7F3B; --warming: #8A5A00; /* the app's warnInk: #B26A00 is 3.8:1 on this paper */ --strained: #C03A00; --danger: #9B0000;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--ground); }
+  body { font-family: "Kohinoor", "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--ground);
+           padding: 64px 80px; break-after: page; }
+  .slide:last-of-type { break-after: auto; }
+  h1 { font-size: 64px; line-height: 1.05; font-weight: 600; letter-spacing: -0.015em; }
+  h2 { font-size: 44px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; max-width: 1000px; }
+  p, li { font-size: 22px; line-height: 1.42; }
+  .sub { color: var(--sub); }
+  .small { font-size: 17px; line-height: 1.4; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 30px; display: flex; justify-content: space-between;
+          font-size: 15px; color: var(--sub); }
+  .phone { border: 1px solid var(--line); border-radius: 28px; overflow: hidden; background: var(--card);
+           box-shadow: 0 18px 40px -24px rgba(20, 32, 43, .45); }
+  .phone img { display: block; width: 100%; height: auto; }
+  .lv { font-weight: 600; white-space: nowrap; }
+  .lv.cool { color: var(--cool); } .lv.warming { color: var(--warming); }
+  .lv.strained { color: var(--strained); } .lv.danger { color: var(--danger); }
+  .g { display: inline-block; width: .62em; height: .62em; margin-right: .32em; vertical-align: .02em; background: currentColor; }
+  .g.cool { border-radius: 50%; } .g.warming { clip-path: polygon(50% 0, 100% 100%, 0 100%); width: .7em; }
+  .g.strained { transform: rotate(45deg) scale(.86); } .g.danger { border-radius: 1px; }
+  .core .g { background: #fff; }
+  .rule { border-top: 1px solid var(--line); }
+  q { quotes: "\201C" "\201D"; }
+  .hi { font-size: 24px; line-height: 1.55; color: var(--sub); }
+
+  /* 1: title */
+  .s1 { display: grid; grid-template-columns: 1fr 320px; gap: 72px; align-items: center; height: 560px; }
+  .s1 h1 { font-size: 72px; margin-bottom: 28px; max-width: 700px; text-wrap: balance; }
+  .s1 .lead { font-size: 26px; line-height: 1.4; max-width: 640px; color: var(--sub); }
+  .scale { display: flex; gap: 34px; margin-top: 44px; font-size: 26px; }
+  .s1 .phone { height: 560px; }
+  .s4 .phone { height: 240px; }
+  .phone.crop img { height: 100%; object-fit: cover; object-position: top; }
+
+  /* 2: problem */
+  .s2 { display: grid; grid-template-columns: 470px 1fr; gap: 80px; }
+  .big { font-size: 168px; line-height: .9; font-weight: 600; letter-spacing: -0.03em; color: var(--accent); }
+  .s2 .facts > div { padding: 20px 0; }
+  .s2 .facts b { font-size: 34px; font-weight: 600; display: block; line-height: 1.1; margin-bottom: 6px; }
+
+  /* 3: who */
+  .s3 h2 { font-size: 56px; max-width: 900px; margin-top: 40px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 64px; }
+  .cols3 h3 { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+  .cols3 p { font-size: 19px; color: var(--sub); }
+
+  /* 4: pickup check */
+  .s4 { display: grid; grid-template-columns: 1fr 260px 260px; gap: 28px; align-items: start; }
+  .s4 > div + div { margin-top: 120px; }
+  .ladder { margin-top: 30px; }
+  .ladder > div { display: grid; grid-template-columns: 250px 1fr; gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .ladder .lv, .ladder .k { font-size: 20px; white-space: normal; line-height: 1.3; }
+  .ladder .k { font-weight: 600; }
+  .ladder p { font-size: 19px; line-height: 1.35; }
+  .s4 .phone { margin-top: 8px; }
+  .cap { font-size: 14px; color: var(--sub); margin-top: 10px; line-height: 1.35; }
+
+  /* 5: pull-over guard */
+  .s5 { display: grid; grid-template-columns: 290px 1fr; gap: 72px; }
+  .spoken { font-size: 38px; line-height: 1.25; font-weight: 600; color: var(--accent); margin-top: 26px; }
+  .s5 .hi { margin-top: 14px; }
+  .tl { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; border-top: 2px solid var(--ink); }
+  .tl > div { padding: 14px 22px 0 0; position: relative; }
+  .tl > div::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px;
+                      border-radius: 50%; background: var(--ink); }
+  .tl b { font-size: 20px; display: block; margin-bottom: 4px; }
+  .tl p { font-size: 18px; color: var(--sub); line-height: 1.35; }
+
+  /* 6: crash */
+  .s6 { display: grid; grid-template-columns: 230px 230px 1fr; gap: 26px; padding-top: 52px; }
+  .s6 h2 { font-size: 38px; margin-bottom: 22px; }
+  .steps { list-style: none; }
+  .steps li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; font-size: 19px; line-height: 1.32;
+              padding: 9px 0; border-top: 1px solid var(--line); }
+  .steps .t { font-weight: 600; color: var(--sub); }
+  .steps li.alarm { color: var(--alert-ink); font-weight: 600; }
+
+  /* 7: architecture */
+  .flow { display: grid; grid-template-columns: 1fr 70px 230px 70px 1fr; align-items: center; margin-top: 24px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 10px 20px; }
+  .box h3 { font-size: 19px; font-weight: 600; margin-bottom: 2px; }
+  .box p { font-size: 16px; line-height: 1.35; color: var(--sub); }
+  .box + .box { margin-top: 10px; }
+  .arrow { text-align: center; font-size: 34px; color: var(--sub); }
+  .core { background: var(--accent); color: #fff; border-radius: 20px; padding: 26px 24px; text-align: center; }
+  .core b { font-size: 26px; display: block; margin-bottom: 14px; }
+  .core .scale2 { font-size: 19px; line-height: 1.7; text-align: left; display: inline-block; }
+  .rules3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 24px; }
+  .rules3 b { font-size: 20px; display: block; margin-bottom: 4px; }
+  .rules3 p { font-size: 17px; color: var(--sub); line-height: 1.4; }
+
+  /* 8: evidence */
+  .s8 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 40px; }
+  .s8 .two > div { padding-right: 48px; }
+  .s8 .two > div + div { padding: 0 0 0 48px; border-left: 1px solid var(--line); }
+  .s8 h3 { font-size: 24px; font-weight: 600; margin-bottom: 14px; }
+  .s8 ul { list-style: none; }
+  .s8 li { font-size: 19px; line-height: 1.4; padding: 7px 0; }
+  .num { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--accent); }
+
+  /* 9: pilot */
+  .s9 h1 { font-size: 72px; max-width: 980px; margin-top: 30px; }
+  .s9 .rows { margin-top: 54px; max-width: 1000px; }
+  .s9 .rows > div { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .s9 .rows b { font-size: 21px; }
+  .s9 .rows p { font-size: 20px; color: var(--sub); }
+
+  @media screen {
+    body { padding: 24px 0; }
+    .slide { margin: 0 auto 24px; border: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- 1 -->
+<section class="slide" aria-label="Title">
+  <div class="s1">
+    <div>
+      <h1>Pull over before the crash. Get help after it.</h1>
+      <p class="lead">Thakaan is an offline Android app for delivery riders on two-wheelers. It reads the rider, not the road: heat strain and sleepy eyes, then a spoken order to stop.</p>
+      <div class="scale" aria-label="The four strain levels">
+        <span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span>
+        <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span>
+      </div>
+    </div>
+    <div class="phone crop"><img src="shots/riding.png" width="540" height="1136" alt="Riding screen: turn arrow, a red banner saying stop, rest in shade and drink water now, the level Strained, and the route map"></div>
+  </div>
+  <div class="foot"><span>Team Chole Bhature</span><span>Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" aria-label="The problem">
+  <div class="s2">
+    <div>
+      <div class="big">46.2%</div>
+      <p style="margin-top:22px;font-size:26px">of India's road deaths in 2024 were people on two-wheelers. <b>66.1%</b> were aged 18 to 45, the age of most delivery riders.</p>
+      <p class="small sub" style="margin-top:12px">Source: the challenge brief.</p>
+    </div>
+    <div>
+      <h2 style="font-size:36px;margin-bottom:18px">Heat and tiredness slow a rider down before they feel ill</h2>
+      <div class="facts">
+        <div class="rule"><b>18% more road deaths</b><p class="small sub">on extremely hot days than on mild ones, across 272 cities (SALURBAL, Drexel University, 2025).</p></div>
+        <div class="rule"><b>9.5% of crashes</b><p class="small sub">had a drowsy driver, measured from eye closure on video (AAA Foundation; car drivers, not riders).</p></div>
+        <div class="rule"><b>27% of 1,000 platform workers</b><p class="small sub">in India reported a traffic accident, and 62% a near miss (2025 survey, self-reported).</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Nothing on a rider's phone tells them to stop.</span><span>2 / 9</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide s3" aria-label="Who it is for">
+  <h2>For app delivery riders on two-wheelers, riding 8 to 12 hours a day in hot Indian cities.</h2>
+  <div class="cols3">
+    <div><h3>Who</h3><p>Food, grocery and parcel riders, mostly aged 18 to 45, riding under time pressure.</p></div>
+    <div><h3>Where</h3><p>Any Android 13 or newer phone. This build carries an offline map of central Bengaluru; any city's OpenStreetMap extract can be added.</p></div>
+    <div><h3>Who offers it</h3><p>A delivery platform or rider union. The rider keeps the data; the platform sees only a level.</p></div>
+  </div>
+  <p class="sub" style="margin-top:56px;font-size:19px">It does not protect pedestrians, and we do not claim it does.</p>
+  <div class="foot"><span></span><span>3 / 9</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" aria-label="Pickup check">
+  <div class="s4">
+    <div>
+      <h2 style="font-size:40px">Before each pickup: ride, rest, or look again</h2>
+      <p class="small sub" style="margin-top:12px">About 2 minutes: eyes and yawns on the front camera, pulse from a fingertip on the rear camera, a tapping game, how they feel, and the day's heat.</p>
+      <div class="ladder">
+        <div><span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><p>Fit to ride.</p></div>
+        <div><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><p>Fit to ride. Drink water first.</p></div>
+        <div><span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained, a symptom, or sleepy eyes</span><p>Rest 5 minutes, then check again.</p></div>
+        <div><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span><p>Do not ride now. Rest 10 minutes. There is no ride-anyway button.</p></div>
+        <div><span class="k">Eyes not seen</span><p>Look at the screen again. Never "fit" by default.</p></div>
+      </div>
+    </div>
+    <div><div class="phone crop"><img src="shots/verdict.png" width="540" height="1032" alt="Verdict screen: Do not ride now. Rest in shade and drink water. Start 10 minute rest."></div><p class="cap">At Danger.</p></div>
+    <div><div class="phone crop"><img src="shots/rest.png" width="540" height="1032" alt="Verdict screen: Take 5 minutes to rest, with Start 5 minute rest and Ride anyway"></div><p class="cap">At Strained, after the rider reported thirst.</p></div>
+  </div>
+  <div class="foot"><span>Screens from the app on an Android emulator.</span><span>4 / 9</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" aria-label="Pull-over guard">
+  <div class="s5">
+    <div class="phone" style="margin-top:-8px"><img src="shots/riding.png" width="540" height="1136" alt="Riding screen at Strained with the stop banner"></div>
+    <div>
+      <h2 style="font-size:38px">While riding, the phone speaks. The screen is never the channel at speed.</h2>
+      <p class="spoken"><q>The heat is getting to you. Pull over in shade and drink water. It takes 5 minutes.</q></p>
+      <p class="hi" lang="hi">गर्मी आप पर असर कर रही है। छाँव में रुककर पानी पिएँ। इसमें 5 मिनट लगेंगे।</p>
+      <div class="tl">
+        <div><b>Strained, Danger or sleepy eyes</b><p>Said aloud with a strong buzz, in Hindi, Kannada, Tamil, Telugu or English.</p></div>
+        <div><b>Still moving after 60 s</b><p>Said again, and counted as not followed in the end-of-ride summary.</p></div>
+        <div><b>Stopped for 10 s</b><p><q>Good. Rest and drink water. Check again before you ride.</q></p></div>
+      </div>
+      <p class="small sub" style="margin-top:26px">With no GPS fix the rider counts as moving, so the warning never goes quiet.</p>
+    </div>
+  </div>
+  <div class="foot"><span></span><span>5 / 9</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" aria-label="Crash help">
+  <div class="s6">
+    <div><div class="phone"><img src="shots/countdown.png" width="540" height="1032" alt="Red card: Are you OK? Say haan or tap. 2 s, with an I'm OK button"></div><p class="cap">The check. Here a simulated fall set it off; a crash uses the same screen.</p></div>
+    <div><div class="phone"><img src="shots/alarm.png" width="540" height="1032" alt="Alarm: help is being called. Asked crew, supervisor, SMS. Send SMS button, Emergency 112, and Someone is with me, stop the alarm"></div><p class="cap">No answer: the alarm.</p></div>
+    <div>
+      <h2>A crash is found from speed and impact, then help is called on a clock</h2>
+      <ul class="steps">
+        <li><span class="t">Before</span><span>Riding at 15 km/h or more.</span></li>
+        <li><span class="t">Impact</span><span>Over 3 g. Riding on (a pothole) cancels it.</span></li>
+        <li><span class="t">+8 s</span><span>Still stopped: <q>Are you OK? Say haan or tap.</q> It does not wait for the body to lie still.</span></li>
+        <li class="alarm"><span class="t" style="color:inherit">+23 s</span><span>No answer in 15 s: nearby crew (Bluetooth, no internet) and the supervisor are asked at once.</span></li>
+        <li class="alarm"><span class="t" style="color:inherit">+83 s</span><span>SMS with location to the emergency contact. 112 on screen.</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span></span><span>6 / 9</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" aria-label="How it works" style="padding-top:50px">
+  <h2 style="font-size:38px">One phone, offline: three signals, one level, four actions</h2>
+  <div class="flow">
+    <div>
+      <div class="box"><h3>Body</h3><p>Fingertip pulse, a core-temperature trend filter.</p></div>
+      <div class="box"><h3>Brain</h3><p>Eye closure and yawns, tapping speed, tremor.</p></div>
+      <div class="box"><h3>Exposure</h3><p>Sun and shade, wet-bulb heat, time since last rest.</p></div>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="core"><b>Strain level</b>
+      <div class="scale2"><i class="g cool" aria-hidden="true"></i>Cool<br><i class="g warming" aria-hidden="true"></i>Warming<br><i class="g strained" aria-hidden="true"></i>Strained<br><i class="g danger" aria-hidden="true"></i>Danger</div></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div>
+      <div class="box"><h3>Pickup verdict</h3><p>Ride, rest or look again.</p></div>
+      <div class="box"><h3>Spoken pull-over</h3><p>In five languages, with the minutes it takes.</p></div>
+      <div class="box"><h3>Shade-aware route</h3><p>At Strained or Danger, favours shade and adds a water stop.</p></div>
+      <div class="box"><h3>Help ladder</h3><p>Crew, supervisor, SMS, 112.</p></div>
+    </div>
+  </div>
+  <div class="rules3">
+    <div><b>Offline</b><p>Kotlin and Jetpack Compose. The app has no internet permission.</p></div>
+    <div><b>Fail-safe</b><p>Losing GPS, face or pulse can never lower a warning. A property test checks it over 1,500 random degraded shifts.</p></div>
+    <div><b>Private</b><p>Pulse, face and voice stay on the phone. A supervisor sees the level and coarse reasons only.</p></div>
+  </div>
+  <div class="foot"><span></span><span>7 / 9</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide s8" aria-label="Evidence and limits">
+  <h2>What we have shown, and where it fails</h2>
+  <div class="two">
+    <div>
+      <div class="num">572</div>
+      <p class="sub" style="font-size:19px;margin:6px 0 18px">automated tests pass. 16 are new for riding:</p>
+      <ul>
+        <li>a crash, a pothole, hard braking, a short stop</li>
+        <li>lost GPS, a phone dropped while parked</li>
+        <li>a full crash run through the whole engine</li>
+        <li>on an emulator: setup, the fall check, crew, supervisor, SMS, 112, offline routing</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not shown yet</h3>
+      <ul>
+        <li>No accuracy figure for crash or drowsiness: the thresholds are design values.</li>
+        <li>Night, rain and tinted visors hide the eyes. Then there is no warning, but never a false "fit".</li>
+        <li>A phone falling off its mount looks like a crash.</li>
+        <li>Crashes under 15 km/h are missed.</li>
+        <li>Never tried on a real ride.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span></span><span>8 / 9</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide s9" aria-label="Pilot">
+  <h1>Next: 50 riders, 4 weeks, one city.</h1>
+  <p class="sub" style="font-size:24px;margin-top:18px;max-width:900px">Against a matched group: crashes, near misses, and how often riders pulled over when told to.</p>
+  <div class="rows">
+    <div><b>Before the pilot</b><p>Staged drops of a mounted phone, and logged rides over potholes and speed breakers, to set the crash thresholds.</p></div>
+    <div><b>How it reaches riders</b><p>An opt-in safety feature from a platform or union, which agrees not to penalise a rest the app asked for.</p></div>
+    <div><b>Running cost</b><p>App upkeep and yearly map updates. No server, no data plan.</p></div>
+  </div>
+  <div class="foot"><span>Everything in this deck runs from the repository.</span><span>9 / 9</span></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -4,12 +4,12 @@ Theme 2, Protecting Two-Wheeler Riders and Pedestrians. Submissions close 20 Dec
 
 | Deliverable | File | State |
 |---|---|---|
-| Idea submission (required) | [`Thakaan — Idea.pdf`](Thakaan%20—%20Idea.pdf), source [`Idea.md`](Idea.md) | Ready |
-| Pitch deck (10 slides) | [`Thakaan — Pitch deck.pdf`](Thakaan%20—%20Pitch%20deck.pdf), built by [`make_deck.py`](make_deck.py) | Ready |
+| Idea submission (required) | [`Thakaan Idea.pdf`](Thakaan%20Idea.pdf), source [`Idea.md`](Idea.md) | Ready |
+| Pitch deck (9 slides) | [`Thakaan Pitch Deck.pdf`](Thakaan%20Pitch%20Deck.pdf), printed from [`deck.html`](deck.html); screenshots in [`shots/`](shots/) are from the app on an emulator | Ready |
 | Proof of concept | This repository as a ZIP on Google Drive, with the top-level README | Zip and upload |
 | Demo video (2 min max) | Record on a phone, script below | Not recorded |
 
-To rebuild the deck after editing its text: `python3 docs/road-safety/make_deck.py` (needs `reportlab`).
+To rebuild the deck after editing `deck.html`, print it from Edge or Chrome: `msedge --headless --no-pdf-header-footer --print-to-pdf="Thakaan Pitch Deck.pdf" deck.html`. It uses the Kohinoor Devanagari font that ships with macOS.
 
 ## Demo video script (about 2 minutes)
 
