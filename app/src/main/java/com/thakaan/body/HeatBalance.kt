@@ -23,7 +23,7 @@ class ThermalEnv(val airC: Double, val mrtC: Double, val rhPercent: Double, val 
             return tk - 273.15
         }
 
-        /** Fallback without a globe: shortwave absorbed by the body adds to the air temperature (assumption, see DECISIONS.md). */
+        /** Fallback without a globe: shortwave absorbed by the body adds to the air temperature (an assumption, not measured). */
         fun mrtFromIrradiance(airC: Double, irradianceWm2: Double, sunFraction: Double): Double =
             airC + 0.0225 * irradianceWm2 * sunFraction
     }

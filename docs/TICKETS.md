@@ -1,18 +1,18 @@
 ﻿# Thakaan — Ticket Tracker
 
-Generated from `docs/Thakaan — Build Map v1.md` (65 tickets). Tick a box only when the ticket's **Done when** passes its own **Test**. Golden rule: don't start a ticket until its blockers are ticked.
+Generated from `docs/Thakaan — Build Map v1.md` (74 tickets: #1 to #65 from the October build, #66 to #74 added in December 2026 for riding safety and budget phones). Updated 16 Dec 2026. Tick a box only when the ticket's **Done when** passes its own **Test**. Golden rule: don't start a ticket until its blockers are ticked.
 
 Owner: A = Body, B = Brain + World, C = Systems + Demo, all = shared. Priority: 🟥 CORE · 🟨 SUPPORTING · ⬜ SEED. Light: ⚪ PRE-BUILD · 🟢 GREEN · 🔴 RED-OK.
 
-**Status note:** `[~]` = code written and laptop unit tests green, but the device-only part (camera, GNSS, light sensor, speech, haptics, NPU, human-in-the-loop) is UNTESTED on the phone. #41 is `[x]` because its Test runs on the laptop (150+ tests, guard-off-must-fail proofs). Tickets 9-11, 13-21, 24-27, 29, 32-40, 42, 46-48, 50, 54 are in this state; see docs/PHONE_CHECKLIST.md (items already seen on the phone are ticked there with the date) and docs/DEVICE_RESULTS.md. Audited 2026-10-10: no further ticket meets its Done-when on the phone yet, so none were flipped.
+**Status note:** `[~]` = code written and laptop unit tests green (558 on 16 Dec 2026), but the device-only part (camera, GNSS, light sensor, speech, haptics, a real ride, a real budget phone, human-in-the-loop) is untested. #41 is `[x]` because its Test runs on the laptop (1,500 random degraded shifts, guard-off-must-fail proofs). Tickets 9-11, 13-21, 24-27, 29, 32-40, 42, 46-48, 50, 54 are in this state. What the first test phone showed in October, and what the emulator showed in December, is in the Product Bible's "Build status" table.
 
 
 ## Phase 0: Pre-build decisions and foundations
 
 | Done | # | Ticket | Owner | Priority | Light | Checkpoint | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [~] | 1 | Scope and submission lock (name + track locked; roles, demo teammate open: see DECISIONS.md) | all | 🟥 CORE | ⚪ PRE-BUILD | before coding | — |
-| [~] | 2 | Loaner smoke test (10 of 11 items measured, GNSS L5 needs outdoor re-run: see SMOKE_TEST.md) | all | 🟥 CORE | 🔴 RED-OK | first hour | — |
+| [~] | 1 | Scope and submission lock (name and entry locked: Road Safety Innovation Challenge 2027, Theme 2; roles and demo teammate still open) | all | 🟥 CORE | ⚪ PRE-BUILD | before coding | — |
+| [~] | 2 | Loaner smoke test (10 of 11 items measured on the first test phone, GNSS L5 needs an outdoor re-run; repeat on a budget phone in #74) | all | 🟥 CORE | 🔴 RED-OK | first hour | — |
 | [ ] | 3 | Screen mirror and adb loop rehearsed | all | 🟥 CORE | ⚪ PRE-BUILD | CP-A | — |
 | [x] | 4 | Assets pre-fetched | all | 🟥 CORE | 🟢 GREEN | first Green window | — |
 | [~] | 5 | App skeleton, sensor hub and provenance (10-min run OK for IMU + light, all REAL; GNSS stream needs outdoor check; battery-saver lock settings by hand) | C | 🟥 CORE | 🔴 RED-OK | CP-A | #2 |
@@ -120,12 +120,31 @@ Owner: A = Body, B = Brain + World, C = Systems + Demo, all = shared. Priority: 
 
 | Done | # | Ticket | Owner | Priority | Light | Checkpoint | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [~] | 60 | Metrics table (docs/METRICS.md: 7 rows measured and labelled development-time, 5 rows need a reference device, a hand log or a stopwatch; no held-out session exists) | C | 🟥 CORE | 🔴 RED-OK | CP-B | #11, #39, #48 |
-| [ ] | 61 | Demo built and rehearsed | C | 🟥 CORE | 🔴 RED-OK | FINAL | #42, #45, #51, #56 |
-| [~] | 62 | Limitations slide and challenge answers (drafted in LIMITATIONS_SLIDE.md; Done-when needs each teammate to answer cold, and 'who pays' is undecided) | C | 🟥 CORE | ⚪ PRE-BUILD | CP-A | — |
-| [ ] | 63 | Backup recording | C | 🟥 CORE | 🔴 RED-OK | FINAL | #61 |
-| [~] | 64 | Pitch narrative, both formats | C | 🟥 CORE | 🔴 RED-OK | FINAL | #60, #61, #62 |
+| [~] | 60 | Metrics table (the October table was not carried into this repository; figures and their state are in the Product Bible; no held-out session exists) | C | 🟥 CORE | 🔴 RED-OK | CP-B | #11, #39, #48 |
+| [ ] | 61 | Demo built and rehearsed (2-minute road-safety run, script in docs/road-safety/README.md) | C | 🟥 CORE | 🔴 RED-OK | FINAL | #42, #45, #51, #56 |
+| [~] | 62 | Limitations and reviewer answers (written in the Product Bible and on the deck; Done-when needs each teammate to answer cold, and 'who pays' is undecided) | C | 🟥 CORE | ⚪ PRE-BUILD | CP-A | — |
+| [ ] | 63 | Demo video | C | 🟥 CORE | 🔴 RED-OK | FINAL | #61 |
+| [x] | 64 | Idea document and pitch deck (docs/road-safety/, both printed to PDF) | C | 🟥 CORE | 🔴 RED-OK | FINAL | #60, #61, #62 |
 | [ ] | 65 | Real-worker feedback | C | 🟨 SUPPORTING | ⚪ PRE-BUILD | FINAL | — |
 
+## Phase 11: Riding safety (December 2026)
+
+| Done | # | Ticket | Owner | Priority | Light | Checkpoint | Blocked by |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [~] | 66 | Spoken pull-over guard (seen on a simulated ride on the emulator; never on a real bike) | all | 🟥 CORE | n/a | FINAL | #14, #39 |
+| [~] | 67 | Road-crash detection (laptop tests incl. a crash through the shift engine; no real crash or staged drop) | all | 🟥 CORE | n/a | FINAL | #15 |
+| [~] | 68 | Get-Up Vote (laptop tests; not tried with a person) | all | 🟥 CORE | n/a | FINAL | #15 |
+| [x] | 69 | Escalation ladder (a fall with no answer reached crew, supervisor, SMS and 112 on the emulator) | all | 🟥 CORE | n/a | FINAL | #53, #68 |
+| [~] | 70 | Sharing rules in the worker's words (laptop tests; console and mesh not checked end to end) | all | 🟨 SUPPORTING | n/a | FINAL | #52 |
+| [x] | 71 | Drink, rest and check-in reminders (laptop tests prove they never change a level) | all | 🟨 SUPPORTING | n/a | FINAL | #20, #39 |
+| [~] | 72 | Optional watch companion (builds, tests pass; never on a real watch) | all | ⬜ SEED | n/a | Stretch | #15, #26 |
+
+## Phase 12: Budget phones (December 2026)
+
+| Done | # | Ticket | Owner | Priority | Light | Checkpoint | Blocked by |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [~] | 73 | Run on any Android 8.0+ phone, CPU only (done on an Android 8.0 emulator with 2 GB of memory; not on a real phone) | all | 🟥 CORE | n/a | FINAL | #5, #6 |
+| [ ] | 74 | Timed on a real budget phone | all | 🟥 CORE | n/a | Stretch | #73 |
+
 ## App experience (11 Oct 2026, not Build Map tickets)
-The tabs, the Ride panel for delivery partners, the shift panel (scheduled checks and outlook), Quick check by kind of work and the clean-reading wording rule are described in `Thakaan — Product Bible.md` ("Worker panels and the app experience"). They are built with laptop tests green (507) and seen on the phone only in part (see `DEVICE_RESULTS.md`, "Panels on the phone"). They touch #60 (face check numbers still unreferenced), #61 (the demo script now has two panels to rehearse) and #62 (new limits). Nothing here is ticked `[x]`.
+The tabs, the Ride panel for delivery partners, the shift panel (scheduled checks and outlook), Quick check by kind of work and the clean-reading wording rule are described in `Thakaan — Product Bible.md` ("Worker panels and the app experience"). They are built with laptop tests green and seen on the first test phone only in part (see the Product Bible's "Build status" table). They touch #60 (face check numbers still unreferenced), #61 (the demo now centres on the Ride panel) and #62 (new limits). Nothing here is ticked `[x]`.

@@ -31,7 +31,7 @@ class FingertipPosResult(
  *     view did NOT agree, so it is not used: a cross-check that fails on the best real data is not a safeguard.
  * A pulse that wanders, or a periodic disturbance that appears in only one view, is rejected, which is the safe side:
  * a wrong accepted pulse is worse than a retry. Thresholds are from four real captures plus synthetic tests, not yet from
- * a reference heart rate, and must be re-checked against one (docs/DEVICE_RESULTS.md).
+ * a reference heart rate, and must be re-checked against one.
  */
 object FingertipPos {
     const val FS = 30.0

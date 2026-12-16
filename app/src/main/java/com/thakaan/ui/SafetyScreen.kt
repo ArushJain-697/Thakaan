@@ -58,7 +58,7 @@ fun SafetyScreen(onBack: () -> Unit) {
                 GuardRow("Unknown shade counts as sun", g.unknownShadeIsSun) { g = g.copy(unknownShadeIsSun = it) }
                 GuardRow("Missing weather counts as hot", g.missingWbgtIsHot) { g = g.copy(missingWbgtIsHot = it) }
                 GuardRow("Two brain families force at least Strained", g.brainFamiliesFloorStrained) { g = g.copy(brainFamiliesFloorStrained = it) }
-                GuardRow("LLM cannot change a level", g.llmCannotChangeLevel) { g = g.copy(llmCannotChangeLevel = it) }
+                GuardRow("Wording cannot change a level", g.llmCannotChangeLevel) { g = g.copy(llmCannotChangeLevel = it) }
                 Button(onClick = { g = Guards() }) { Text("All guards ON", fontSize = 16.sp) }
             }
         }

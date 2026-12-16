@@ -22,7 +22,7 @@ import kotlin.math.abs
  * enhancement off. Auto exposure and white balance run for [LOCK_AFTER_MS] and are then LOCKED, because a camera that keeps
  * adjusting hides the tiny colour change of a pulse. Each frame is shrunk to half size and rotated upright, then handed to
  * the callback as an ARGB array and a bitmap that are reused for the next frame: nothing is stored (invariant 7).
- * DEVICE-UNTESTED: front-camera control support differs between phones; see Diagnostics and PHONE_CHECKLIST.
+ * DEVICE-UNTESTED: front-camera control support differs between phones; see Diagnostics.
  */
 class FrontCameraCapture(private val ctx: Context) {
     private var thread: HandlerThread? = null

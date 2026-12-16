@@ -1,6 +1,6 @@
 # Collapse: evidence and false alarms
 
-Why Thakaan does not trust a bare "haan" after a collapse, and what the collapse path is tuned against. Read this with `app/src/main/java/com/thakaan/motion/Collapse.kt` and `GetUpVote.kt`.
+Why Thakaan does not trust a bare "haan" after a collapse, and what the collapse path is tuned against. Read this with `app/src/main/java/com/thakaan/motion/Collapse.kt`, `GetUpVote.kt` and `RideCrash.kt`, and `risk/EscalationLadder.kt`.
 
 ## 1. The two-exit problem
 
@@ -23,8 +23,9 @@ Heat makes this worse. Heat strain attacks judgement before the body gives up, s
 2. **The words are one vote.** After a "haan" or a tap, the phone watches for 60 s: does the worker move like someone who got up (steps), is the phone back upright on the body, and did they answer quickly? A voter with no data abstains, and an abstention counts as "not up".
 3. **Hotter means stricter.** At Strained or Danger, two body votes are needed to clear; at Cool or Warming, one is enough.
 4. **A phone put down is not a person going down.** If the phone was spun, dropped or left lying flat, the tier is **UNKNOWN** and nobody is alerted; the worker is asked again.
-5. **Never auto-dial emergency services.** Thakaan gets a person to commit (buddy, then supervisor, then an SMS the worker or a bystander sends). 112 is shown, never dialled.
+5. **Never auto-dial emergency services.** Thakaan gets a person to commit. On an alarm (no answer, or "help"), crew and supervisor are asked at once and an SMS the worker or a bystander sends is offered at 60 s. On a CHECK, the crew is asked first, the supervisor at 2 minutes and the SMS at 5 minutes. 112 is shown, never dialled.
 6. **Silence is never safety.** No answer to the countdown goes straight to the alarm; an escalation step that nobody acknowledges times out to the next person.
+7. **A road crash takes the same path.** A crash while riding (`RideCrash.kt`) does not wait for the body to lie still, because a hurt rider who is conscious still moves. It starts the same spoken countdown, and everything after it is the same.
 
 ## 3. Tuning targets for `CollapseRules`
 
@@ -35,8 +36,19 @@ Heat makes this worse. Heat strain attacks judgement before the body gives up, s
 | Movement that cancels | std > 0.08 m/s² | Sitting down on a kerb, getting off a bike, waving an arm while lying down (the moving-arm case must **not** cancel) |
 | False triggers | not yet measured | ≤ 1 per 40 waking hours; report night shifts separately |
 
+**Road-crash rules (`RideCrashRules`).**
+
+| Parameter | Current | Test it against |
+|---|---|---|
+| Riding speed before the impact | 15 km/h or more in the 5 s before | Staged drops of a mounted phone at walking pace and at riding speed |
+| Impact threshold | 29.4 m/s² (3 g) | Potholes, speed breakers and hard braking on logged rides (braking stays well under 1 g) |
+| Stop after the impact | under 1 m/s within 5 s, still not riding 8 s after | A rider who rides on after a pothole; a phone face down under a bike that loses its GPS fix |
+| Known false trigger | the phone falling off its mount at speed | Mount types used by delivery riders |
+| Known misses | under 15 km/h; no GPS fix just before the impact | Slow tip-overs (the collapse detector covers falls at a stop) |
+
 ## 4. Limits
 
 - None of these numbers come from outdoor workers in Indian heat. The cohort studies are on older adults living alone.
+- The road-crash thresholds are design values; no real crash, staged drop or logged ride has been run yet.
 - The Get-Up Vote thresholds (6 steps, 15 s upright, 4 s reply) are starting points, not measured values.
 - Thakaan is a heat-strain wellbeing tool, not a medical device.

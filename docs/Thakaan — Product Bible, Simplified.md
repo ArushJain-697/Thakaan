@@ -1,24 +1,24 @@
 # Thakaan — Product Bible, Simplified
 
-Oct 10, 2026 · @Bhaskar
+Oct 10, 2026 · @Bhaskar · updated Dec 16, 2026
 
 ## How to read this document
 
-Thakaan is a phone app that notices when an outdoor worker is getting dangerously hot, and steers them to shade and water before they collapse. This is the same product as Product Bible v3, told twice: once in everyday words, once with the real engineering, with a bridge between the two.
+Thakaan is a phone app that notices when an outdoor worker is getting dangerously hot or tired, and steers them to shade and water before they collapse. For delivery riders it also says out loud when to pull over, and gets help to them after a crash. It runs on any Android 8.0 or newer phone, including cheap ones. This is the same product as Product Bible v4 (16 December 2026), told twice: once in everyday words, once with the real engineering, with a bridge between the two.
 
 Every section has three parts:
 
 - **In plain words:** no jargon, as if explaining to a friend who has never built an app.
-- **Technical view:** the real methods, numbers and names from Product Bible v3.
+- **Technical view:** the real methods, numbers and names from Product Bible v4, as built.
 - **How they tie together:** which plain idea is which technical part, and why the product needs both.
 
 ### The whole product in one story
 
 **In plain words.** A delivery rider is out on a 38 °C afternoon. His phone cannot take his temperature, so it does what a good coach would. It guesses how hot his body is from his heartbeat (checked at stops) and from the weather, sun and effort. It checks whether his hands and head are still sharp with a 30-second test. It blends everything into one score and, when the score climbs, routes him through shade to water, speaking in his own language. All of it stays on his phone.
 
-**Technical view.** A personalised ECTemp Kalman filter, driven by a Gagge heat-balance model, estimates a core-temperature trend from fingertip PPG heart rate. A tremor + Fitts-tapping battery with CUSUM change detection watches motor control. Light-sensor and GNSS readings give radiant load and a Liljegren WBGT. A calibrated logistic fusion turns these into the Thakaan Strain Score (TSS, 0 to 100), which sets the detour budget of an on-device router (Chhaya Route). Everything runs on the test phone, offline.
+**Technical view.** A personalised ECTemp Kalman filter, driven by a Gagge heat-balance model, estimates a core-temperature trend from fingertip PPG heart rate. A tremor + Fitts-tapping battery with CUSUM change detection watches motor control. Light-sensor and GNSS readings give radiant load and a Liljegren WBGT. A logistic fusion with hand-set weights turns these into the Thakaan Strain Score (TSS, 0 to 100), which sets the detour budget of an on-device router (Chhaya Route). While riding, a pull-over guard speaks when the eyes look drowsy or the level is Strained or Danger, and a crash detector starts an "are you OK" countdown. Everything runs on the rider's own phone, offline.
 
-**How they tie together.** The coach is the strain score. Its three senses are the body model, the brain check and the exposure reading, and its one action is the shade-and-water route. Section 13 is a decoder that lists every plain term next to its technical name.
+**How they tie together.** The coach is the strain score. Its three senses are the body model, the brain check and the exposure reading. Its actions are the shade-and-water route, the spoken pull-over prompt and, after a crash or fall, the call for help. Section 13 is a decoder that lists every plain term next to its technical name.
 
 ## The big idea and the problem
 
@@ -34,16 +34,33 @@ Thakaan fills the gap with a personal heat signal and an action that fits the jo
 
 | User | Where the phone lives | What they need |
 | --- | --- | --- |
-| Delivery rider | Handlebar mount, screen facing rider | Strain warnings, shaded routes, water stops, checks at hand-overs |
+| Delivery rider | Handlebar mount, screen facing rider | A pickup check, spoken pull-over prompts, help after a crash, shaded routes, water stops |
 | Construction worker | Pocket, put down at breaks | Break check-ins, rest pacing, collapse alarm |
 | Traffic police, vendors, farm workers | Pocket or hand | Exposure dose, rest prompts, collapse alarm |
 | Site supervisor / fleet lead | Laptop + phone | Crew-level risk view without raw health data |
 
 **How they tie together.** "Heat attacks judgement first" is why Thakaan has a brain check as well as a body model. "Wind vanishes at a stop" is why heart readings are compared only at the same time-since-stop. "Resting costs money" is why every alert shows its time cost. Each plain-language fact about riders turns into a specific engineering choice.
 
+### Riding safety: what was added for the road (December 2026)
+
+**In plain words.** Thakaan now enters the Road Safety Innovation Challenge 2027, Theme 2: protecting two-wheeler riders. Tired and overheated riders crash more, and they are the last to notice. So, on top of the heat score:
+
+- **Before riding**, a 2-minute check at the restaurant says "fit to ride", "rest first" or "do not ride now".
+- **While riding**, if your eyes look drowsy or your level reaches Strained or Danger, the phone says out loud to pull over and how long it will take. It says it again a minute later if you keep going. You never have to tap while moving.
+- **After a crash** (you were riding fast, the phone felt a big jolt, and you stopped and stayed stopped), the phone asks out loud "are you OK". If you do not answer, it asks your crew and your supervisor, and then gets an SMS ready for your emergency contact with 112 on screen.
+- **After "I'm OK"**, it checks whether your body agrees: are you walking, standing up, did you answer quickly? If not, a crew member is asked to come and look.
+- **You decide what is shared.** Say "supervisor ko location mat dikhao" and the phone reads it back, then hides your location from the supervisor (except during a crash alarm, when the person coming needs to find you).
+- **Reminders** to drink, rest and do the daily check-in come at stops, never while riding.
+- **A watch is optional.** If you already have a Wear OS watch, it can add a wrist pulse and a second fall signal.
+- **Cheap phones work.** It runs on Android 8.0 and newer, on 32-bit and 64-bit phones, and every model runs on the main processor, so no special chip is needed.
+
+**Technical view.** `ride/RideGuard.kt` (spoken pull-over prompts above about 7 km/h, repeated after 60 s, closed after 10 s stopped; no speed counts as moving), `motion/RideCrash.kt` (15 km/h or more in the 5 s before an impact of about 3 g, a stop within 5 s, still not riding 8 s after; then the 15 s countdown), `motion/GetUpVote.kt` (6 steps, 15 s upright, a reply within 4 s; two votes needed at Strained or Danger), `risk/EscalationLadder.kt` (alarm: crew and supervisor at once, SMS at 60 s; check: crew, supervisor at 2 min, SMS at 5 min), `settings/SharingRules.kt`, `shift/ShiftReminders.kt`, and the `wear/` app. Every threshold is a design value, not tuned on real crashes or riders.
+
+**How they tie together.** The pull-over guard is rule 8 (speak the worker's language) and rule 9 (name the time cost) applied at speed. The crash detector only starts a countdown, never an alarm by itself, so a false trigger costs one tap. The help ladder follows rule 11 (fail safe): silence from one person moves to the next, never to "all clear". Honest limits: none of this has been tried on a real ride or a real crash, and the app has been run on an Android 8.0 emulator, not yet a real budget phone.
+
 ## The 12 rules Thakaan never breaks
 
-**In plain words.** These are promises. If a new feature would break one, the whole team has to decide to allow it. **Technical view.** Each rule is a design invariant from Product Bible v3. **How they tie together.** The table shows each promise beside its engineering meaning.
+**In plain words.** These are promises. If a new feature would break one, the whole team has to decide to allow it. **Technical view.** Each rule is a design invariant from the Product Bible. **How they tie together.** The table shows each promise beside its engineering meaning.
 
 | # | The promise (plain) | What it means technically |
 | --- | --- | --- |
@@ -72,7 +89,7 @@ The three watchers each report to the score. The shared shade map is filled by t
 
 **In plain words.** Think of three people watching the rider. A **nurse** watches the body: how fast the heart is going and how hot that suggests he is. A **teacher** watches the mind: are his hands steady, is he tapping accurately, is he making odd turns? A **weather reporter** watches the street: how much sun, shade and humidity is on him right now? All three report to a **coach**, who boils everything down to one score and decides what to say and where to send him.
 
-**Technical view.** The phone's sensors (camera and torch, motion sensors, touchscreen and microphone, light sensor, satellite signals, cached weather) feed three detection layers: body (P vectors), brain and behaviour (N vectors) and exposure (E vectors). A calibrated fusion turns them into the Thakaan Strain Score, TSS. The score drives every action: alerts, routing, check prompts and supervisor messages. Light and satellite readings also flow into a shared shade map, so every ride improves everyone's routes.
+**Technical view.** The phone's sensors (camera and torch, motion sensors, touchscreen and microphone, light sensor, satellite signals, cached weather) feed three detection layers: body (P vectors), brain and behaviour (N vectors) and exposure (E vectors). A fusion with hand-set weights turns them into the Thakaan Strain Score, TSS. The score drives every action: alerts, routing, check prompts and supervisor messages. Light and satellite readings also correct the computed shade map on the rider's own phone; sharing them between phones is design only.
 
 | Plain role | Technical layer | IDs | Always available? |
 | --- | --- | --- | --- |
@@ -81,7 +98,7 @@ The three watchers each report to the score. The shared shade map is filled by t
 | Teacher | Brain update | N1 to N11 | Some signals all day, battery at pauses |
 | Rider's own words | Symptoms | N10 | At every check |
 
-**How they tie together.** The weather reporter is always there, so Thakaan can always give a score. The nurse and teacher sharpen it when fresh readings arrive. Their reports are combined by weight, and a weak or stale report counts for less. The coach never invents a level: the language model only phrases what the risk engine decided.
+**How they tie together.** The weather reporter is always there, so Thakaan can always give a score. The nurse and teacher sharpen it when fresh readings arrive. Their reports are combined by weight, and a weak or stale report counts for less. The coach never invents a level, and no model writes what it says: every line is a fixed template built from what the risk engine decided.
 
 ## The body: heart checks and the hidden temperature
 
@@ -202,13 +219,13 @@ The phone's own body temperature is never used as a globe thermometer: its mass,
 
 A few things keep the score honest. It can never go blank, because the weather part is always there. A level can also be forced up by a single alarming fact (an "anchor"), even if the blended number looks calm. Levels do not flicker up and down, and Danger only clears after the worker passes a recovery check. Each change records its top three reasons, such as "2 hours without shade, idle heart rate up 14 beats, tapping slower", so the app can say why in plain speech.
 
-**Technical view.** TSS fuses four layers (exposure prior, body update, brain update, symptoms) through a logistic function, calibrated with isotonic or Platt scaling so the same number means the same risk across workers and days:
+**Technical view.** TSS fuses four layers (exposure prior, body update, brain update, symptoms) through a logistic function. **As built,** the weights are set by hand (all 3.0, bias −3.0) and no calibration is applied yet, so treat TSS as an ordered score and the anchored level as the thing to trust:
 
 ```latex
 TSS = 100\cdot\sigma\big(w_E E + w_B B q + w_N N + w_S S + b\big)
 ```
 
-E is the exposure prior, B body strain, q the freshness and quality of the last HR reading, N brain alarms, S symptoms. A small GRU on the CPU forecasts TSS 15 and 30 minutes ahead, and a confidence band shows as a halo around the gauge.
+E is the exposure prior, B body strain, q the freshness and quality of the last HR reading, N brain alarms, S symptoms. A small GRU on the CPU forecasts TSS 15 and 30 minutes ahead as a shadow model only (it never sets a level), and a confidence band shows as a halo around the gauge.
 
 | Level | TSS | Example anchors that force it | Default action |
 | --- | --- | --- | --- |
@@ -216,27 +233,27 @@ E is the exposure prior, B body strain, q the freshness and quality of the last 
 | Warming | 30 to 54 | Core trend rising; PSI above 3; hydration deficit above 1% | Drink nudge; small Chhaya detours allowed |
 | Strained | 55 to 79 | Core trend at 38.0 °C (unacclimatised) or 38.5 °C; PSI above 5; hydration deficit above 2%; one brain family + high exposure | Water stop routed next; full check at next stop |
 | Danger | 80 to 100 | PSI above 7; two brain families flagged; perfusion collapse (P17); confusion or severe symptom | Stop now: nearest shade, contact + supervisor alert, cooling coach |
-| Collapse | N7 event | Fall or slump + stillness after the countdown | Siren, SMS + call to contact and 108 |
+| Collapse or crash | N7 event or a road crash | Fall, slump or crash + no answer to the countdown | Alarm, crew and supervisor asked, SMS to the contact offered with 112 on screen |
 
-**How they tie together.** The weights are the nurse, teacher and reporter being trusted by different amounts. The freshness term q is how a stale heart reading counts for less. The anchors are rule 6 (act early) written as code: they fire at or below 38.5 °C and never wait for an estimate above 39 °C. The top-three-drivers record is what lets the language model speak a reason without being allowed to change the level.
+**How they tie together.** The weights are the nurse, teacher and reporter being trusted by different amounts. The freshness term q is how a stale heart reading counts for less. The anchors are rule 6 (act early) written as code: they fire at or below 38.5 °C and never wait for an estimate above 39 °C. The top-three-drivers record is what lets the template lines speak a reason without anything being allowed to change the level.
 
 ## Chhaya Route: a map app that cares about shade
 
 **In plain words.** Normal map apps find the fastest road. Chhaya Route finds the fastest road *for how your body is doing right now*. When you are cool, it gives you the fastest route and no detour. As your strain rises, it will spend a little more time to put you in shade, and to pass a water stop. At Warming it will add about a minute, at Strained about three, and at Danger it simply sends you to the nearest shade. Every route shows the price: "+2 min, 70% shade".
 
-To know where shade is, the app uses four sources. It calculates where buildings and trees cast shadows from the sun's position. It learns from other riders' light and satellite readings along each road. It marks hot zones from satellite temperature maps. It knows the road surface and width. Water points come from OpenStreetMap and from riders saying "pani yahan milta hai". They are shown as "listed, quality unverified" until riders confirm them. Shops can join a "Thakaan Pyaau" network with a QR sticker.
+To know where shade is, the app uses four sources. It calculates where buildings and trees cast shadows from the sun's position. It uses satellite building and tree heights. Your own phone's light and satellite readings correct it as you ride. (Learning from other riders' readings, hot-zone maps and road surface are planned, not built.) Water points come from OpenStreetMap and from riders saying "pani yahan milta hai". They are shown as "listed, quality unverified" until riders confirm them. A "Thakaan Pyaau" network where shops join with a QR sticker is an idea, not built.
 
 **Technical view.**
 
-- **Shade map:** five layers per road segment per hour: computed shadows (ray-cast against OSM building footprints and canopy polygons, every 30 min), crowdsourced light (E1), GNSS sky view (E12 to E14), heat-island layer and surface layer.
-- **Aggregation:** traces map-matched with an HMM, binned on an H3 grid (resolution 11 to 12, about 10 to 25 m) in 1-hour slots, each cell holding a Bayesian shade estimate weighted by device reliability and satellite count.
-- **Engine:** an offline graph (GraphHopper or Valhalla on Android) with a custom per-edge cost:
+- **Shade map (as built):** computed shadows ray-cast against OSM building footprints for each road segment and each 30 minutes, plus a satellite building and canopy height layer on an H3 grid (resolution 11). Both are computed on the laptop and ship as tables. The rider's own light (E1) and sky-view (E12 to E14) readings are map-matched to road segments with an HMM and correct them on the phone.
+- **Not built:** shade shared between riders' phones, the heat-island and surface layers.
+- **Engine (as built):** our own Dijkstra over an OSM-derived offline graph, with a custom per-edge cost:
 
 ```latex
 C_e = t_e\,\big(1 + \lambda(TSS)\cdot S_e(h)\big) + \mu\,H_e + \nu\,A_e + F_e
 ```
 
-t is travel time, S the sun-exposure fraction at hour h, H the heat-island penalty, and λ rises with TSS (about 0 at Cool). A and F are the optional air and flood terms. Detour budgets are +1 min at Warming and +3 min at Strained; Danger routes to the nearest cool, seated stop. Map credit: © OpenStreetMap contributors (ODbL).
+t is travel time, S the sun-exposure fraction at hour h, H the heat-island penalty, and λ rises with TSS (about 0 at Cool). F is the flood term from rider reports (the air term A is not used, because the air value is one number for the whole area). Detour budgets are 10% of the fastest time (1 to 5 min) at Warming and 25% (3 to 10 min) at Strained; Danger routes to the nearest cool, seated stop. Map credit: © OpenStreetMap contributors (ODbL).
 
 **How they tie together.** The strain score is the dial and λ is the wire connecting it to the map. At Cool, λ is about zero, so the cost is just travel time and you get the fastest route. As strain climbs, λ grows and sunny segments become "expensive", so the router happily takes a shadier, slightly longer road. The "+2 min, 70% shade" label is simply the route's extra time and its average S\_e, shown to the rider.
 
@@ -244,7 +261,7 @@ t is travel time, S the sun-exposure fraction at hour h, H the heat-island penal
 
 ### What the phone does at each level
 
-**In plain words.** Every alert names exactly one action, says it in the worker's language, and shows what it costs in time. The alerts get firmer as the danger grows. If the worker collapses and does not respond to "say haan" (yes), the phone sounds a siren, tells bystanders what to do, and calls for help. A 10-minute "cooling coach" guides recovery after a Danger alert, and the level only clears when the worker passes a recovery check.
+**In plain words.** Every alert names exactly one action, says it in the worker's language, and shows what it costs in time. The alerts get firmer as the danger grows. If the worker collapses or crashes and does not respond to "say haan" (yes), the phone raises the alarm and asks the crew and supervisor to come, then gets an SMS ready for the emergency contact, with 112 on screen. It never dials or sends anything without a person tapping. A 10-minute "cooling coach" guides recovery after a Danger alert, and the level only clears when the worker passes a recovery check.
 
 **Technical view.**
 
@@ -253,9 +270,9 @@ t is travel time, S the sun-exposure fraction at hour h, H the heat-island penal
 | Warming | 2 soft pulses | "Paani pee lo, agle signal pe." | Amber ring | Water stop suggested |
 | Strained | 3 strong pulses, repeat in 2 min | "Shareer garam ho raha hai. 3 minute aage chhaya aur paani hai." | Orange banner with route | Chhaya Route on; full check at next stop |
 | Danger | Continuous until acknowledged | "Abhi ruk jao. Chhaya mein baitho, paani piyo." | Red takeover with nearest shade | Contact + supervisor alert; cooling coach |
-| Collapse | Siren + flash after "say haan" countdown | "Is vyakti ko garmi lagi hai. 108 ko call karein." | Bystander first-aid steps | SMS with location; auto-call 108 |
+| Collapse or crash | Alarm after the spoken "are you OK" countdown | "Kya aap theek hain? Haan boliye." (क्या आप ठीक हैं? हाँ बोलिए।) | Who has been asked, who is coming, 112 on screen | Crew and supervisor asked; SMS with location offered after a tap; nothing is dialled automatically |
 
-Smart snooze ("I'm at a drop-off") pauses non-danger alerts until the next stop, never at Danger. Collapse detection (N7) uses IMU and GNSS to spot falls, bike tip-overs and slow slumps followed by stillness.
+Smart snooze ("I'm at a drop-off") pauses non-danger alerts until the next stop, never at Danger. Collapse detection (N7) uses IMU and GNSS to spot falls, bike tip-overs and slow slumps followed by stillness; road-crash detection covers a hard impact at riding speed followed by a stop.
 
 **How they tie together.** Each row is a level from the strain score. Rule 8 is the voice column, rule 9 is the "cost in time" on screen, and rule 5 is why the quieter, earlier levels do the real work and Collapse is the last resort.
 
@@ -263,23 +280,23 @@ Smart snooze ("I'm at a drop-off") pauses non-danger alerts until the next stop,
 
 **In plain words.** A rider has the phone on the handlebar. A construction worker keeps it in a pocket and puts it down at breaks. Thakaan works out which situation it is in and changes how it behaves. A rider gets quick checks at hand-overs, a route and a water stop. A site worker gets break check-ins, rest scheduling, and a buddy system where a teammate's phone vibrates if someone is in trouble.
 
-**Technical view.** Mode detection uses the IMU vibration spectrum, mount orientation and GNSS speed to pick Rider, Pocket, In-hand or Desk. Rider Mode uses P2 quick checks at hand-overs, N2 riding smoothness, E1 continuous light and E17 apparent wind, with a heat-soak guard that dims the screen and duty-cycles the camera and GNSS. Site Mode uses chest SCG (P3) when still, full P2 + sit-to-stand (P13) at breaks, N1 gait, a break scheduler and a rotation advisor.
+**Technical view.** Mode detection uses the IMU vibration spectrum, mount orientation and GNSS speed to pick Rider, Pocket, In-hand or Desk. Rider Mode uses P2 quick checks at hand-overs, E1 continuous light and E17 apparent wind, with a capture guard that blocks checks on a hot phone (a full heat-soak governor is not built). Site Mode uses chest SCG (P3) when still, full P2 + sit-to-stand (P13) at breaks, N1 gait, and scheduled checks (the rotation advisor is not built).
 
 **How they tie together.** The two modes use the same score but different sensors, because the body is in a different place and a different kind of work is happening. A phone in a pocket cannot see the sky and a phone on a handlebar cannot feel a chest heartbeat, so each mode picks the signals that actually work.
 
 ### Two panels: delivery partners and everyone else
 
-**In plain words.** When you set up the app you say what your job is. A delivery partner gets a Ride tab. At the restaurant you check your face, your pulse and how you feel. The app then says "fit to ride", or "rest 5 minutes and drink water", or "look again" if it could not see your face. If you are fit, a map with turn-by-turn directions opens, with your score right beside it. The front camera watches your eyes only in short bursts while you ride steadily, and switches off when you stop, when you are close to the drop point, or when the phone is hot, so it does not wear the phone out. Construction workers, police and security staff and other gig workers get a different Today screen: it reminds you to do a short check every so often (more often as you get hotter), shows your score, and says how likely you are to reach Strained in the next 20 minutes because of heat or dust, with one line of advice: drink water, rest in shade, or be careful.
+**In plain words.** When you set up the app you say what your job is. A delivery partner gets a Ride tab. At the restaurant you check your face, your pulse and how you feel. The app then says "fit to ride", or "rest 5 minutes and drink water", or "look again" if it could not see your face. If you are fit, a map with turn-by-turn directions opens, with your score right beside it. While you ride, the phone speaks if you need to pull over. The front camera watches your eyes only in short bursts while you ride steadily, and switches off when you stop, when you are close to the drop point, or when the phone is hot, so it does not wear the phone out. Construction workers, police and security staff and other gig workers get a different Today screen: it reminds you to do a short check every so often (more often as you get hotter), shows your score, and says how likely you are to reach Strained in the next 20 minutes because of heat or dust, with one line of advice: drink water, rest in shade, or be careful.
 
 **Technical view.** The work type (stored as `work`) picks the tabs and the Quick check steps (delivery: face, fingertip, tapping game, symptoms; construction: fingertip, face, tremor, tapping game, symptoms; security: fingertip, face, Fitts tapping, symptoms; other gig: the full set). The pickup rule is a small pure function: Danger gives REST 10, Strained or any symptom or drowsy eyes (PERCLOS at or above 0.15, two long closures or two yawns) gives REST 5, an invalid face gives RETRY, otherwise FIT. The camera policy turns the front camera on after 8 s at 3 m/s or more for a 42 s window, then rests 80 s; unknown speed counts as riding. Directions come from the offline road graph (turns of 35 degrees or more over a 15 m window, merged within 30 m, none announced in the first 40 m). The 20-minute outlook is a normal-distribution estimate from the score, its slope, the forecast WBGT rise and rising PM2.5; its constants are design values, not fitted. Scheduled checks are due every 45, 30, 15 and 10 minutes at Cool, Warming, Strained and Danger.
 
-**How they tie together.** Rule 8 (never block the job) is why rest verdicts below Danger can be overridden. Rule 3 (fail safe) is why an unreadable face never counts as fit and why a missing number is shown as an instruction, not a guess. Rule 5 is why the advice lines are fixed and the language model cannot change the percentage. Honest limits: the riding camera has not been tried on a moving bike, the drowsiness limits are not tuned on riders, and the 20-minute chance is not a calibrated probability.
+**How they tie together.** Rule 8 (never block the job) is why rest verdicts below Danger can be overridden. Rule 3 (fail safe) is why an unreadable face never counts as fit and why a missing number is shown as an instruction, not a guess. Rule 5 is why the advice lines are fixed and no model can change the percentage. Honest limits: the riding camera has not been tried on a moving bike, the drowsiness limits are not tuned on riders, and the 20-minute chance is not a calibrated probability.
 
 ### The supervisor's view
 
-**In plain words.** A supervisor can see each person's level (Cool, Warming, Strained, Danger), when they last rested and where they are, but never their heart rate, voice or scores. If mobile data fails on site, phones pass messages to each other.
+**In plain words.** A supervisor can see each person's level (Cool, Warming, Strained, Danger), when they last rested and where they are, but never their heart rate, voice or scores. If mobile data fails on site, phones pass flood reports and buddy alerts to each other over Bluetooth. The worker can hide their level, reasons or location with a sharing rule.
 
-**Technical view.** The Thakaan Console runs on a laptop over a USB screen mirror (scrcpy) and adb file transfer plus a BLE / Wi-Fi Aware crew mesh. It shows a live crew board with provenance chips, a map, an alert feed, and a shift report with a hash-chain verifier.
+**Technical view (as built).** The Thakaan Console is a local web page (`console/index.html`). The phone's "Copy status" button puts a signed level summary on the clipboard and the supervisor pastes it in. It shows a crew board with provenance chips, a map coloured by level, a "needs a check" flag when the help ladder asks the supervisor, and a hash-chain verifier. The crew mesh is Bluetooth LE only (Wi-Fi Aware is not built), and it has not yet run between two phones.
 
 **How they tie together.** This is rule 7 in practice: privacy is built into what the console is allowed to receive, so it cannot leak what it never gets.
 
@@ -287,12 +304,12 @@ Smart snooze ("I'm at a drop-off") pauses non-danger alerts until the next stop,
 
 **In plain words.** A health app that cannot show its working is just a guess in nice colours. Thakaan makes four checkable promises.
 
-1. **Every number wears a label** saying where it came from: measured live, a real recording played back, or made up for the demo.
+1. **Every number wears a label** saying where it came from: measured live, a real recording played back, or made up for a demo.
 2. **Losing information never makes things look safer.** If the heart reading is missing or the satellite signal drops, the level stays the same or goes up, never down.
 3. **The core calculation is tested against known answers**, like checking a calculator against a printed answer book.
 4. **The shift log is tamper-evident.** Change one entry and the chain visibly breaks.
 
-For privacy, the raw health data (heart, brain scores, symptoms) stays on the phone. Camera frames and audio are discarded right after use. Only anonymised shade readings, public water or shade tags, and alerts the worker chose to share leave the phone.
+For privacy, the raw health data (heart, brain scores, symptoms) stays on the phone. Camera frames and audio are discarded right after use. Only flood reports to nearby crew phones, and the level and coarse reasons the worker's sharing rules allow, leave the phone. Sharing anonymised shade readings is designed, not built.
 
 **Technical view.**
 
@@ -300,27 +317,27 @@ For privacy, the raw health data (heart, brain scores, symptoms) stays on the ph
 | --- | --- |
 | Truth labels | A `provenance` field (REAL, REPLAY or SIMULATED) set at the sensor hub on every reading. Anything computed from REPLAY or SIMULATED inherits that label. |
 | Safety invariant, Part A | A property test generates random shifts, then randomly drops or corrupts inputs. It fails if any degraded run gives a lower level than the full-data run. |
-| Safety invariant, Part B | Five live PASS / FAIL checks on the Diagnostics tab (no HR falls back to exposure, stale HR widens the band, GNSS lost means sun, two brain families means at least Strained, LLM cannot override the level). A hidden switch disables each guard in turn to confirm its check turns red. |
+| Safety invariant, Part B | Live PASS / FAIL checks on the Diagnostics tab (no HR falls back to exposure, stale HR widens the band, GNSS lost means sun, two brain families means at least Strained, a phrasing hook cannot change the level, missing weather counts as hot). Six checks in all. A hidden switch disables each guard in turn to confirm its check turns red. |
 | ECTemp test vectors | `ectemp_vectors.json` holds seven reference cases the Kotlin filter must match; Diagnostics shows "ECTemp vectors 7/7 pass". |
-| Hash-chained log | Each shift entry stores the hash of the previous entry and is signed with a StrongBox key; the Console shows "Chain OK" or "Chain BROKEN". |
+| Hash-chained log | Each shift entry stores the hash of the previous entry and is signed with a Keystore key (hardware-backed where the phone has secure hardware); the Console shows "Chain OK" or "Chain BROKEN". |
 
 Privacy is organised by data type:
 
 | Data | Stored | Leaves the phone? |
 | --- | --- | --- |
 | Camera frames, audio | RAM only, discarded | Never |
-| HR, PRV, core trend, brain scores, symptoms | Encrypted on device | Never |
-| TSS level + alerts | On device | Only to contacts or supervisor the worker approved |
-| Light and sky readings | On device, then batched | Yes: anonymised, time-bucketed, snapped to H3 cells |
+| HR, PRV, core trend, brain scores, symptoms | App-private storage (the OS encrypts it at rest) | Never |
+| TSS level + alerts | On device | Only to contacts or supervisor the worker approved, minus anything a sharing rule hides |
+| Light and sky readings | On device | Not as built (sharing them anonymised is a design) |
 | Proof-of-exposure log | On device, hash-chained, signed | Only when exported |
 
-Separate consents exist for heart checks, voice checks, shade sharing and supervisor alerts. The product follows DPDP Act 2023 principles (purpose limitation, one-tap erase, on-device consent log) and is framed as a wellbeing tool, not a medical device.
+Onboarding asks what is shared, and sharing rules can take more away later. Separate per-feature consent screens, a consent log and one-tap erase are designed for DPDP Act 2023 alignment but **not built yet**. The product is framed as a wellbeing tool, not a medical device.
 
 **How they tie together.** Each promise maps to a rule: the labels are rule 12, the invariant is rule 11, the privacy table is rule 7. One honest limit: a valid hash chain proves entries were not changed after recording, not that the original observation was true. The bible says to state this plainly.
 
 ## Under the hood: the phone, the optional extras and the screens
 
-**In plain words.** Everything runs on the phone's own chips, with no internet needed. The main processor does the maths for the body and brain checks. A dedicated AI chip handles the small learning models, and the graphics chip runs the small language model that phrases advice and coaches recovery. One safety rule applies to that language model: it may only *say* what the risk engine decided, from a fixed list of actions. It cannot change the level. A "thermal governor" watches the phone's own heat and quietly switches off non-essential work first, because a hot phone cannot take a good pulse reading.
+**In plain words.** Everything runs on the phone's main processor, with no internet and no special chip needed, so a cheap Android 8.0 phone can run it. There is no AI chatbot inside: every sentence the app says is a fixed line, chosen by the risk engine, in the worker's language. A guard checks each line so nothing can change what the worker is told to do. A heat guard stops pulse checks when the phone itself is too hot, because a hot phone cannot take a good pulse reading.
 
 Two extras are off by default and never change the strain level. A **breathing-dose card** adds up the dust and smoke you breathed in during the shift. A **rain and flood layer** lets riders report flooded roads with one tap and a photo, which the router treats as closed until the report expires.
 
@@ -330,35 +347,35 @@ The home screen is one big gauge that can be read in half a second at a red ligh
 
 | Job | Method | Runs on |
 | --- | --- | --- |
-| Heat-balance prior, ECTemp filter, fingertip PPG, DSP, CUSUM, routing, WBGT | Kotlin / NDK (Gagge, EKF, wavelets, GraphHopper or Valhalla, `lwbgt`) | CPU |
-| Face rPPG, SCG denoiser, activity classifier, speech code | LiteRT, Vosk | CPU |
+| Heat-balance prior, ECTemp filter, fingertip PPG, DSP, CUSUM, routing, WBGT | Kotlin / NDK (Gagge, EKF, own Dijkstra, `lwbgt`) | CPU |
+| Face landmarks, face rPPG, SCG denoiser, activity classifier, speech code | MediaPipe, LiteRT, Vosk | CPU |
 | TSS fusion + 15 and 30 min forecast (small GRU) | LiteRT | CPU |
 | Explainer + cooling coach | Fixed template lines in five languages | CPU |
 | Voice out and tags in | Android offline TTS (hi, kn, ta, te, en) + on-device recogniser | CPU |
 
-Supporting parts: a foreground **sensor hub** stamps provenance on every reading; a **stop scheduler** state machine (Moving, Stopping, Stopped, Walking, Resting) wakes the torch, camera and mic only when needed; every model runs on the CPU so it behaves the same on any phone; storage is Room + SQLCipher.
+Supporting parts: a foreground **sensor hub** stamps provenance on every reading; a **stop scheduler** state machine (Moving, Stopping, Stopped, Walking, Resting) wakes the torch, camera and mic only when needed; every model runs on the CPU so it behaves the same on any phone; storage is app-private (an encrypted database is not built).
 
-The optional layers use the formula below, with ventilation estimated from heart rate by the Greenwald et al. (2019) pooled power model (about 20 to 25% error per minute, averaging out over a shift). Flood depth is never measured: the app shows "reported flooded", never centimetres.
+The optional layers use the formula below, with ventilation estimated from heart rate by the Greenwald et al. (2019) pooled power model (single estimates can be off by about 45% (middle half), averaging out over a shift). Flood depth is never measured: the app shows "reported flooded", never centimetres.
 
 ```latex
 Dose_{PM2.5} = \sum C \times V_E \times \Delta t
 ```
 
-**How they tie together.** Rule 1 and 2 (phone only, offline) are why everything runs on the phone's own CPU instead of calling a server. The wording guard is rule 11 applied to the coach, and the thermal governor is rule 11 applied to the hardware. The optional layers extend the same machinery, such as the route cost (the A and F terms), without changing the strain score.
+**How they tie together.** Rule 1 and 2 (phone only, offline) are why everything runs on the phone's own CPU instead of calling a server. The wording guard is rule 11 applied to the coach, and the heat guard is rule 11 applied to the hardware. The optional layers extend the same machinery, such as the route cost (the A and F terms), without changing the strain score.
 
 ## The demo, the honest limits and the build plan
 
-### The 3-minute demo
+### The 2-minute demo
 
-**In plain words.** The pitch shows the idea working live, with no cheating. A teammate checks their pulse on stage, does jumping jacks and the score moves. A recorded ride at 20 times speed shows the shade map filling in and the route changing. A shaky, slow, wrong-answer brain check triggers Danger. A teammate slumps, the countdown runs, and the collapse alarm sounds. Then the phone goes into airplane mode to prove it still works. Every number on screen carries its label, so the audience knows what is live and what is replayed.
+**In plain words.** A short video shows a rider's day. The pickup check says "rest first". On a simulated ride the level climbs to Strained and the phone says out loud to pull over. Then a fall with no answer: the countdown runs, and the phone asks the crew and supervisor and gets the SMS and 112 ready. The phone is in airplane mode the whole time. Every number on screen carries its label, so viewers know what is live, replayed or simulated.
 
-**Technical view.** The demo runs from 0:00 to 3:00: hook, live fingertip check (REAL), jumping jacks, REPLAY ride with Chhaya reroute and Hindi voice, brain-battery CUSUM crossing, collapse countdown, airplane mode with "ECTemp vectors 7/7" and all Safety checks PASS, then close on the Console with "Chain OK".
+**Technical view.** The script is in `docs/road-safety/README.md`: pickup check verdict, Simulated ride with the pull-over guard, the collapse or crash countdown into the escalation ladder, Chhaya Route in airplane mode, and the limits. A longer walkthrough adds the supervisor console ("Chain BROKEN" after one changed byte), Safety checks 6/6 with one guard flipped red, and ECTemp 7/7.
 
-**How they tie together.** Each beat proves one rule: the live check is rule 4, the replay label is rule 12, the airplane-mode moment is rules 1 and 2, the safety checks are rule 11.
+**How they tie together.** Each beat proves one rule: the pull-over line is rules 8 and 9, the "simulated" label is rule 12, airplane mode is rules 1 and 2, the help ladder and the safety checks are rule 11.
 
 ### What Thakaan honestly cannot do
 
-**In plain words.** It is not a thermometer and not a medical device. It checks the heart only at stops, not on a moving bike. The science behind it was mostly tested on young, fit Western or military men, not on South Asian workers, women or older people, so it needs local testing. It gets less accurate above about 39 °C, which is why it acts well below that.
+**In plain words.** It is not a thermometer and not a medical device. It checks the heart only at stops, not on a moving bike. Crash and drowsiness detection have no measured accuracy yet: they have never been tried on a real crash or a real drowsy rider. A helmet visor, night or rain often hides the eyes. A phone falling off its mount looks like a crash. It has not yet been timed on a real budget phone. The science behind it was mostly tested on young, fit Western or military men, not on South Asian workers, women or older people, so it needs local testing. It gets less accurate above about 39 °C, which is why it acts well below that.
 
 **Technical view.**
 
@@ -366,34 +383,39 @@ Dose_{PM2.5} = \sum C \times V_E \times \Delta t
 - Heart checks are spot readings, not continuous.
 - Underlying models were validated mostly on young Western, military or athletic men.
 - Brain signals are personal drift signals; none is validated alone as a heat-illness detector.
+- Crash and drowsiness thresholds are design values; a crash below 15 km/h or with no GPS fix just before it is missed.
 - Language strings need native-speaker review.
 - ECTemp in a monitoring system is covered by US Patent 10,702,165 (USARIEM); a commercial version needs a licence through the Defense Health Agency.
 
 **How they tie together.** Every limit has a built-in answer. Weak accuracy near 39 °C is answered by acting at 38.5 °C. Spot-only heart checks are answered by the heat-balance model carrying the estimate between readings. Weak single brain signals are answered by needing two independent families.
 
-### Likely judge questions, in plain words
+### Likely reviewer questions, in plain words
 
 | Question | Short answer |
 | --- | --- |
-| Can you read heart rate on a moving bike? | No, and we do not try. We check at hand-overs and breaks; the heat-balance model carries the estimate in between. |
+| How accurate is the crash detection? | Not measured yet. It only starts an "are you OK" countdown, so a false alarm costs one tap. |
+| Will it run on a cheap phone? | It installs on Android 8.0 and newer, 32-bit or 64-bit, with no special chip, and ran on an Android 8.0 emulator with 2 GB of memory. It has not been tried on a real budget phone yet. |
+| Can you read heart rate on a moving bike? | No, and we do not try. We check at pickups and stops; the heat-balance model carries the estimate in between. |
 | How do you know core temperature? | We estimate a trend (ECTemp, personalised) on top of a heat-balance model. We never show a number, and we act at 38.5 °C. |
 | Isn't camera heart rate bad on dark skin? | Face-based reading is, so it is optional. Fingertip PPG with the torch shows no skin-tone bias in published validation. |
-| Isn't this just a weather alert? | Weather is one of about 45 vectors. Two riders on the same street get different levels. |
+| Isn't this just a weather alert? | Weather is one of many signals. Two riders on the same street get different levels. |
 | How do we know your numbers are real? | Every number has a REAL, REPLAY or SIMULATED chip; the filter passes 7/7 reference vectors; safety checks run live. |
-| Who pays? | Platforms, insurers (heat cover backed by exposure logs) and state labour boards. |
+| Who pays? | Not decided. Delivery platforms or rider unions would deploy it; it needs no server, so the running cost is the app's upkeep. |
 
-### Build plan: five phases
+### Build plan: how it was built
 
-Each phase ends with something demoable, so the pitch is safe whenever time runs out. Hours count from the start of the build.
+The first prototype was built in 48 hours in Bengaluru, 9 to 11 October 2026, in phases that each ended with something working on its own:
 
-| Phase | Hours | What gets built |
+| Phase | Hours | What got built |
 | --- | --- | --- |
 | 0: Skeleton | 0 to 3 | Kotlin + Compose app, sensor hub with provenance, mock gauge |
 | 1: Body | 3 to 13 | Fingertip PPG, ECTemp passing 7/7, Gagge / PHS prior, hydration, onboarding baseline |
 | 2: Brain + exposure | 13 to 23 | Tremor, Fitts, speech code, CUSUM; sun/shade, WBGT; TSS, alerts, safety property test |
 | 3: Chhaya Route | 23 to 34 | Bengaluru OSM bundle, strain-aware edge cost, GNSS sky view, ride replay |
-| 4: Coach + console | 34 to 44 | Template coach, multilingual voice, Console over a screen mirror, hash-chained export |
-| 5: Hardening | 44 to 48 | Safety checks tab, limitations slide, three rehearsals, backup video |
+| 4: Coach + console | 34 to 44 | Template coach, multilingual voice, local console, hash-chained export |
+| 5: Hardening | 44 to 48 | Safety checks tab, limitations |
+
+In December 2026 two more phases followed: **riding safety** (pull-over guard, crash detection, Get-Up Vote, help ladder, sharing rules, reminders, the optional watch) and **budget phones** (Android 8.0 and newer, 32-bit, CPU only).
 
 **How they tie together.** The plan builds the body first because everything else leans on it, and leaves the stretch features (breathing dose, flood reports, face rPPG) for last because the core loop must work without them.
 
@@ -430,4 +452,4 @@ Use this when someone says a technical word and you need the everyday meaning, o
 | Log that shows if anyone tampered with it | Hash chain | Trust |
 | Fine dust you breathe in | PM2.5, breathing dose | Optional layers |
 
-Source for everything above: Thakaan Product Bible v3, 10 October 2026.
+Source for everything above: Thakaan Product Bible v4, 16 December 2026.

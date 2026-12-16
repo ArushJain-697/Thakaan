@@ -110,7 +110,7 @@ class SensorHubService : Service() {
     }
 
     private fun registerSensors() {
-        // 5000 us = 200 Hz, the framework maximum without HIGH_SAMPLING_RATE_SENSORS beyond it (see docs/SMOKE_TEST.md).
+        // 5000 us = 200 Hz, the framework maximum without HIGH_SAMPLING_RATE_SENSORS beyond it (measured on the first test phone).
         sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(sensorListener, it, 5000, handler) }
         sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let { sm.registerListener(sensorListener, it, 5000, handler) }
         sm.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sm.registerListener(sensorListener, it, SensorManager.SENSOR_DELAY_NORMAL, handler) }

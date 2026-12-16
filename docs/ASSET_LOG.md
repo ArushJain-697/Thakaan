@@ -1,6 +1,6 @@
 # Asset log (ticket #4)
 
-Generated 2026-10-10 14:50 by `tools/verify_assets.py`. Every file below was opened on the laptop; size and date are as found.
+Generated 2026-10-10 14:50 by `tools/verify_assets.py`. Every file below was opened on the laptop; size and date are as found. This is the October log: the model files and OSM extracts are gitignored, so a fresh clone has only the committed files (ECTemp vectors, the weather and PM2.5 caches, the Chhaya graph and shade layer). Run `python tools/verify_assets.py` to refresh it.
 
 | Asset | File | Size (bytes) | Date | Opened by | Result | Note |
 | --- | --- | ---: | --- | --- | --- | --- |

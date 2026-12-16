@@ -1,21 +1,21 @@
 # Thakaan — project guide
 
-Thakaan (थकान) is an on-device, offline Android app (Kotlin + Compose) that turns an outdoor worker's phone into a personal heat-strain guardian: it senses body, brain and sun, fuses them into one Strain Score (TSS), and routes the worker to shade and water (Chhaya Route) before heat takes them down. Now entered in the Road Safety Innovation Challenge 2027 (theme 2: protecting two-wheeler riders and pedestrians); see `docs/road-safety/`.
+Thakaan (थकान) is an on-device, offline Android app (Kotlin + Compose) that turns an outdoor worker's phone into a personal heat-strain guardian: it senses body, brain and sun, fuses them into one Strain Score (TSS), and routes the worker to shade and water (Chhaya Route) before heat takes them down. For delivery riders it also says aloud when to pull over, detects a crash and climbs a help ladder (crew, supervisor, SMS, 112). It runs on any Android 8.0+ phone, 32-bit or 64-bit, every model on the CPU. Entered in the Road Safety Innovation Challenge 2027 (Theme 2: protecting two-wheeler riders); see `docs/road-safety/`.
 
 ## Source of truth (read these, do not guess)
 
 | File | Use it for |
 | --- | --- |
 | `docs/Thakaan — Product Bible.md` | Intent, vectors (P/N/E ids), formulas, UX, demo, privacy. Source of truth on **why**. |
-| `docs/Thakaan — Product Bible, Simplified.md` | Same product, plain words + technical view + decoder. Reflects Bible v3 numbers. |
-| `docs/Thakaan — Build Map v1.md` | 65 tickets (#1 to #65) with Build / Watch out / Test / Done when. Source of truth on **execution order**. |
+| `docs/Thakaan — Product Bible, Simplified.md` | Same product, plain words + technical view + decoder. Reflects Bible v4. |
+| `docs/Thakaan — Build Map v1.md` | 74 tickets (#1 to #74) with Build / Watch out / Test / Done when. Source of truth on **execution order**. |
 | `docs/TICKETS.md` | Live checklist of all tickets (status, owner, blockers). Update it as tickets land. |
 
-When bible and build map disagree: bible wins on intent, build map wins on execution. Where the original Bible and the Simplified Bible disagree on a number (the Simplified one and the Build Map reflect v3: tremor + Fitts tapping instead of 5 s tests, Liljegren WBGT via `lwbgt`, sigmoid ECTemp, PRV windows of 60 s), prefer the **Build Map / v3**.
+When bible and build map disagree: bible wins on intent, build map wins on execution. Where a document and the code disagree, the code wins; fix the document.
 
 ## Non-negotiable invariants (every change is checked against these)
 
-1. **Phone only, on-device, offline.** No wearable, no cloud in the core loop. No network call may exist on the demo path (fonts, tiles, analytics included). Network only syncs shade map / weather / optional layers.
+1. **Phone only, on-device, offline.** No wearable, no cloud in the core loop. No network call may exist on the core path (fonts, tiles, analytics included). The app declares no `INTERNET` permission; caches are prepared on the laptop.
 2. **Strain, not temperature.** UI shows Cool / Warming / Strained / Danger. Never display a body-temperature number.
 3. **Fail safe: losing or degrading information may NEVER lower the level.** Missing/stale HR, lost GNSS (unknown shade = sun), blocked light sensor, model unavailable → level holds or rises. If the safety property test (#41) fails, fix the engine, never the test.
 4. **Act early.** Core-temperature anchors fire at ≤ 38.5 °C (38.0 °C before acclimatisation). No action ever waits for an estimate above 39 °C. An independent HR rule (sustained rest HR > 90 to 100 bpm) backs it up.
@@ -42,31 +42,42 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 - **A, Body:** PPG, ECTemp, heat-balance prior, body vectors: #8–#12, #22–#31
 - **B, Brain + World:** motion, environment, brain battery, Chhaya Route: #13–#21, #32–#38, #46–#51
 - **C, Systems + Demo:** skeleton, risk engine, safety checks, screen mirror, console, metrics, demo: #5–#7, #39–#45, #52–#56, #60–#65. C also guards the held-out session for #60.
+- **Shared:** riding safety and budget phones, #66–#74.
+- Roles are not yet assigned to names.
 
 ## Working rules
 
 - **Golden rule:** do not start a ticket until its blockers pass their own Test. "Mostly works" is not done. Tickets are in strict dependency order (`Blocked by` only points lower).
 - Work one ticket at a time: load the ticket, check its blockers, build, run the ticket's Test, and tick `docs/TICKETS.md`.
-- Priority: 🟥 CORE first (the spine), 🟨 SUPPORTING after the spine works end to end, ⬜ SEED token or narrate only. Phase 9 is cut first when time runs out.
-- Light tags: ⚪ PRE-BUILD (decide/source before coding), 🟢 GREEN (needs laptop: NDK, model conversion, console), 🔴 RED-OK (phone-only; keep screen mirror running).
+- Priority: 🟥 CORE first (the spine), 🟨 SUPPORTING after the spine works end to end, ⬜ SEED token only. Phase 9 is cut first when time runs out.
+- Light tags (⚪ PRE-BUILD, 🟢 GREEN, 🔴 RED-OK) come from the October build event and are kept as history.
+- Before calling a change done: `./gradlew :app:testDebugUnitTest :app:lintDebug :wear:assembleDebug`. Lint must show no call too new for Android 8.0.
 - Everything is demoable at each phase boundary. Prefer deterministic parts (routing) in the live demo; use REPLAY for the shift story.
 - Keep the plain ECTemp path runnable behind a switch when adding the Gagge prior (#24).
 
-## Planned code layout (create as tickets need it)
+## Code layout
 
 ```
 app/                    Kotlin + Compose Android app (any Android 8.0+ phone)
+  core/                 provenance labels, Android version helpers (Compat.kt)   (#5, #73)
   sensorhub/            foreground service, provenance stamping, recorder/replay  (#5, #7)
   inference/            where pushed speech model files live on the phone
   ppg/ body/ brain/     fingertip PPG, ECTemp + Gagge/PHS, tremor/Fitts/speech/CUSUM
+  face/ speech/         face check and riding camera, digit-code recogniser
   exposure/             E1/E15/WBGT/GNSS sky view, rest + drink ledgers
-  risk/                 TSS, anchored levels, alert ladder, safety invariant     (#39–#42)
+  motion/               activity, stops, collapse countdown, road crash, Get-Up Vote (#13–#15, #67, #68)
+  ride/                 pickup check rules, pull-over guard, ride monitor          (#66)
+  risk/                 TSS, anchored levels, alert ladder, escalation ladder, safety invariant (#39–#42, #69)
   chhaya/               graph, shade layers, strain-aware cost, map screen       (#46–#51)
-  diagnostics/          NPU op counts, ECTemp 7/7, Safety checks tab
+  mesh/ audit/          Bluetooth LE crew mesh, hash-chained log and signing
+  shift/ settings/      shift runtime, reminders, onboarding, sharing rules      (#70, #71)
+  wrist/                listener for the optional watch                          (#72)
+  ui/                   Compose screens, incl. Diagnostics (ECTemp 7/7, Safety checks)
+wear/                   optional Wear OS watch app                               (#72)
 console/                local web view supervisor console + chain verifier       (#53, #54)
-assets/                 ectemp_vectors.json, OSM extract, weather cache, lwbgt, model files (#4)
-tools/                  asset fetchers, shadow precompute, ticket tooling
-docs/                   bibles, build map, TICKETS.md
+assets/                 ectemp_vectors.json, OSM graph, weather cache, lwbgt (#4)
+tools/                  asset fetchers, shade precompute, model push, console server
+docs/                   bibles, build map, TICKETS.md, road-safety/ (idea document, deck)
 ```
 
 ## Conventions

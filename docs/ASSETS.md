@@ -1,11 +1,13 @@
 # Pre-fetched assets (ticket #4)
 
-Never download at demo time: venue Wi-Fi with 100+ teams is unreliable. Large files are not committed (see `.gitignore`); stage them on the laptop and push phone-side files by adb. Fill this table as each asset is fetched and verified (it must open on the laptop; log size and date).
+Never download at demo time: the app has no network permission, and event Wi-Fi is unreliable. Large files are not committed (see `.gitignore`); stage them on the laptop and push phone-side files by adb. Fill this table as each asset is fetched and verified (it must open on the laptop; log size and date).
+
+**State on 16 Dec 2026.** The "On phone" column below is the first test phone in October. This repository holds only the committed files (the ECTemp vectors, the weather and PM2.5 caches, the `lwbgt` source and the Chhaya graph and shade layer). Every model file is gitignored, so a fresh build has no face model, no small models and no speech models. The app still runs without them: the face step says "face model not installed" and can be skipped (it never counts as fit), Diagnostics reports each missing model, and the level never depends on a model. Every model runs on the CPU, so the same files work on any Android 8.0+ phone, 32-bit or 64-bit. No language model and no NPU or GPU runtime is used.
 
 | Asset | Needed by | On laptop | On phone | Size | Date | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Bengaluru OSM extract (4 tiles + demo buildings/canopy; gitignored) | #46, #47 | [x] | [ ] | 57.3 MB | 2026-10-10 | © OpenStreetMap contributors (ODbL) |
-| Open-Meteo hourly cache (temp, humidity, wind) for venue area | #18 | [x] | [ ] | <0.1 MB | 2026-10-10 | assets/weather/bengaluru_open-meteo.json, committed |
+| Open-Meteo hourly cache (temp, humidity, wind) for the demo area | #18 | [x] | [ ] | <0.1 MB | 2026-10-10 | assets/weather/bengaluru_open-meteo.json, committed |
 | `lwbgt` C source (Liljegren WBGT) | #19 | [x] | n/a | 0.4 MB | 2026-10-10 | builds via NDK 26.1 CMake (arm64 and armv7) into libthakaan_wbgt.so |
 | `ectemp_vectors.json` (7 reference cases) | #22 | [x] | [x] | 0.1 MB | 2026-10-10 | assets/ectemp_vectors.json and app/src/main/assets/ |
 | MediaPipe `face_landmarker.task` (face detector, 478 landmarks, blendshapes) | #31 | [x] | [x] (inside the APK) | 3.76 MB | 2026-10-10 | app/src/main/assets/models/, gitignored; from storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/; library com.google.mediapipe:tasks-vision:0.10.21 from Google Maven |

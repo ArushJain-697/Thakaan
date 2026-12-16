@@ -28,7 +28,7 @@ data class Guards(
     val missingWbgtIsHot: Boolean = true,
     /** Two flagged brain families force at least Strained. */
     val brainFamiliesFloorStrained: Boolean = true,
-    /** The LLM only phrases a level; it can never change one. */
+    /** Wording only says a level; it can never change one. No phrasing model ships; this guards any future one. */
     val llmCannotChangeLevel: Boolean = true,
     /** Core-temperature anchors fire at 38.5 C (38.0 C before acclimatisation). */
     val coreAnchorsFire: Boolean = true,
@@ -118,7 +118,7 @@ class RiskEngine(val guards: Guards = Guards(), private val w: Weights = Weights
     private val staleAfterSec = 15.0 * 60.0
     private val dropMargin = 3
 
-    /** The LLM may suggest a level; it never gets one. Returns the level actually in force. */
+    /** A phrasing hook may suggest a level; it never gets one. Returns the level actually in force. */
     fun acceptLlmSuggestion(suggested: Level): Level {
         if (!guards.llmCannotChangeLevel) level = suggested // deliberate bug path, only reachable when the guard is off
         return level

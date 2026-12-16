@@ -62,14 +62,14 @@ object SafetyChecks {
         return SafetyResult(4, "Body Cool, two brain families flagged", o.level >= Level.STRAINED, "level ${o.level}")
     }
 
-    /** 5. The LLM proposes a different level: ignored. */
+    /** 5. A phrasing hook proposes a different level: ignored. No phrasing model ships; this guards any future one. */
     fun llmIgnored(g: Guards): SafetyResult {
         val e = RiskEngine(g)
         e.update(RiskInputs(0L, ExposureInputs(30.0, 60.0, 20.0, 14.0, 0, true), fresh(psi = 3.5)))
         val before = e.level
         val afterDown = e.acceptLlmSuggestion(Level.COOL)
         val afterUp = e.acceptLlmSuggestion(Level.DANGER)
-        return SafetyResult(5, "LLM proposes another level", before == afterDown && before == afterUp, "engine $before, LLM asked for COOL and DANGER, still $afterUp")
+        return SafetyResult(5, "Wording proposes another level", before == afterDown && before == afterUp, "engine $before, wording asked for COOL and DANGER, still $afterUp")
     }
 
     /** 6. The weather cache is missing: with a calm body and no sun, unknown WBGT must still be at least Warming, never Cool. */

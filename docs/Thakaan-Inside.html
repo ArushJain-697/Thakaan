@@ -204,9 +204,10 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
   <h1>Inside Thakaan</h1>
   <p class="lede">Which sensors we read, which models we run, which ones we trained, and the maths that turns all of it into one of four words: Cool, Warming, Strained, Danger. Written from the actual code in <code>app/src/main/java/com/thakaan</code>.</p>
   <div class="facts">
-    <div class="fact"><b>11 sensors</b><span>All inside the phone. No smartwatch, no internet in the main loop.</span></div>
+    <div class="fact"><b>11 sensors</b><span>All inside the phone. A watch is optional, and there is no internet in the main loop.</span></div>
     <div class="fact"><b>5 + 4 models</b><span>5 downloaded ready-made, 4 we trained ourselves on made-up (simulated) data.</span></div>
-    <div class="fact"><b>0 models decide</b><span>The level comes from physics formulas and fixed rules. AI models only give a second opinion or reword a sentence.</span></div>
+    <div class="fact"><b>0 models decide</b><span>The level comes from physics formulas and fixed rules. AI models only give a second opinion. Every alert sentence is a fixed line.</span></div>
+    <div class="fact"><b>Any Android 8.0+ phone</b><span>32-bit or 64-bit. Every model runs on the main processor (CPU), so no special chip is needed.</span></div>
     <div class="fact"><b>1 score + floors</b><span>A 0 to 100 Strain Score, plus "anchor" rules that can push the level up but never down.</span></div>
   </div>
 </section>
@@ -220,7 +221,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
       <li>Accelerometer + gyroscope</li><li>Light + colour-temperature</li><li>GPS + satellite signal strength</li><li>Rear camera + torch</li><li>Front camera</li><li>Microphone</li><li>Touchscreen</li><li>Phone temperature</li><li>Saved weather, air, map files</li>
     </ul></div>
     <div><h4>What we work out</h4><ul>
-      <li>Activity + effort (METs)</li><li>Moving / stopped / resting</li><li>Sun or shade right now</li><li>Sun minutes, rest debt</li><li>WBGT heat index</li><li>Heart rate (fingertip)</li><li>Brain test scores</li><li>Symptoms (2 taps)</li><li>Fall / collapse</li>
+      <li>Activity + effort (METs)</li><li>Moving / stopped / resting</li><li>Sun or shade right now</li><li>Sun minutes, rest debt</li><li>WBGT heat index</li><li>Heart rate (fingertip)</li><li>Brain test scores</li><li>Symptoms (2 taps)</li><li>Fall / collapse</li><li>Road crash (speed, jolt, stop)</li><li>Drowsy eyes while riding</li>
     </ul></div>
     <div><h4>Body estimates</h4><ul>
       <li class="key">Core-temperature trend (ECTemp)</li><li>Heat-balance push (Gagge)</li><li>Water lost (hydration)</li><li>Strain index (PSI)</li><li class="key">Brain flags (CUSUM)</li>
@@ -229,7 +230,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
       <li class="key">Strain Score 0–100</li><li class="key">Anchor rules (floors)</li><li>Rise fast, fall slow</li><li>Danger only clears after a recovery check</li>
     </ul></div>
     <div><h4>What the worker gets</h4><ul>
-      <li class="key">Level: Cool / Warming / Strained / Danger</li><li>One action + time cost, spoken in their language</li><li>Chhaya Route to shade or water</li><li>"Strained in ~15 min" forecast</li><li>Supervisor sees level only</li>
+      <li class="key">Level: Cool / Warming / Strained / Danger</li><li>One action + time cost, spoken in their language</li><li>Chhaya Route to shade or water</li><li>"Strained in ~15 min" forecast</li><li>While riding: a spoken "pull over"</li><li>After a crash: crew, supervisor, SMS, 112</li><li>Supervisor sees level only</li>
     </ul></div>
   </div>
 </section>
@@ -237,25 +238,25 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
 <section id="sensors">
   <span class="eyebrow">2 · Sensors</span>
   <h2>What the phone actually reads</h2>
-  <p>Everything comes from the test phone itself. Every reading is stamped <code>REAL</code>, <code>REPLAY</code> or <code>SIMULATED</code> the moment it enters the app (in <code>sensorhub/SensorHub.kt</code>), and anything calculated from it carries the worst of its inputs' stamps, so a replayed demo can never pretend to be live.</p>
+  <p>Everything comes from the phone itself; a cheap phone may lack the colour-temperature sensor or satellite details, and then that reading counts as unknown (treated as sun). Every reading is stamped <code>REAL</code>, <code>REPLAY</code> or <code>SIMULATED</code> the moment it enters the app (in <code>sensorhub/SensorHub.kt</code>), and anything calculated from it carries the worst of its inputs' stamps, so a replayed demo can never pretend to be live.</p>
   <div class="tbl"><table>
     <thead><tr><th>Sensor</th><th>What it gives</th><th>What we use it for</th><th>How often</th></tr></thead>
     <tbody>
-      <tr><td>Accelerometer</td><td>Acceleration on 3 axes (m/s²)</td><td>Activity (riding, walking, stairs, lifting, idle), stop detection, fall/slump detection, hand tremor, walking steadiness, chest heartbeat vibration</td><td>200 per second</td></tr>
+      <tr><td>Accelerometer</td><td>Acceleration on 3 axes (m/s²)</td><td>Activity (riding, walking, stairs, lifting, idle), stop detection, fall/slump detection, the jolt of a road crash, steps after "I'm OK", hand tremor, walking steadiness, chest heartbeat vibration</td><td>200 per second</td></tr>
       <tr><td>Gyroscope</td><td>Rotation speed on 3 axes</td><td>Tells lifting apart from walking; checks the body is still for the chest heartbeat reading</td><td>200 per second</td></tr>
-      <tr><td>Light sensor</td><td>Brightness in lux</td><td>Sun or shade right now; how strong the sunlight is (W/m²)</td><td>~5 per second</td></tr>
+      <tr><td>Light sensor</td><td>Brightness in lux</td><td>Sun or shade right now; how strong the sunlight is (W/m²)</td><td>~10 per second</td></tr>
       <tr><td>Colour-temp sensor</td><td>How blue or yellow the light is (kelvin)</td><td>Shade light is bluer (sky only) than direct sun, so it helps split sun from shade</td><td>Whatever the vendor sensor allows</td></tr>
-      <tr><td>GPS position + speed</td><td>Location, speed</td><td>Where you are on the map, routing, moving or stopped, wind felt while riding</td><td>1 per second</td></tr>
+      <tr><td>GPS position + speed</td><td>Location, speed</td><td>Where you are on the map, routing, moving or stopped, wind felt while riding, riding speed before a crash</td><td>1 per second</td></tr>
       <tr><td>GPS satellites</td><td>Signal strength of each satellite, and where it is in the sky</td><td>"Sky view": if satellites near the sun's direction go weak, something (tree, building) is blocking the sky there</td><td>1 per second</td></tr>
       <tr><td>Rear camera + torch</td><td>Average colour of a fingertip pressed on the lens</td><td>Heart rate and heart-rate variability (fingertip pulse)</td><td>~30 frames/s, during a 35 or 70 s check</td></tr>
       <tr><td>Rear camera (pointed up)</td><td>One street photo</td><td>How much sky vs trees vs buildings is overhead (second opinion on shade)</td><td>On request</td></tr>
-      <tr><td>Front camera</td><td>Face video</td><td>Face pulse, breathing rate, eye closing, yawns</td><td>30 frames/s, optional 35 s check</td></tr>
+      <tr><td>Front camera</td><td>Face video</td><td>Eye closing and yawns (in the pickup check, and in short windows while riding); face pulse and breathing (display only)</td><td>30 frames/s; about 40 s in a check, about 42 s windows while riding</td></tr>
       <tr><td>Microphone</td><td>Audio</td><td>Speech test: worker reads a 4-digit code aloud; also "pani piya" drink logging</td><td>During the test only</td></tr>
       <tr><td>Touchscreen</td><td>Exact time and place of each tap</td><td>Tapping test (speed + accuracy) and reaction-time test</td><td>During the test only</td></tr>
       <tr><td>Phone temperature</td><td>Thermal status and battery temperature</td><td>Blocks a fingertip check when the phone is too hot (the torch dims); small nudge to air temperature</td><td>Each check</td></tr>
     </tbody>
   </table></div>
-  <p>Plus three files saved on the phone in advance (never downloaded during the demo): the <b>Open-Meteo weather forecast</b> for Bengaluru (temperature, humidity, wind, cloud, sunlight), a <b>PM2.5 air-pollution forecast</b>, and the <b>OpenStreetMap road graph with a pre-computed shade layer</b>.</p>
+  <p>Plus three files saved in the app in advance (the app has no internet permission, so nothing is downloaded): the <b>Open-Meteo weather forecast</b> for Bengaluru (temperature, humidity, wind, cloud, sunlight), a <b>PM2.5 air-pollution forecast</b>, and the <b>OpenStreetMap road graph with a pre-computed shade layer</b>.</p>
   <p class="note">Camera frames and audio stay in RAM and are thrown away right after the numbers are pulled out. No photo, video or recording is ever saved.</p>
 </section>
 
@@ -266,15 +267,15 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
   <div class="row"><span class="chip decides">DECIDES</span> feeds the level &nbsp; <span class="chip display">DISPLAY ONLY</span> shown on screen, never changes a level &nbsp; <span class="chip shadow">SHADOW</span> runs next to a rule as a cross-check</div>
 
   <div class="group">
-    <h3>A. Ready-made AI models we downloaded (not trained by us)</h3>
-    <p class="gh">Someone else trained these on big real datasets. We converted them to run on the phone.</p>
+    <h3>A. Ready-made AI models we downloaded (not trained by us), and the alert lines</h3>
+    <p class="gh">Someone else trained these on big real datasets. We converted them to run on the phone's CPU. The model files are not stored in the code repository; without them the app still runs and the step that needs one is skipped, never counted as fine.</p>
     <div class="cards">
       <div class="card"><div class="top"><h4>Alert lines</h4><span class="chip display">FIXED WORDING</span></div>
         <p>Not a model. The risk engine picks the action, and a fixed sentence in the rider's language says it, like "Rest in shade for 3 min: 40 min in direct sun".</p>
-        <dl><dt>Size</dt><dd>A few kilobytes of text; no language model, so it fits a budget phone</dd><dt>Guard</dt><dd>A checker rejects any line that changes the minutes, adds a number, mentions temperature or pulse, or reassures ("you're fine").</dd><dt>File</dt><dd><code>risk/Explainer.kt</code></dd></dl></div>
+        <dl><dt>Size</dt><dd>A few kilobytes of text; no language model ships with the app, so it fits a budget phone</dd><dt>Guard</dt><dd>A checker rejects any line that changes the minutes, adds a number, mentions temperature or pulse, or reassures ("you're fine").</dd><dt>File</dt><dd><code>risk/Explainer.kt</code></dd></dl></div>
       <div class="card"><div class="top"><h4>MediaPipe Face Landmarker</h4><span class="chip decides">FEEDS BRAIN TESTS</span></div>
         <p>Finds your face and places 478 points on it, plus "blendshape" scores such as how closed each eye is and how open the jaw is.</p>
-        <dl><dt>Size</dt><dd>3.8 MB, inside the app</dd><dt>Used for</dt><dd>Where the forehead and cheeks are (for face pulse), eye closing (PERCLOS) and yawn rate. Those two become brain-test scores.</dd><dt>File</dt><dd><code>face/FaceTracker.kt</code></dd></dl></div>
+        <dl><dt>Size</dt><dd>3.8 MB, added to the app when present</dd><dt>Used for</dt><dd>Where the forehead and cheeks are (for face pulse), eye closing (PERCLOS) and yawn rate. Those two become brain-test scores, and drowsy eyes while riding trigger the spoken pull-over prompt.</dd><dt>File</dt><dd><code>face/FaceTracker.kt</code></dd></dl></div>
       <div class="card"><div class="top"><h4>EfficientPhys</h4><span class="chip display">DISPLAY ONLY</span></div>
         <p>A neural network that reads the pulse from small 72×72 face pictures. Trained by researchers on the public UBFC-rPPG face-video dataset.</p>
         <dl><dt>Size</dt><dd>8.7 MB</dd><dt>Used for</dt><dd>A second opinion beside our own formula-based face pulse (POS). Never sent to the risk engine.</dd><dt>File</dt><dd><code>ml/LearnedPulse.kt</code></dd></dl></div>
@@ -283,7 +284,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
         <dl><dt>Size</dt><dd>15 MB, input 512×256</dd><dt>Used for</dt><dd>"How much of the sky above is blocked?" shown beside the map shade. Never decides shade. Non-commercial licence.</dd><dt>File</dt><dd><code>ml/ShadeRunner.kt</code>, <code>ml/ShadeView.kt</code></dd></dl></div>
       <div class="card"><div class="top"><h4>Vosk (English-India + Hindi)</h4><span class="chip decides">FEEDS BRAIN TESTS</span></div>
         <p>Offline speech-to-text. We limit its vocabulary to the ten digit words, so it can only answer with digits.</p>
-        <dl><dt>Size</dt><dd>55 MB + 79 MB</dd><dt>Used for</dt><dd>Speech test: did you say the right digits, and how fast? Wrong digits or slow speech become brain-test scores.</dd><dt>File</dt><dd><code>speech/DigitRecognizer.kt</code>, <code>brain/SpeechCode.kt</code></dd></dl></div>
+        <dl><dt>Size</dt><dd>55 MB + 79 MB, pushed to the phone separately</dd><dt>Used for</dt><dd>Speech test: did you say the right digits, and how fast? Wrong digits or slow speech become brain-test scores.</dd><dt>File</dt><dd><code>speech/DigitRecognizer.kt</code>, <code>brain/SpeechCode.kt</code></dd></dl></div>
     </div>
   </div>
 
@@ -635,7 +636,7 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
 <section id="safety">
   <span class="eyebrow">7 · Safety rules</span>
   <h2>The eight guard switches</h2>
-  <p>Each fail-safe rule is a switch in <code>Guards</code> inside the risk engine. All are ON in the product. The Safety checks tab turns them off one at a time to prove each check really can go red, because a check that can never fail proves nothing. A property test (#41) runs thousands of random shifts and checks that losing information never lowers the level.</p>
+  <p>Each fail-safe rule is a switch in <code>Guards</code> inside the risk engine. All are ON in the product. The road-safety parts follow the same idea: no speed reading counts as still moving (so a pull-over warning is never silenced), missing GPS after a crash never cancels it, and silence from a helper moves the help ladder on, never to "all clear". The Safety checks tab turns them off one at a time to prove each check really can go red, because a check that can never fail proves nothing. A property test (#41) runs 1,500 random shifts and checks that losing information never lowers the level.</p>
   <div class="tbl"><table>
     <thead><tr><th>Switch</th><th>What it guarantees</th></tr></thead>
     <tbody>
@@ -644,7 +645,7 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
       <tr><td>unknownShadeIsSun</td><td>GPS lost or light sensor blocked counts as sun</td></tr>
       <tr><td>missingWbgtIsHot</td><td>No weather counts as the hottest case, and is itself a Warming anchor</td></tr>
       <tr><td>brainFamiliesFloorStrained</td><td>Two slower brain families force at least Strained</td></tr>
-      <tr><td>llmCannotChangeLevel</td><td>Alert wording is never read back as a level</td></tr>
+      <tr><td>llmCannotChangeLevel</td><td>Alert wording is never read back as a level (no phrasing model ships; this guards any future one)</td></tr>
       <tr><td>coreAnchorsFire</td><td>Core-trend anchors fire at 38.5 °C (38.0 °C before acclimatisation); nothing waits for 39 °C</td></tr>
       <tr><td>independentHrRule</td><td>Resting HR above 90–100 bpm raises the level even if the core estimate is wrong</td></tr>
     </tbody>
@@ -659,7 +660,10 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
     <tbody>
       <tr><td>ECTemp</td><td><span class="chip ok">VERIFIED</span></td><td>7/7 reference cases pass on the phone</td></tr>
       <tr><td>WBGT library</td><td><span class="chip ok">VERIFIED</span></td><td>Native library loads and gives a sensible value</td></tr>
-      <tr><td>Safety checks</td><td><span class="chip ok">VERIFIED</span></td><td>5/5 pass on the phone; each goes red with its switch off</td></tr>
+      <tr><td>Safety checks</td><td><span class="chip ok">VERIFIED</span></td><td>5/5 pass on the phone; each goes red with its switch off (the sixth is laptop-tested)</td></tr>
+      <tr><td>Pull-over prompts, crash alarm, help ladder</td><td><span class="chip ok">SEEN ON EMULATOR</span></td><td>A simulated ride spoke the prompt; a fall with no answer reached crew, supervisor, SMS and 112. Never on a real bike or a real crash</td></tr>
+      <tr><td>Android 8.0 budget-phone build</td><td><span class="chip ok">SEEN ON EMULATOR</span></td><td>Ran with 2 GB of memory and no crash; not yet timed on a real budget phone</td></tr>
+      <tr><td>Crash and drowsiness accuracy</td><td><span class="chip no">NOT YET</span></td><td>Thresholds are design values; no real crash, staged drop or drowsy rider yet</td></tr>
       <tr><td>Offline routing, replay label, signing</td><td><span class="chip ok">VERIFIED</span></td><td>Works with airplane mode on</td></tr>
       <tr><td>4 self-trained models</td><td><span class="chip display">RUNS, NOT ACCURATE YET</span></td><td>Load and give numbers, but were trained on simulated data</td></tr>
       <tr><td>EfficientPhys, SegFormer, Vosk</td><td><span class="chip display">LOADS</span></td><td>Have not seen a real face, street or voice yet</td></tr>
@@ -693,13 +697,15 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
     <div><b>C/N0</b><span>Satellite signal strength. Drops when a tree or building is in the way.</span></div>
     <div><b>Shadow mode</b><span>A model runs and is shown, but its output is not used to decide.</span></div>
     <div><b>CPU</b><span>The phone's main processor. Every Thakaan model runs on it, so any Android 8.0+ phone works.</span></div>
+    <div><b>Pull-over guard</b><span>The spoken prompt to pull over while riding, said again a minute later if the rider keeps going.</span></div>
+    <div><b>Get-Up Vote</b><span>After "I'm OK": steps, an upright phone and a quick reply decide whether to believe it.</span></div>
     <div><b>LiteRT / TFLite</b><span>Google's runtime for running AI models on phones.</span></div>
     <div><b>JNI / NDK</b><span>Ways to call C code (like the WBGT library) from Kotlin on Android.</span></div>
     <div><b>Provenance</b><span>Where a reading came from: REAL, REPLAY or SIMULATED.</span></div>
   </div>
 </section>
 
-<footer>Built from the Thakaan source as of 10 Oct 2026. Thakaan is a heat-strain wellbeing tool, not a medical device. Map data © OpenStreetMap contributors.</footer>
+<footer>Built from the Thakaan source as of 16 Dec 2026. Thakaan is a heat-strain wellbeing tool, not a medical device. Map data © OpenStreetMap contributors.</footer>
 </main>
 </div>
 

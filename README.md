@@ -410,7 +410,7 @@ On the phone, open **Diagnostics**:
 
 - **ECTemp 7/7** vectors run on the device.
 - **Safety checks** run six live scenarios with PASS/FAIL; each has a hidden guard switch that must turn its row red.
-- **Models on this phone** loads each small model on the CPU once and reports whether it ran.
+- **Face model** and **Small models** load each model on the CPU once and report whether it ran (or that its file is not installed).
 
 Device-only checks and their state are tracked in [`docs/TICKETS.md`](docs/TICKETS.md).
 
@@ -478,9 +478,13 @@ Ownership by role (names are not yet assigned to roles):
 - [`docs/road-safety/`](docs/road-safety/): the idea document, pitch deck (printed from `deck.html`, with real app screens) and demo video script for the Road Safety Innovation Challenge 2027
 - [`docs/Thakaan — Product Bible.md`](docs/Thakaan%20—%20Product%20Bible.md): intent, vectors, formulas, UX, demo and privacy (source of truth on *why*)
 - [`docs/Thakaan — Product Bible, Simplified.md`](docs/Thakaan%20—%20Product%20Bible%2C%20Simplified.md): the same product in plain words
-- [`docs/Thakaan — Build Map v1.md`](docs/Thakaan%20—%20Build%20Map%20v1.md): 65 tickets in strict dependency order (source of truth on *execution*)
+- [`docs/Thakaan — Build Map v1.md`](docs/Thakaan%20—%20Build%20Map%20v1.md): 74 tickets in strict dependency order, including the riding-safety and budget-phone work (source of truth on *execution*)
 - [`docs/TICKETS.md`](docs/TICKETS.md): live checklist
-- [`docs/Thakaan-Architecture.html`](docs/Thakaan-Architecture.html): the architecture diagram
+- [`docs/Thakaan-Architecture.html`](docs/Thakaan-Architecture.html): the architecture diagram and a built-vs-verified ledger
+- [`docs/Thakaan-Inside.html`](docs/Thakaan-Inside.html): every sensor, model and formula, in plain words, with a score playground
+- [`docs/Collapse — Evidence and False Alarms.md`](docs/Collapse%20—%20Evidence%20and%20False%20Alarms.md): why a bare "I'm OK" is not trusted, and the crash and collapse tuning targets
+- [`docs/ASSETS.md`](docs/ASSETS.md): model files and data caches, where they come from and their licences
+- [`docs/PROJECT_GUIDE.md`](docs/PROJECT_GUIDE.md): invariants, traps and code layout for anyone changing the code
 
 ---
 

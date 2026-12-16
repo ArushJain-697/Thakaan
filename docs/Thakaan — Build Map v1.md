@@ -1,12 +1,14 @@
 # Thakaan — Build Map v1
 
-Oct 10, 2026 · @Ashish
+Oct 10, 2026 · @Ashish · updated Dec 16, 2026
 
-For anyone building Thakaan who has not read the full bible. Each ticket can be built and tested on its own before the next; the companion **Thakaan — Product Bible v3** has the deep "why".
+For anyone building Thakaan who has not read the full bible. Each ticket can be built and tested on its own before the next; the companion **Thakaan — Product Bible v4** has the deep "why".
 
 ## How to read this map
 
 **Build model:** 3-person team, first prototype built over 48 hours in Bengaluru, 9 to 11 Oct 2026. Build order targets **a demoable heart-check + strain gauge by Checkpoint A**, then iterates. Tickets are numbered in strict dependency order: `Blocked by` only ever points to a lower number.
+
+**Where this map stands (16 Dec 2026).** Tickets #1 to #65 are the October build plan; most are built, and `docs/TICKETS.md` holds each one's live state. In December 2026 the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2** (two-wheeler riders) and made to run on budget phones: those tickets are #66 to #74, in Phases 11 and 12 at the end.
 
 ### Priority tag
 
@@ -14,7 +16,7 @@ For anyone building Thakaan who has not read the full bible. Each ticket can be 
 | --- | --- |
 | 🟥 **CORE** | The spine or a headline differentiator. If you build nothing else, build these. |
 | 🟨 **SUPPORTING** | Real, shown as one cue, pane or mode. Build after the spine works end to end. |
-| ⬜ **SEED / PITCH-ONLY** | Build a token version only, or narrate it on stage. |
+| ⬜ **SEED / PITCH-ONLY** | Build a token version only, or describe it in the pitch. |
 
 ### Light tag
 
@@ -24,7 +26,7 @@ For anyone building Thakaan who has not read the full bible. Each ticket can be 
 | 🟢 **GREEN** | Needs the laptop: big installs, NDK builds, model conversion, console polish. |
 | 🔴 **RED-OK** | Phone is enough to build-test it (captures, field tests, tuning). Keep the screen mirror running. |
 
-Confirm the finale's Red / Green Light rules at kickoff; if they differ from the city battle, re-tag.
+The light tags come from the October build event, where some hours allowed the laptop and some only the phone. They are kept as history; the December work had no such windows.
 
 ### Checkpoints
 
@@ -32,7 +34,7 @@ Confirm the finale's Red / Green Light rules at kickoff; if they differ from the
 | --- | --- | --- |
 | **CP-A** | First checkpoint: fingertip heart check, strain gauge, one alert, screen mirror live | Fill from the schedule |
 | **CP-B** | Second checkpoint: full body model, brain battery, Chhaya Route, safety checks | Fill from the schedule |
-| **FINAL** | Stage pitch: rehearsed demo, metrics table, backup video | Fill from the schedule |
+| **FINAL** | Submission: idea document, pitch deck and demo video (Road Safety Innovation Challenge 2027, due 20 Dec 2026) | 20 Dec 2026 |
 | **Stretch** | Only if everything above is green |  |
 
 ### Per-ticket fields
@@ -59,9 +61,9 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Discuss · **Light:** ⚪ PRE-BUILD · **Checkpoint:** before coding · **Blocked by:** —
 
-**Build:** Settle in writing: name **Thakaan** (sub-product Chhaya Route) across form, deck and app; track (HealthTech, "heat illness is an occupational-health emergency"; Open Innovation as fallback); the role split above; the demo teammate whose baseline will be captured.
+**Build:** Settle in writing: name **Thakaan** (sub-product Chhaya Route) across form, deck and app; the entry (October: a heat-strain tool for outdoor workers; December: Road Safety Innovation Challenge 2027, Theme 2, protecting two-wheeler riders); the role split above; the demo teammate whose baseline will be captured.
 
-**Watch out:** Thakaan replaced Chaukas mid-finale. Remove every trace of the old idea from forms and slides.
+**Watch out:** the form, deck, idea document and app must all describe the same product and the same theme. Thakaan protects riders, not pedestrians; say so.
 
 **Test:** each item has one written answer, no "decide later".
 
@@ -71,9 +73,9 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Research · **Light:** 🔴 RED-OK · **Checkpoint:** first hour · **Blocked by:** —
 
-**Build:** On the test phone, confirm: SoC (`ro.soc.model` SM8850); `SensorManager.getSensorList(TYPE_ALL)` shows the colour-temperature and flicker sensors and their max range; torch strength levels (`getTorchStrengthLevel`); GNSS raw measurements with full tracking and L5 carriers; `getThermalHeadroom()` returns numbers; offline TTS voices hi-IN and kn-IN; accelerometer max sample rate.
+**Build:** On the test phone, confirm: the chip and Android version; `SensorManager.getSensorList(TYPE_ALL)` shows the colour-temperature and flicker sensors and their max range; torch strength levels (`getTorchStrengthLevel`); GNSS raw measurements with full tracking and L5 carriers; `getThermalHeadroom()` returns numbers; offline TTS voices hi-IN and kn-IN; accelerometer max sample rate.
 
-**Watch out:** E1, E12, #8 and #19 all assume these exist. If the CCT sensor is not exposed, E1 falls back to lux + camera white balance; if L5 is missing, drop the L1−L5 feature.
+**Watch out:** E1, E12, #8 and #19 all assume these exist, and budget phones often lack some of them. If the CCT sensor is not exposed, E1 falls back to lux + camera white balance; if L5 is missing, drop the L1−L5 feature.
 
 **Test:** a one-page checklist with yes / no and the measured value for each item.
 
@@ -85,7 +87,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Build:** Practise screen mirror, remote control, clipboard and file transfer between the loaner and the laptop.
 
-**Watch out:** it is how 2 GB model files and APKs move during Red Light.
+**Watch out:** it is how model files and APKs move when only the phone is allowed.
 
 **Test:** mirror, push a file both ways and drive the phone from the laptop in under a minute, cold.
 
@@ -95,9 +97,9 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Research · **Light:** 🟢 GREEN · **Checkpoint:** first Green window · **Blocked by:** —
 
-**Build:** Download and stage on the laptop: Bengaluru OSM extract; Open-Meteo hourly cache for the venue area (temperature, humidity, wind); the lwbgt C source; `ectemp_vectors.json`; OpenAQ key (stretch). Push the phone-side files by adb.
+**Build:** Download and stage on the laptop: Bengaluru OSM extract; Open-Meteo hourly cache for the demo area (temperature, humidity, wind); the lwbgt C source; `ectemp_vectors.json`; OpenAQ key (stretch). Push the phone-side files by adb.
 
-**Watch out:** never download at demo time. Venue Wi-Fi with 100+ teams is unreliable.
+**Watch out:** never download at demo time; event Wi-Fi is unreliable and the app has no network permission anyway.
 
 **Test:** every file opens on the laptop and its size and date are logged.
 
@@ -209,7 +211,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** CP-A · **Blocked by:** #5, #7
 
-**Build:** Classify riding, walking, stairs, lifting and idle from IMU + GNSS speed (rules first, a 1D-CNN on the NPU later); map each to a metabolic rate (riding 1.5 to 2.5 MET, walking and loads via Pandolf / MET tables). Detect phone placement: mounted, pocket, in-hand, desk.
+**Build:** Classify riding, walking, stairs, lifting and idle from IMU + GNSS speed (rules first; a learned 1D-CNN runs beside them as a shadow model, on the CPU); map each to a metabolic rate (riding 1.5 to 2.5 MET, walking and loads via Pandolf / MET tables). Detect phone placement: mounted, pocket, in-hand, desk.
 
 **Watch out:** the body model's excess-HR split (#26) is only as good as this workload estimate. Keep the classes few and stable.
 
@@ -275,7 +277,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Watch out:** a mounted phone in a case reads hot. The forecast is the base; the phone only nudges it.
 
-**Test:** airplane mode: values still return for the venue coordinates; compare the local estimate with a cheap room thermometer.
+**Test:** airplane mode: values still return for the demo-area coordinates; compare the local estimate with a cheap room thermometer.
 
 **Done when:** air temperature and humidity are available offline every minute, labelled REAL (cached source).
 
@@ -419,7 +421,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟨 SUPPORTING · **Type:** Prototype · **Light:** 🟢 GREEN · **Checkpoint:** Stretch · **Blocked by:** #6, #13
 
-**Build:** High-rate accelerometer + gyro in a chest pocket; band-pass, gyro-referenced adaptive cancelling, 1D-CNN denoiser on the NPU, AO-peak detection; only when the worker is still.
+**Build:** High-rate accelerometer + gyro in a chest pocket; band-pass, gyro-referenced adaptive cancelling, 1D-CNN denoiser (CPU), AO-peak detection; only when the worker is still.
 
 **Watch out:** useless while walking or lifting; gate hard on stillness.
 
@@ -475,7 +477,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Test:** say the code correctly, then slowly with a slur, then with wrong digits, in a noisy room; the last two flag.
 
-**Done when:** correct / incorrect and rate are reliable in venue noise in Kannada, Hindi and English.
+**Done when:** correct / incorrect and rate are reliable in street noise in Kannada, Hindi and English.
 
 ### #35: Symptom tap (N10)
 
@@ -565,13 +567,13 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** FINAL · **Blocked by:** #6, #41
 
-**Build:** On Diagnostics, five on-phone scenarios with PASS / FAIL: no fresh HR; stale HR; GNSS lost (unknown shade = sun); body Cool but two brain families flagged (at least Strained); LLM proposes another level (ignored). A hidden switch disables each guard and its scenario must go red.
+**Build:** On Diagnostics, on-phone scenarios with PASS / FAIL: no fresh HR; stale HR; GNSS lost (unknown shade = sun); body Cool but two brain families flagged (at least Strained); a phrasing hook proposes another level (ignored); missing weather counts as hot (added after the first five, when one guard turned nothing red). A hidden switch disables each guard and its scenario must go red.
 
-**Watch out:** a check that can't fail proves nothing; the guard switches are what make this credible on stage.
+**Watch out:** a check that can't fail proves nothing; the guard switches are what make this credible to a reviewer.
 
-**Test:** all five PASS; flip each guard off in turn and its scenario FAILs.
+**Test:** all six PASS; flip each guard off in turn and its scenario FAILs.
 
-**Done when:** the tab shows 5/5 PASS live, and each guard switch proves its check.
+**Done when:** the tab shows 6/6 PASS live, and each guard switch proves its check.
 
 ### #43: Cooling coach
 
@@ -597,7 +599,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Build:** One screen chaining fingertip (live waveform + perfusion ring), tremor hold, Fitts tapping, speech code (when #34 lands) and symptoms, in about a minute; launched from Home, at hand-overs, and on escalation.
 
-**Watch out:** this is the screen judges will touch; big targets, voice prompts, and every failure says what to do.
+**Watch out:** this is the screen riders and reviewers will touch; big targets, voice prompts, and every failure says what to do.
 
 **Test:** a teammate who has never seen it completes the flow unaided in under 90 s.
 
@@ -615,7 +617,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Watch out:** OSM can't vouch for water quality; label water points "listed, quality unverified".
 
-**Test:** airplane mode, route between two venue-area points; a sensible route returns in under a second.
+**Test:** airplane mode, route between two demo-area points; a sensible route returns in under a second.
 
 **Done when:** offline routing works for the demo area with amenities loaded.
 
@@ -709,7 +711,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Build:** Each shift entry (time, sun dose, rests, peak level) stores the hash of the previous entry and is signed with a StrongBox key. Export by adb; the console shows "Chain OK" or "Chain BROKEN".
 
-**Watch out:** a valid chain proves nothing was edited later, not that the observation was true. Say that on stage.
+**Watch out:** a valid chain proves nothing was edited later, not that the observation was true. Say that whenever the log is shown.
 
 **Test:** export, verify OK; change one byte; verify BROKEN.
 
@@ -729,7 +731,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** CP-B · **Blocked by:** #40, #48
 
-**Build:** A clean on-stage flow: airplane mode on, quick check, level update, Chhaya route, alert, all still working.
+**Build:** A clean flow, as filmed for the demo video: airplane mode on, quick check, level update, Chhaya route, alert, all still working.
 
 **Watch out:** any hidden network call (fonts, map tiles, analytics) breaks this live; test with the SIM out too.
 
@@ -743,9 +745,9 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟨 SUPPORTING · **Type:** Prototype · **Light:** 🟢 GREEN · **Checkpoint:** Stretch · **Blocked by:** #4, #6, #39
 
-**Build:** Fixed template lines state the level's top driver and the action in the worker's language, from a fixed action set. No language model: it would not fit a budget phone.
+**Build:** Fixed template lines state the level's top driver and the action in the worker's language, from a fixed action set. No language model: it would not fit a budget phone, and none ships with the app.
 
-**Watch out:** a wording guard (Safety check 5) rejects any line that changes the minutes, adds numbers or reassures.
+**Watch out:** a wording guard rejects any line that changes the minutes, adds numbers or reassures.
 
 **Done when:** every alert is spoken with its reason line in the worker's language.
 
@@ -783,62 +785,165 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** FINAL · **Blocked by:** #42, #45, #51, #56
 
-**Build:** The 3-minute run from the bible: fingertip check (REAL), jumping jacks and re-check, 20x ride replay with Chhaya reroute (REPLAY), shaky tremor + slow tapping + wrong code + "dizzy" → Danger, slump → countdown → collapse alarm, airplane mode + Diagnostics (7/7, 5/5 PASS), console with Chain OK.
+**Build:** The 2-minute road-safety run in `docs/road-safety/README.md`: pickup check verdict, Simulated ride with a spoken pull-over prompt at Strained, a fall with no answer through the countdown to crew, supervisor, SMS and 112, Chhaya Route in airplane mode, and the limits. (The October 3-minute run, with a live fingertip check and jumping jacks, was dropped: the fingertip pulse has not passed its gates on a person reliably enough to show live.)
 
-**Watch out:** capture the demo teammate's cool baseline the same day, early; keep the phone cool, case off, not charging.
+**Watch out:** say "simulated" whenever the chip says SIMULATED; keep the phone cool, case off, not charging.
 
-**Test:** two full runs end to end under venue lighting; log any manual intervention.
+**Test:** two full runs end to end; log any manual intervention.
 
 **Done when:** two consecutive clean runs.
 
-### #62: Limitations slide and challenge answers
+### #62: Limitations and reviewer answers
 
 **Priority:** 🟥 CORE · **Type:** Discuss · **Light:** ⚪ PRE-BUILD · **Checkpoint:** CP-A · **Blocked by:** —
 
-**Build:** The limitations slide (core estimates lose sensitivity above about 39 °C so actions fire at 38.5 °C; heart checks are spot readings; validation populations are narrow; brain signals are drift signals, not diagnoses; not a medical device; ECTemp patent and licensing). Rehearse the judge Q&A cold: moving-bike HR, core temperature, dark skin, 5-second tests, longer routes, weather alert, "are your numbers real?", privacy, who pays.
+**Build:** The limitations (core estimates lose sensitivity above about 39 °C so actions fire at 38.5 °C; heart checks are spot readings; validation populations are narrow; brain signals are drift signals, not diagnoses; crash and drowsiness have no measured accuracy; helmets, night and rain hide the eyes; a phone falling off its mount looks like a crash; not timed on a real budget phone; not a medical device; ECTemp patent and licensing). Answer the likely questions cold: crash accuracy, moving-bike HR, core temperature, dark skin, cheap phones, weather alert, "are your numbers real?", privacy, who pays.
 
-**Watch out:** naming the limits yourself scores better than a judge catching them.
+**Watch out:** naming the limits yourself is better than a reviewer finding them.
 
-**Done when:** every team member answers each challenge in one clean sentence.
+**Done when:** every team member answers each question in one clean sentence. The deck's "where it fails" slide carries the short form.
 
-### #63: Backup recording
+### #63: Demo video
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** FINAL · **Blocked by:** #61
 
-**Build:** Record one full successful demo run, including airplane mode and the console, as a fallback.
+**Build:** Record the 2-minute run from the script in `docs/road-safety/README.md`, with airplane mode visible and the provenance chips readable.
 
 **Test:** play it start to finish; every beat of the script is visible and the chips are readable.
 
-**Done when:** a usable backup video is on the laptop and the phone.
+**Done when:** the video is uploaded with the submission.
 
-### #64: Pitch narrative, both formats
+### #64: Idea document and pitch deck
 
 **Priority:** 🟥 CORE · **Type:** Discuss · **Light:** 🔴 RED-OK · **Checkpoint:** FINAL · **Blocked by:** #60, #61, #62
 
-**Build:** A hands-on table walkaround for the evals and a timed stage narrative. Both lead with Chhaya Route and the body model, cite #60's numbers, and show the verification features (provenance chips, 7/7, 5/5, Chain OK) as the honesty discipline.
+**Build:** The road-safety idea document and a pitch deck built from real app screens (`docs/road-safety/`). Both lead with the rider's risk (heat and tiredness), the pull-over guard and the help after a crash, and show the verification features (provenance chips, 7/7, 6/6, Chain OK) as the honesty discipline.
 
-**Watch out:** every spoken number must match the metrics table.
+**Watch out:** every number must have a source; crash and drowsiness accuracy are unmeasured, so say so.
 
-**Test:** dry-run each format once for someone who hasn't seen the project.
+**Test:** read each once as someone who hasn't seen the project.
 
-**Done when:** both formats are rehearsed and every claim traces to a number or a stated design decision.
+**Done when:** both are printed to PDF and every claim traces to a source, a test or a stated design decision.
 
 ### #65: Real-worker feedback
 
 **Priority:** 🟨 SUPPORTING · **Type:** Discuss · **Light:** ⚪ PRE-BUILD · **Checkpoint:** FINAL · **Blocked by:** —
 
-**Build:** One or two short conversations with delivery riders (venue deliveries count): would they take a 2-minute shaded detour, where do they find water, have they felt heat sickness on shift? Quote them on stage.
+**Build:** One or two short conversations with delivery riders: do they ride tired or overheated, would they pull over if the phone told them to, who should be called after a crash, would they take a 2-minute shaded detour, where do they find water? Quote them in the pitch.
 
 **Done when:** at least one real rider quote is in the pitch, or the caveat is stated.
 
-## Future work (out of scope for the finale)
+## Phase 11: Riding safety (December 2026)
 
-1. **Field validation against core-temperature pills** with South Asian riders and construction workers, women and older workers.
-2. **A body-model dataset** from consenting riders to fit k\_T, k\_D and the stop transient properly.
-3. **City-wide Chhaya map** from thousands of riders, with GNSS-validated building models.
-4. **Platform integration** so shaded routes and water stops appear inside delivery apps.
-5. **Parametric heat insurance** backed by hash-chained personal exposure logs.
-6. **Commercial ECTemp licence** through the Defense Health Agency before any product release.
-7. **Native-speaker review** of every spoken line, and a full co-design cycle with workers' unions.
+Added for the Road Safety Innovation Challenge 2027, Theme 2. All thresholds are design values, not tuned on real rides or crashes.
 
-*This build map is a companion to Thakaan — Product Bible v3. The bible explains why; this map says what to build, in what order, how to test each piece, which light window and checkpoint it belongs to, and what is future work. When they disagree, the bible is the source of truth on intent; follow this map for execution.*
+### #66: Spoken pull-over guard
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #14, #39
+
+**Build:** `ride/RideGuard.kt`. While riding (above about 7 km/h), drowsy eyes from the camera window or a level of Strained or Danger make the phone say aloud to pull over, naming the time it costs. Still moving 60 s later: say it again and count it as not followed. Stopped for 10 s: one closing line, and the drowsy flag clears.
+
+**Watch out:** no speed reading counts as moving, so lost GPS never silences a warning; never ask for a tap while moving.
+
+**Test:** `RideGuardTest`: first prompt, repeat, escalation from Strained to Danger, lost speed, stopping.
+
+**Done when:** a simulated ride at Strained speaks the prompt, and the ride summary counts prompts not followed.
+
+### #67: Road-crash detection
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #15
+
+**Build:** `motion/RideCrash.kt`. Riding at 15 km/h or more in the 5 s before an impact of about 3 g, a stop within 5 s, and still not riding 8 s after the impact: start the spoken "are you OK" countdown. A fresh fix at riding speed cancels it (pothole); missing speed never does.
+
+**Watch out:** it only starts the countdown, never the alarm. Known false trigger: the phone falling off its mount. Known misses: under 15 km/h, or no GPS fix just before.
+
+**Test:** `RideCrashTest` (crash, pothole, hard braking, short stop, lost GPS, phone dropped while parked) and `ShiftRideCrashTest` (a crash through the shift engine).
+
+**Done when:** all pass, and staged drops of a mounted phone are planned before any accuracy is quoted.
+
+### #68: Get-Up Vote
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #15
+
+**Build:** `motion/GetUpVote.kt`. After "I'm OK", three body voters over 60 s: 6 steps, the phone upright for 15 s, a reply within 4 s. One vote clears below Strained, two at Strained or Danger. A help word overrides everything; a phone flat and still means ask again.
+
+**Test:** unit tests for each voter, abstentions and the help override.
+
+**Done when:** "I'm OK" without getting up leads to a crew check, not "all clear".
+
+### #69: Escalation ladder
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #53, #68
+
+**Build:** `risk/EscalationLadder.kt`. Alarm: crew and supervisor at once, SMS offered at 60 s with 112 on screen. Check: crew, supervisor at 2 min, SMS at 5 min. "Coming" with no arrival in 10 min: next rung.
+
+**Watch out:** silence is a timeout, never "all clear"; nothing is sent or dialled without a tap.
+
+**Test:** unit tests for both paths and answers; an end-to-end collapse through the shift engine.
+
+**Done when:** a fall with no answer reaches crew, supervisor, SMS and 112 on the emulator.
+
+### #70: Sharing rules in the worker's words
+
+**Priority:** 🟨 SUPPORTING · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #52
+
+**Build:** `settings/SharingRules.kt`. Read a rule from the worker's words ("supervisor ko location mat dikhao"), read it back, apply it after a "haan". Rules only take sharing away. During a collapse alarm the level and location still go to whoever is coming.
+
+**Test:** unit tests for parsing, read-back and the alarm exception.
+
+**Done when:** the console and crew mesh never receive what a rule hides, outside an alarm.
+
+### #71: Drink, rest and check-in reminders
+
+**Priority:** 🟨 SUPPORTING · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #20, #39
+
+**Build:** `shift/ShiftReminders.kt`. The check-in once a shift, a drink from the sweat ledger, a rest after 120 / 75 / 40 minutes without one at Cool / Warming / Strained. Never while riding, during a collapse, at Danger, or within 10 minutes of another.
+
+**Test:** unit tests for each kind, the gaps and the silences.
+
+**Done when:** reminders only add prompts and never change a level.
+
+### #72: Optional watch companion
+
+**Priority:** ⬜ SEED · **Type:** Prototype · **Checkpoint:** Stretch · **Blocked by:** #15, #26
+
+**Build:** `wear/`. A Wear OS 3+ app: a wrist pulse every 30 s that can only raise concern, and a hard wrist impact plus stillness that starts the phone's countdown. Talks only to the paired phone; no internet; off until Settings, Use a watch.
+
+**Test:** `WristSignalsTest`; the watch app builds.
+
+**Done when:** it runs on a real watch (not yet done).
+
+## Phase 12: Budget phones (December 2026)
+
+### #73: Run on any Android 8.0+ phone, CPU only
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #5, #6
+
+**Build:** `minSdk` 26 and 32-bit ARM libraries beside 64-bit ones. Remove the NPU and GPU paths and the on-device language model; every model runs on the CPU. Put newer Android features behind version checks (`core/Compat.kt`).
+
+**Watch out:** older Android crashes in places newer Android forgives: a GPS listener written as a lambda, and MediaPipe given a missing model file.
+
+**Test:** Android lint reports no call too new for Android 8.0; the whole app on an Android 8.0 emulator with 2 GB of memory.
+
+**Done when:** setup, sensing, the fall alarm, the pickup check and a ride run on Android 8.0 with no crash (done on the emulator), and on a real budget phone (not yet).
+
+### #74: Timed on a real budget phone
+
+**Priority:** 🟥 CORE · **Type:** Research · **Checkpoint:** Stretch · **Blocked by:** #73
+
+**Build:** Install on a real 2 to 3 GB Android 8 to 10 phone, ideally a 32-bit one. Time the pickup check and the riding camera window, and log battery and phone heat over a 1-hour shift.
+
+**Done when:** each number is recorded with the phone model, or the gap is stated.
+
+## Future work (after the challenge)
+
+1. **A pilot** with about 50 riders for 4 weeks, comparing near misses and crashes with a matched group, after staged drops of a mounted phone and logged rides set the crash thresholds.
+2. **Field validation against core-temperature pills** with South Asian riders and construction workers, women and older workers.
+3. **A body-model dataset** from consenting riders to fit k\_T, k\_D and the stop transient properly.
+4. **City-wide Chhaya map** from thousands of riders, with GNSS-validated building models.
+5. **Platform integration** so shaded routes and water stops appear inside delivery apps.
+6. **Parametric heat insurance** backed by hash-chained personal exposure logs.
+7. **Commercial ECTemp licence** through the Defense Health Agency before any product release.
+8. **Native-speaker review** of every spoken line, and a full co-design cycle with workers' unions.
+
+*This build map is a companion to Thakaan — Product Bible v4. The bible explains why; this map says what to build, in what order, how to test each piece, which light window and checkpoint it belongs to, and what is future work. When they disagree, the bible is the source of truth on intent; follow this map for execution.*

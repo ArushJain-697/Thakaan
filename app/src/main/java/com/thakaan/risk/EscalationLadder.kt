@@ -34,7 +34,7 @@ data class EscalationRules(
 class EscalationView(val asked: List<Rung>, val coming: Rung?, val smsReady: Boolean, val text: String)
 
 /**
- * Who is asked, in what order, after a collapse. The rules (never the language model) decide, and every path ends with a
+ * Who is asked, in what order, after a collapse. Fixed rules decide (no model is involved), and every path ends with a
  * person: silence from one rung is a timeout that moves to the next, never "all clear". Emergency services are never
  * dialled automatically; the screen shows 112 and the SMS step needs a human tap.
  *

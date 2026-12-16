@@ -22,7 +22,7 @@ import android.util.Range
  *
  * Why: auto-exposure flattens the pulse into a straight line, a variable frame rate breaks HRV, and without the torch
  * sunlight leaking around the finger swamps the signal. Frames are RAM-only (invariant 7): nothing is written to disk.
- * DEVICE-UNTESTED: the key set is written from the Camera2 reference and must be checked on the phone (see PHONE_CHECKLIST).
+ * DEVICE-UNTESTED: the key set is written from the Camera2 reference and must be checked on each phone.
  */
 class CameraPpgCapture(private val ctx: Context) {
     private companion object {
