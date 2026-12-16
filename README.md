@@ -4,13 +4,50 @@
 
 **Garmi se pehle, Thakaan.** *(Before the heat gets you.)*
 
-*On-device, offline heat-strain guardian for outdoor workers: it senses body, brain and sun with the phone they already carry, and routes them to shade and water before heat takes them down*
+*An offline phone app that keeps delivery riders off the road when heat and tiredness make riding unsafe, tells them by voice to pull over, and gets help to them after a crash*
 
 **Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians**
 
 **Team Chole Bhature** · 📄 [**Idea and pitch deck**](docs/road-safety/)
 
 </div>
+
+---
+
+## Road safety: Theme 2, protecting two-wheeler riders
+
+**Theme:** Protecting Two-Wheeler Riders and Pedestrians. **Who it protects:** app-based delivery riders on two-wheelers in Indian cities, aged mostly 18 to 45, the group the theme names as highest-risk. **Where:** hot Indian cities; the offline map in this build covers central Bengaluru. It does not protect pedestrians, and we do not claim it does.
+
+**The problem.** A delivery rider spends 8 to 12 hours on a two-wheeler in the sun, under time pressure, often short of sleep. Heat and fatigue slow reactions and judgement well before the rider feels ill, and the rider is the last to notice. Nothing in the rider's day measures this, and nothing tells them to stop.
+
+**Evidence that heat and drowsiness cause crashes:**
+- Motorcycle crash attendances in Sabzevar, Iran (2011 to 2017) rose on hot and extremely hot days, and heat gave the largest risk estimates; about 11% of attendances were attributed to non-optimal temperatures ([Environmental Science and Pollution Research, 2022](https://link.springer.com/10.1007/s11356-022-21151-8)).
+- Across 272 Latin American cities (2000 to 2019), road deaths were 1.16 times as likely on very hot days and 1.18 times on extremely hot days as on days at the ideal temperature ([SALURBAL, Drexel University, 2025](https://drexel.edu/lac/media/news/2025/October/heat-road-mortality/)).
+- In Jinan, China, high temperatures were associated with road deaths over the following days, most strongly for motorcycle occupants ([case-crossover study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11074458)).
+- Measured by eye closure (PERCLOS) on pre-crash video, the driver was drowsy in 9.5% of crashes in a large US naturalistic study of car drivers ([AAA Foundation for Traffic Safety](https://aaafoundation.org/prevalence-drowsy-driving-crashes-estimates-large-scale-naturalistic-driving-study/)). We found no rider-specific figure.
+- In a 2025 survey of 1,000 platform workers in 10 Indian cities, 27% reported a traffic accident and 62% a near miss (self-reported, not peer-reviewed; [reported by Trak.in](https://trak.in/stories/27-gig-workers-encounter-accidents-25-work-more-than-70-hrs-week/)).
+
+**What Thakaan does on the road:**
+
+| Moment | What happens | Where in the code |
+|---|---|---|
+| Before a ride | A 2-minute pickup check (face, pulse, tapping, how you feel). Danger means **do not ride**; Strained, a reported symptom or drowsy eyes mean rest first. Fit needs positive evidence: a face the camera could not read never counts as fit | `ride/RideRules.kt` (`RideFitness`) |
+| While riding | The front camera reads the eyes in short windows (not at stops, not near the drop point, not when the phone is hot). Drowsy signs or a level of Strained or Danger trigger a **spoken** pull-over prompt with its time cost, repeated every minute while the rider keeps moving | `ride/RideGuard.kt`, `ride/RideMonitor.kt` |
+| A crash | Riding at 15 km/h or more, a 3 g impact, then still stopped 8 s later: the phone asks aloud "are you OK", then asks the crew, the supervisor, then offers SMS to the emergency contact and 112 | `motion/RideCrash.kt`, `risk/EscalationLadder.kt` |
+| A fall at a stop or a heat collapse | Fall or slump plus stillness, then the same countdown | `motion/Collapse.kt` |
+| Route choice | At Strained or Danger, the route favours shade and adds a water stop; the extra minutes are shown | `chhaya/ChhayaRouter.kt` |
+
+**What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier, in October 2026): the spoken pull-over guard, road-crash detection at speed, the help-escalation ladder with SMS and 112, the stand-up check after "I'm OK", rider-set privacy rules, drink and rest reminders, and an optional Wear OS watch for pulse and falls.
+
+**Honest limits.** Read these before any number in this README.
+- **No accuracy figure exists for crash detection or drowsiness.** The thresholds are design values. Neither has been tried on a real crash, a real drowsy rider, or a logged ride over potholes and speed breakers.
+- **Night, rain and helmets.** The eye reading needs a visible face in usable light. At night, with a tinted or fogged visor, or in rain, it will often read "face not seen", which never counts as fit and never lowers a level, but also gives no drowsiness warning.
+- **Phone placement.** Crash detection assumes the phone is mounted on the handlebar or carried on the rider. A phone falling off its mount at speed looks like a crash (one false countdown, cancelled with a tap). A crash below 15 km/h, or with no GPS fix just before it, is missed by this rule.
+- **Distraction.** While moving, the app speaks and vibrates; it never asks for a tap. The "I'm OK" answer comes after the bike has stopped.
+- **Heat to crash is evidence, not proof.** The studies above link heat and drowsiness to crashes; nobody has yet shown that Thakaan's prompts reduce crashes. That needs a pilot.
+- **Devices.** Built and tested on one Android phone (Snapdragon 8 Elite Gen 5, Android 16) and an emulator. The watch app has never run on a real watch.
+
+**After the pilot.** Delivery platforms or rider unions would deploy it; it runs on the rider's own phone with no server, so the running cost is the app's upkeep. A pilot needs about 50 riders for 4 weeks, logging crashes, near misses and how often riders pulled over when told to (the ride summary already counts prompts not followed).
 
 ---
 
@@ -55,6 +92,9 @@ The system answers seven questions, in order, before it says a word to the worke
 | Collapse detection | Fall or slump plus stillness, with a spoken "say haan" countdown first | Built, countdown seen on phone |
 | Supervisor console | Local web page; levels and coarse reasons only, never raw heart rate or voice | Built, verifier cross-checked |
 | Crew mesh | Bluetooth LE flood reports and buddy alerts, no internet | Built |
+| Pull-over guard | Spoken pull-over prompts while riding when drowsy or Strained or Danger, repeated while the rider keeps moving | Built, laptop-tested; not tried on a real ride |
+| Road-crash detection | Riding speed, impact, then stopped: starts the "are you OK" countdown | Built, laptop-tested with synthetic rides; no real crash data |
+| Help escalation | Crew, then supervisor, then SMS to the emergency contact and 112, each step timed | Built, seen on the emulator |
 
 ---
 
@@ -349,6 +389,8 @@ On the phone tap *Copy status for console*, then paste into the console page. Th
 node console/verify_test.js           # console chain verifier against Kotlin-generated fixtures
 ```
 
+The road-safety rules have their own tests: `RideGuardTest` (pull-over prompts), `RideCrashTest` (crash, pothole, hard braking, lost GPS) and `ShiftRideCrashTest` (a crash through the whole shift engine).
+
 On the phone, open **Diagnostics**:
 
 - **ECTemp 7/7** vectors run on the device.
@@ -370,7 +412,8 @@ Everything on the path works with the phone in **airplane mode**, and "replay" i
 5. **Quick check.** A teammate who has never seen it does the 90-second check: finger, hold still, tap, how do you feel.
 6. **Console.** Copy status, paste, see levels and coarse reasons only. Change one byte in the log: "Chain BROKEN".
 7. **Safety checks.** 6/6 PASS, flip one guard, its row turns red.
-8. **Limits.** Shade is computed, the level is an estimate, not a medical device, ECTemp needs a licence.
+8. **Ride.** Ride tab, simulated ride: the pickup check says rest at Strained; during the ride a Strained level makes the phone say to pull over. On a phone, a hard knock while moving and then stopping starts the crash countdown.
+9. **Limits.** Shade is computed, the level is an estimate, not a medical device, ECTemp needs a licence; drowsiness and crash detection have no measured accuracy yet.
 
 Full script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
