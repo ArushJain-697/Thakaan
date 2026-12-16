@@ -26,7 +26,7 @@ import java.util.UUID
  * no internet is used (the app has no INTERNET permission). The payload is the small [MeshCodec] message in the service data of
  * one fixed 128-bit UUID. Messages are anonymous at the radio (random addresses that rotate, no name, no device id); buddy
  * alerts are readable only with the shared pairing code. The relay rules live in [MeshNode]. DEVICE-UNTESTED: it needs two
- * phones, and the iQOO 15 must report extended advertising support (see [unsupportedReason]).
+ * phones, and the test phone must report extended advertising support (see [unsupportedReason]).
  */
 class BleMesh(private val ctx: Context, private val node: MeshNode, private val onReceived: (Received) -> Unit) {
     companion object {

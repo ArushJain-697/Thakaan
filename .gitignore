@@ -19,7 +19,7 @@ local.properties
 *.key
 secrets.properties
 
-# Heavy staged assets: move via Office Kit, list them in docs/ASSETS.md
+# Heavy staged assets: move via adb, list them in docs/ASSETS.md
 assets/models/
 assets/osm/*.pbf
 assets/osm/*.osm

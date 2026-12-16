@@ -20,7 +20,7 @@ class FingertipPosResult(
 )
 
 /**
- * A second way to read the fingertip pulse, built from what real captures on the iQOO 15 showed: with the finger resting
+ * A second way to read the fingertip pulse, built from what real captures on the test phone showed: with the finger resting
  * lightly the pulse is only a few hundredths of a percent of the light level, too small for the red-only test, yet it is
  * there, at the same rate, in every colour view. Hand pressure and small movements add much larger slow changes that are
  * common to all colours. So:

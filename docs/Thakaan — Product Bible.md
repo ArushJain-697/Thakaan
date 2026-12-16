@@ -2,7 +2,7 @@
 
 Oct 11, 2026 · @Ashish · Team Chole Bhature
 
-**Version:** v3, updated to the as-built state on 11 Oct 2026, and reconciled with the pitch deck (`Thakaan — iQOO Hackathon 2026.pdf`), `docs/METRICS.md` and `docs/PITCH.md`. Where this text and `Thakaan — Build Map v1.md` disagree, this document wins on intent and the Build Map wins on execution order. Where either disagrees with what the phone has shown, `docs/DEVICE_RESULTS.md` and `docs/TICKETS.md` win on status. Where the deck disagrees with the code or the phone, the code and the phone win, and the difference is listed in "The pitch deck" below so the slide can be fixed.
+**Version:** v3, updated to the as-built state on 11 Oct 2026, and reconciled with `docs/METRICS.md` and `docs/PITCH.md`. Where this text disagrees with what the phone has shown, `docs/DEVICE_RESULTS.md` and `docs/TICKETS.md` win on status. Where a deck disagrees with the code or the phone, the code and the phone win.
 
 ## About this version
 
@@ -26,7 +26,6 @@ The first text of this bible described the product as designed. Three things hav
 
 **Alignment with the deck and the proof docs (11 Oct 2026, later).** Three sources were folded in; the status words below are unchanged.
 
-- **The pitch deck** (15 slides, `Thakaan — iQOO Hackathon 2026.pdf`) is now described in "The pitch deck" under the pitch section: a slide-to-section map, and ten places where the deck's wording does not match the code or the phone.
 - **The metrics table** (`docs/METRICS.md`, ticket #60) is in: twelve rows, each labelled development-time or reported. Two numbers the team reported by hand on 11 Oct, fingertip pulse about 95% and shade more than 90%, are recorded here **as reported, with no log kept**, never as validated. The measured route trade-off (a minute or less of extra time for a few points of shade) is in the Chhaya section.
 - **The vision slide** (platforms, compliance, government) is in "Where this goes". It is a direction, not a result and not a funded plan.
 
@@ -42,20 +41,20 @@ The first text of this bible described the product as designed. Three things hav
 **How to read status.** Three words are used on purpose:
 
 - **Built:** code exists and laptop unit tests pass (508 test cases across 64 test files at this writing).
-- **Seen on the phone:** the iQOO 15 has shown it working, recorded in `docs/DEVICE_RESULTS.md`.
+- **Seen on the phone:** the test phone has shown it working, recorded in `docs/DEVICE_RESULTS.md`.
 - **Not verified:** built, but a human, a reference device or real outdoor conditions are still needed. Nothing in this class may be claimed on stage.
 
 A full status table is in "Build status as of 11 Oct 2026" near the end.
 
 ## Vision
 
-Thakaan turns the phone an outdoor worker already carries into a personal heat-strain guardian: it senses the body, the brain and the sun, and steers the worker to shade and water before heat takes them down. Everything runs on the iQOO 15, offline, with no wearable.
+Thakaan turns the phone an outdoor worker already carries into a personal heat-strain guardian: it senses the body, the brain and the sun, and steers the worker to shade and water before heat takes them down. Everything runs on the test phone, offline, with no wearable.
 
 - **One-liner:** A phone that feels your heat strain and routes you to shade before you collapse.
 - **Tagline:** *Garmi se pehle, Thakaan.* (Before the heat gets you.)
 - **Name:** Thakaan (थकान) means exhaustion; the product exists so the worker never reaches it.
 - **Sub-product:** Chhaya Route (छाया, shade), strain-aware routing to shade and water.
-- **Platform:** iQOO 15 (Snapdragon 8 Elite Gen 5, Hexagon NPU, Adreno 840), OriginOS 6 / Android 16, Kotlin and Compose.
+- **Platform:** Test phone (Snapdragon 8 Elite Gen 5, Hexagon NPU, Adreno 840), Android 16, Kotlin and Compose.
 - **Track:** `docs/DECISIONS.md` locked **HealthTech** on 10 Oct ("heat illness is an occupational-health emergency"; fallback Open Innovation). The deck cover, produced later, is labelled **Open Innovation**. **Open decision:** confirm which track the entry was submitted under, then make the deck, `DECISIONS.md` and this line say the same thing.
 - **Team:** Team Chole Bhature: Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya. Role ownership (A Body, B Brain + World, C Systems + Demo) is not yet assigned to names (`DECISIONS.md` row 3).
 - **Framing:** a heat-strain wellbeing tool, not a medical device.
@@ -387,7 +386,7 @@ Every alert names one action, says it in the worker's language, and shows what i
 | Danger | 3 long pulses, continuous until acknowledged | "Abhi ruk jao. Chhaya mein baitho, paani piyo." | Red takeover with nearest shade | Contact + supervisor alert; cooling coach starts |
 | Collapse | Siren + flash | Design: loud bystander message, "Is vyakti ko garmi lagi hai. 108 ko call karein." (not in the code yet) | First-aid steps for bystanders | SMS **preview** with location; nothing is sent without a tap, and no automatic 108 call exists |
 
-At Danger, the contact and supervisor alert is the level summary the console reads; automatic SMS to contacts is not built. Spoken lines exist for en-IN, hi-IN, kn-IN, ta-IN and te-IN, and all five offline voices are installed on the iQOO 15. How they sound has not been checked by a human ear, and **the language strings need native-speaker review** before any real deployment.
+At Danger, the contact and supervisor alert is the level summary the console reads; automatic SMS to contacts is not built. Spoken lines exist for en-IN, hi-IN, kn-IN, ta-IN and te-IN, and all five offline voices are installed on the test phone. How they sound has not been checked by a human ear, and **the language strings need native-speaker review** before any real deployment.
 
 **Intervention features**
 
@@ -484,7 +483,7 @@ The Route tab has a Shade layer and layers for Water, Phone signal (the rider lo
 - **Not verified:** the riding camera on a real moving bike with a real face, drowsy detection and its vibration, the Fit verdict with a readable face, the Delivered summary, an outlook above 0% in real heat, the Signal layer (the test phone has no SIM), and the first-run reminder, which did not appear once and is unexplained.
 - **Not claimed:** the outlook percentage is not calibrated; the drowsiness limits are design values, not tuned on riders; the face check is a wellbeing cue, not a drowsiness test or a medical one.
 
-## Supervisor console and Office Kit
+## Supervisor console
 
 The supervisor sees crew risk levels and alerts, never raw heart rate or voice.
 
@@ -495,15 +494,7 @@ The supervisor sees crew risk levels and alerts, never raw heart rate or voice.
 - Hash-chain verifier in the browser (SHA-256 and ECDSA P-256 through WebCrypto), cross-checked against fixtures generated by the Kotlin code. It shows "Chain OK" or "Chain BROKEN".
 - **Privacy by construction:** `ConsoleSafe` maps driver codes to category labels on the phone, so a driver text that quoted a number or symptom cannot leak. The console receives level, trend and coarse reasons only.
 
-**Office Kit integration**
-
-| Office Kit surface | Thakaan use | State |
-| --- | --- | --- |
-| Screen mirror + remote control | Demo and supervisor view of the phone on the laptop; drive it from the keyboard | Used during build; the loop (#3, #52) is not yet rehearsed by all three |
-| Shared clipboard | The status paste flow above | Built; the console clipboard flow is not yet tested on the phone |
-| File transfer | Heat reports, exposure logs and model files move phone to laptop and back | Used for model pushes |
-| Notification sync | Danger and Collapse alerts appear on the laptop | Not built |
-| Camera share | Phone camera as the console webcam | Not built |
+**Getting the status to a laptop.** The status paste flow above needs only a shared clipboard; model files, exposure logs and APKs move by adb. Danger and Collapse alerts on the laptop (notification sync) are not built.
 
 **Crew mesh (no internet).** Built as Bluetooth LE extended advertising only; Wi-Fi Aware is not built. Flood reports hop phone to phone (limited to 3 hops, 20 an hour and 3 km, and they can only add closures). Buddy alerts use a shared pairing code. The relay rules are laptop-tested, but nothing has yet run between two phones, and a report heard from the mesh is anonymous and unverified.
 
@@ -531,7 +522,7 @@ Small models run on the phone through LiteRT; the language model runs on the Adr
 
 **Runtime architecture**
 
-- **Sensor hub:** a foreground service owns all sensors and publishes timestamped streams, each stamped REAL, REPLAY or SIMULATED. OriginOS kills background work, so the app must be locked in Recents with battery set to unrestricted. The level engine runs in a process-wide scope so it survives the screen closing.
+- **Sensor hub:** a foreground service owns all sensors and publishes timestamped streams, each stamped REAL, REPLAY or SIMULATED. Phone battery savers kill background work, so the app must be locked in Recents with battery set to unrestricted. The level engine runs in a process-wide scope so it survives the screen closing.
 - **Inference seam:** every model sits behind one `InferenceEngine` interface with QNN, GPU and CPU back ends, and Diagnostics shows each model's back end.
 - **LLM guardrails (as built):** the template line is always built first. A model line is accepted only if it states the engine's own minute figure, adds no other numbers, quotes no temperature or pulse, and contains no reassurance. Otherwise the template is shown. The level and action never come from model text. This guard was seen working on the phone: the first Gemma line was rejected for writing the minutes as a word, and the template was shown.
 - **Thermal guard:** blocks fingertip capture when thermal status is severe or headroom is near 1.0.
@@ -608,7 +599,7 @@ The demo runs about 3 to 4 minutes. Everything on the path works with the phone 
 | 4:20 to 4:40 | Safety checks 6/6 PASS; flip one guard, its row turns red; ECTemp 7/7 | Diagnostics |
 | Close | Limits: shade is computed, the level is an estimate, not a medical device, ECTemp needs a licence | Limitations slide |
 
-Backups: if the camera misbehaves, skip the finger step and show the Safety tab. If the phone is unavailable, run the Office Kit mirror. A recorded backup video is still to do (#63).
+Backups: if the camera misbehaves, skip the finger step and show the Safety tab. If the phone is unavailable, run the screen mirror. A recorded backup video is still to do (#63).
 
 **Two formats (`docs/PITCH.md`).** The table above is the 3-minute **stage narrative**. The second format is a **table walkaround** for evaluators, about 5 minutes and hands on: hand them the phone on Home (REAL chip, then Replay 20x, said aloud as "replay"); lead with **Chhaya Route** in airplane mode (this is the thing they remember); show ECTemp 7/7; flip a Safety guard red and change one byte in the log; let them do the Quick check; close on the first three limits. Both formats say aloud: shade is computed from map data, not measured; the level is an estimate, never a body temperature; this is a wellbeing tool, not a medical device; ECTemp needs a licence for commercial use.
 
@@ -620,7 +611,7 @@ Backups: if the camera misbehaves, skip the finger step and show the Safety tab.
 - [x] Shade tables and offline graph for the venue area bundled in the APK
 - [ ] Warm up all models 2 minutes before the pitch
 - [ ] Phone cool, case off, not charging
-- [ ] Office Kit loop rehearsed by all three (#3)
+- [ ] Screen mirror and adb loop rehearsed by all three (#3)
 - [ ] Backup video (#63)
 - [ ] Listen to one alert in each language and note which sound wrong
 - [ ] Trigger the check reminder once before going on stage
@@ -651,41 +642,6 @@ The pitch argues three things: the problem is personal and invisible, the phone 
 4. **Differentiator:** Chhaya Route, a router whose detour budget is set by the rider's own body.
 5. **Depth:** ECTemp Kalman filter with a Gagge prior, Liljegren WBGT, CUSUM brain battery, GNSS sky view, offline routing, guarded LLM phrasing.
 6. **Honesty:** truth labels on every number, a safety invariant with guard switches, 7/7 reference vectors, a tamper-evident log.
-
-### The pitch deck (`Thakaan — iQOO Hackathon 2026.pdf`)
-
-A 15-slide deck, Team Chole Bhature, Bengaluru, 9 to 11 Oct 2026. It follows the story arc above and states **no accuracy figure**, which is consistent with the claim ledger. Slide to section map:
-
-| Slide | Title | Bible section |
-| --- | --- | --- |
-| 1 | Cover: tagline, team, event | Vision |
-| 2 | The problem, and the red-light spike | Problem and users |
-| 3 | The idea: one phone, no wearable, fully offline | Vision |
-| 4 | Three watchers, one score, one action | System architecture; Risk engine |
-| 5 | Eleven sensors, all inside the phone | The eleven sensors |
-| 6 | Four levels, never a temperature; anchors; no flicker | Risk engine; Interventions |
-| 7 | Watcher 1, Body: fingertip pulse, ECTemp 7/7, heat-balance prior, 38.5 °C | Body model |
-| 8 | Watcher 2, Brain: tremor, tapping, speech code, symptoms, CUSUM | Neurological and behavioural vectors |
-| 9 | Watcher 3, Sun: light and colour, satellite sky view, WBGT, "when unsure, assume worse" | Environmental and exposure vectors |
-| 10 | Chhaya Route: the cost formula and the budget per level | Chhaya Route |
-| 11 | Map layers: shade, pollution, flooding, traffic and signal, crew mesh | Chhaya Route; Additional features 7 |
-| 12 | Built for the iQOO 15: what runs where, the LLM guardrail | On-device AI and runtime stack |
-| 13 | Models: five made by us, five converted | On-device AI and runtime stack |
-| 14 | Privacy: the worker owns the data, no INTERNET permission | Data, privacy, consent |
-| 15 | The vision: platforms, compliance, government | Where this goes |
-
-**Where the deck's wording does not match the code or the phone.** Fix these before presenting; the code and the phone are the source of truth.
-
-1. **Track (cover).** The cover says Open Innovation; `DECISIONS.md` locked HealthTech. Confirm which was submitted.
-2. **Speech code (slides 8 and 12).** The deck says "on-device Whisper-tiny" and lists kn. The Quick check speech step uses the **Vosk digit grammar**, which has English-India and Hindi models only. Whisper-tiny runs in the Speech lab as an advisory second opinion, is weak in Hindi and weaker in Kannada, and never changes a level. Neither has been tried with a real voice.
-3. **Lambda (slide 10).** The deck (and `DECISIONS.md`) say λ rises to 3 by score 75. The code has `MAX_LAMBDA = 6.0`, reached at TSS 75, with floors of 1.0 at Warming and 2.5 at Strained. The Bible's figure of 6 is the as-built one.
-4. **Shade layer (slides 10 and 11).** The deck describes the H3 satellite-height grid as the shade map. The default map layer is the **OSM footprint** layer; the satellite-height layer is opt-in, modelled, and checked against no real light.
-5. **Light sensor rate (slide 5).** The deck says about 5 Hz; the phone measured 10 Hz.
-6. **Measured corrections (slide 11).** "Riders' light and satellite readings correct it" is true only on the rider's own phone. Sharing shade readings between phones is design only.
-7. **Check length (slide 8).** "A ~90-second check" holds for the delivery pickup check (about 87 s). The Quick check is 87 to 125 s depending on the kind of work (140 s with the speech step), and none was stopwatch-timed (`METRICS.md` rows 4 and 5).
-8. **Privacy (slide 14).** "Follows DPDP Act 2023 principles" and "Light and sky readings: anonymised, snapped to map cells" go further than the build. Per-feature consent screens, a consent log and erase-my-data are **not built**, and the shade-reading upload is **not built**. Say "designed toward DPDP principles; consent and erase-my-data are not built yet".
-9. **Models (slide 13).** "5 models we made" includes POS, which is a colour-maths method, not a learned model. The four learned models (activity CNN, SCG denoiser, strain GRU, line-of-sight trees) were trained on **simulated data**, run as shadow models, and never decide a level. The slide's own footer ("maths models set the level; AI gives a second opinion") is correct.
-10. **Vision (slide 15).** "A mandated safeguard under gig-worker welfare rules" and "built into delivery apps" are aspirations. The payer is undecided (ticket #62), and nothing in the repo records an agreement with a platform, insurer or board. The signed log shows rest, water and shade breaks that the app recorded; the hash chain proves no edits after recording, not that the observation was true.
 
 **Likely judge questions**
 
@@ -762,7 +718,7 @@ Build in phases, each ending in something demoable, so the pitch is safe wheneve
 
 ## Build status as of 11 Oct 2026
 
-Legend: **Phone** = seen working on the iQOO 15; **Built** = code and laptop tests only; **No** = not built.
+Legend: **Phone** = seen working on the test phone; **Built** = code and laptop tests only; **No** = not built.
 
 | Area | State | Notes |
 | --- | --- | --- |
@@ -798,11 +754,11 @@ Legend: **Phone** = seen working on the iQOO 15; **Built** = code and laptop tes
 | Probability calibration of TSS, fitted weights | No | |
 | Encrypted database, per-feature consent, erase-my-data | No | |
 | Thermal governor beyond capture guard | No | |
-| Notification sync, camera share, Wi-Fi Aware mesh | No | |
+| Notification sync, Wi-Fi Aware mesh | No | |
 | Pyaau QR network, rotation advisor, crew roll-call, shift planner | No | |
 | Metrics table (#60) | Partly | 7 rows measured and labelled development-time, 5 need a reference device, a hand log or a stopwatch; no held-out session exists |
 | Rehearsed demo (#61), backup video (#63), rider quote (#65) | No | Strain accuracy and early-warning lead time are unmeasured: say nothing. Pulse about 95% and shade more than 90% only as "in our own check" |
-| Pitch deck (#64) | Drafted | 15 slides in `Thakaan — iQOO Hackathon 2026.pdf`; ten wording differences from the code listed under "The pitch deck"; not yet rehearsed |
+| Pitch deck (#64) | Rewritten | The road-safety deck and idea document are in `docs/road-safety/` |
 
 ## Glossary
 
@@ -908,7 +864,7 @@ See the "Limitations" section above. One slide shown before the close, and a rea
 
 ### 5. Hash-chained proof-of-exposure log
 
-**What it is.** Each log entry (shift, time, sun dose, rests, peak level) stores a short fingerprint (SHA-256) of the entry before it, and the log is signed with an ECDSA P-256 key held in the Android Keystore (hardware-backed, StrongBox present on the iQOO 15). If anyone edits or deletes an earlier entry, every later fingerprint stops matching.
+**What it is.** Each log entry (shift, time, sun dose, rests, peak level) stores a short fingerprint (SHA-256) of the entry before it, and the log is signed with an ECDSA P-256 key held in the Android Keystore (hardware-backed, StrongBox present on the test phone). If anyone edits or deletes an earlier entry, every later fingerprint stops matching.
 
 **How it works.** The Shift report export includes the chain and signature. The console verifies it in the browser and shows "Chain OK" or "Chain BROKEN". On the phone: a changed byte is caught (entry content was changed), a cut-off last entry is caught (expected 3 entries, found 2), and changed data fails the signature. The demo beat is to change one byte and show "Chain BROKEN".
 
@@ -953,7 +909,7 @@ C = PM2.5 concentration (µg/m³), V_E = minute ventilation (litres of air breat
 
 - **Rider flood report.** One tap plus a fresh photo: "road flooded here". A photo freshness check rejects stale or blank photos, but it cannot prove a road is flooded. A report closes every road segment within 30 m (parallel lane, side road) and expires after 3 hours.
 - **Crew mesh.** A report heard from a nearby phone closes roads like a local one, but is anonymous and unverified, so reports are limited to 3 hops, 20 an hour and 3 km, and can only add closures.
-- **Rain-onset cue.** The iQOO 15 has no barometer, so the cue comes from a lux and colour-temperature drop plus the cached forecast. It is a local hint, not a measurement of rainfall.
+- **Rain-onset cue.** The test phone has no barometer, so the cue comes from a lux and colour-temperature drop plus the cached forecast. It is a local hint, not a measurement of rainfall.
 - **Not built:** a modelled flood-prone layer (no elevation or drain data was fetched, by choice) and a known-hotspot list.
 - **Honest limit.** Flood depth is not measured. The app shows "reported flooded", never a depth. An unverified report is shown as caution, not clear.
 
@@ -978,4 +934,4 @@ F_e is very large (the road is effectively closed) for an edge with an active re
 | Development-time | A number the team looked at while building, so it may be tuned to. Not validation |
 | Held-out session | A recording or walk nobody tuned against, kept by the C owner for the metrics table. None exists yet |
 | REPORTED (metric label) | A figure the team reported by hand with no log kept, so it cannot be reproduced. Say "in our own check" |
-| Pitch deck | The 15-slide PDF `Thakaan — iQOO Hackathon 2026.pdf`, Team Chole Bhature |
+| Pitch deck | The road-safety deck in `docs/road-safety/` |

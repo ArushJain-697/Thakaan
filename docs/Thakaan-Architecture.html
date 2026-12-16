@@ -146,7 +146,7 @@ html{scroll-behavior:smooth}
 
 <main>
 <header class="hero">
-  <div class="eyebrow">iQOO Hackathon 2026 · Grand Finale, Bengaluru · Full architecture</div>
+  <div class="eyebrow">Full architecture</div>
   <h1>Thakaan<span class="dev">थकान</span></h1>
   <p class="thesis">Thakaan means exhaustion. The people most exposed to heat are the riders, builders and street workers who carry a phone all day but no wearable. Thakaan turns that phone into a personal heat-strain guardian that senses the body, the brain and the sun, and steers the worker to shade and water before heat takes them down. Everything runs on the phone, offline.</p>
   <div class="meta">
@@ -245,7 +245,7 @@ html{scroll-behavior:smooth}
       <li>Airplane mode is on: routing, sensing, scoring and alerts need no network.</li>
       <li>A sensor is missing or stale: the level holds or rises, it never drops.</li>
       <li>The model is unavailable: fixed template lines replace the language model.</li>
-      <li>OriginOS tries to kill background work: a foreground service owns the sensors.</li>
+      <li>Phone battery savers try to kill background work: a foreground service owns the sensors.</li>
     </ul></div>
   </div>
   <div class="voice"><span class="hi">"शरीर गरम हो रहा है। 3 मिनट आगे छाया और पानी है।"</span><br><span class="note">"Your body is heating up. There is shade and water 3 minutes ahead." Every alert names one action, speaks it in the worker's language (Hindi, Kannada, Tamil, Telugu or English) and shows its time cost.</span></div>
@@ -274,7 +274,7 @@ html{scroll-behavior:smooth}
 
 <section id="engines">
   <h2><span class="n">05</span>Engines</h2>
-  <p class="lede">The science lives here as plain, testable Kotlin. A language model never computes a level, a pulse or a route. Every engine is unit-tested on a laptop, and the ones that need the phone are checked on the iQOO 15 (see chapter 11 for which).</p>
+  <p class="lede">The science lives here as plain, testable Kotlin. A language model never computes a level, a pulse or a route. Every engine is unit-tested on a laptop, and the ones that need the phone are checked on the test phone (see chapter 11 for which).</p>
 
   <article class="engine">
     <header><h3>Body · heat strain from the heartbeat</h3><span class="tag body">Body</span></header>
@@ -492,7 +492,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
       <tr><td class="k">Android Keystore</td><td>Signing key for the exposure log</td><td>EC P-256, hardware-backed (StrongBox present on the test phone)</td></tr>
       <tr><td class="k">In memory</td><td>Shift state, brain baselines, the hash chain, all camera data during a check</td><td>Camera frames and audio are never written to disk</td></tr>
       <tr><td class="k">App files</td><td>Recorded session for replay; PPG lab captures (colour means over time) and motion</td><td>Private folder; the PPG lab is an engineering tool</td></tr>
-      <tr><td class="k">Bundled assets</td><td>Road graph and shade layer, weather cache, ECTemp vectors, face model, a tiny test model</td><td>Large files such as the map extract and language model stay out of git (staged by Office Kit)</td></tr>
+      <tr><td class="k">Bundled assets</td><td>Road graph and shade layer, weather cache, ECTemp vectors, face model, a tiny test model</td><td>Large files such as the map extract and language model stay out of git (staged by adb)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -523,7 +523,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
 
 <section id="stack">
   <h2><span class="n">10</span>Device stack</h2>
-  <p class="lede">Built for one phone: the iQOO 15 (model I2501, Snapdragon 8 Elite Gen 5, Android 16 on OriginOS 6).</p>
+  <p class="lede">Built for one phone: the test phone (Snapdragon 8 Elite Gen 5, Android 16).</p>
   <div class="tbl"><table>
     <thead><tr><th>Area</th><th>Technology</th><th>Role in Thakaan</th></tr></thead>
     <tbody>
@@ -546,7 +546,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
   <div class="tbl"><table>
     <thead><tr><th>Piece</th><th>Status</th><th>Detail</th></tr></thead>
     <tbody>
-      <tr><td class="k">Core-temperature filter (ECTemp)</td><td><span class="tag real">Verified on phone</span></td><td>All 7 published vectors pass on the iQOO 15 with personalisation off</td></tr>
+      <tr><td class="k">Core-temperature filter (ECTemp)</td><td><span class="tag real">Verified on phone</span></td><td>All 7 published vectors pass on the test phone with personalisation off</td></tr>
       <tr><td class="k">Heat-balance prior, WBGT</td><td><span class="tag real">Verified on phone</span> <span class="tag unit">Laptop-tested</span></td><td>The native WBGT library loads and gives a plausible value on the phone; the prior is laptop-tested</td></tr>
       <tr><td class="k">Safety checks and guards</td><td><span class="tag real">Verified on phone</span></td><td>Five checks pass and each guard turns its row red. The sixth (missing weather) is laptop-tested, not yet seen on the phone</td></tr>
       <tr><td class="k">Live sensors</td><td><span class="tag real">Verified on phone</span></td><td>Accelerometer and gyro 200 Hz, light 10 Hz, all REAL; an 11-minute run stayed REAL</td></tr>
@@ -624,7 +624,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
     <div class="beat"><span class="t">3:50–4:20</span><p>Paste the phone's sealed status into the console: level and coarse reasons, no raw numbers. Change one byte of the exposure log and watch the verifier turn red.</p></div>
     <div class="beat"><span class="t">4:20–4:40</span><p>Safety checks tab: all PASS, flip one guard off, its row turns red. Close with the limits from the ledger.</p></div>
   </div>
-  <p class="note">Backups: if the camera misbehaves, skip the Quick check and show the Safety tab; if the phone is unavailable, run the Office Kit mirror.</p>
+  <p class="note">Backups: if the camera misbehaves, skip the Quick check and show the Safety tab; if the phone is unavailable, run the screen mirror.</p>
 </section>
 
 <section id="team">
@@ -633,7 +633,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
   <div class="team">
     <div class="person"><span class="role">Role A</span><b>Body</b><ul><li>Fingertip and face pulse, ECTemp, heat-balance prior</li><li>Body vectors, personalisation, hydration</li><li>Tickets 8 to 12 and 22 to 31</li></ul></div>
     <div class="person"><span class="role">Role B</span><b>Brain and world</b><ul><li>Motion, collapse, brain battery</li><li>Light, GNSS, WBGT, shade layer</li><li>Chhaya Route, recorded ride</li><li>Tickets 13 to 21, 32 to 38 and 46 to 51</li></ul></div>
-    <div class="person"><span class="role">Role C</span><b>Systems and demo</b><ul><li>Skeleton, risk engine, safety checks</li><li>Office Kit, console, metrics, demo, pitch</li><li>Guards the held-out session</li><li>Tickets 5 to 7, 39 to 45, 52 to 56 and 60 to 65</li></ul></div>
+    <div class="person"><span class="role">Role C</span><b>Systems and demo</b><ul><li>Skeleton, risk engine, safety checks</li><li>screen mirror, console, metrics, demo, pitch</li><li>Guards the held-out session</li><li>Tickets 5 to 7, 39 to 45, 52 to 56 and 60 to 65</li></ul></div>
   </div>
 </section>
 
@@ -653,7 +653,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
     <li><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL)</li>
     <li>Product Bible, Simplified Bible and Build Map v1 (this repository, <code>docs/</code>)</li>
   </ul>
-  <footer>Thakaan architecture v1 · synced with the Product Bible and Build Map v1; built state as of 2026-10-10 (docs/DEVICE_RESULTS.md, docs/TICKETS.md) · iQOO Hackathon 2026 Grand Finale, Bengaluru, 9 to 11 October.</footer>
+  <footer>Thakaan architecture v1 · synced with the Product Bible and Build Map v1; built state as of 2026-10-10 (docs/DEVICE_RESULTS.md, docs/TICKETS.md).</footer>
 </section>
 </main>
 </div>

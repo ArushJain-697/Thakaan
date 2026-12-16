@@ -41,7 +41,7 @@ class LightEstimate(
 )
 
 object LightRules {
-    const val SENSOR_SATURATION_LUX = 60_000.0 // iQOO 15 light sensor tops out at 66,110 lux (docs/SMOKE_TEST.md)
+    const val SENSOR_SATURATION_LUX = 60_000.0 // test phone light sensor tops out at 66,110 lux (docs/SMOKE_TEST.md)
     const val LUX_PER_WM2 = 110.0
     const val NIGHT_ELEVATION_DEG = 3.0
     const val SUN_RATIO = 0.45

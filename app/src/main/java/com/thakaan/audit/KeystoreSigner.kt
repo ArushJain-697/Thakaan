@@ -11,7 +11,7 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 /**
- * AndroidKeyStore EC P-256 signer, StrongBox-backed when the device has it (iQOO 15: to be confirmed on the phone).
+ * AndroidKeyStore EC P-256 signer, StrongBox-backed when the device has it (test phone: to be confirmed on the phone).
  * If a StrongBox key cannot be created it falls back to the TEE-backed keystore, and if that fails the caller should
  * use [SoftwareSigner] and the export says hardwareBackedKey=false. DEVICE-UNTESTED.
  */

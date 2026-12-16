@@ -25,7 +25,7 @@ import androidx.core.app.NotificationCompat
 
 /**
  * Foreground service that owns every live sensor and feeds [SensorHub].
- * OriginOS kills background work, so this must stay a foreground service with the app locked in Recents.
+ * Phone battery savers kill background work, so this must stay a foreground service with the app locked in Recents.
  */
 class SensorHubService : Service() {
     private lateinit var thread: HandlerThread

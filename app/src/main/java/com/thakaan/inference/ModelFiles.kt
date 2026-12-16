@@ -4,7 +4,7 @@ import android.content.Context
 import java.io.File
 
 /**
- * Where large model files live on the phone. They are pushed (adb or Office Kit), never bundled in the APK and never
+ * Where large model files live on the phone. They are pushed (by adb), never bundled in the APK and never
  * downloaded by the app: `adb push` to /data/local/tmp, then `run-as com.thakaan cp` into [dir].
  */
 object ModelFiles {

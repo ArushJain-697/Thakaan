@@ -37,7 +37,7 @@ class BrainBatteryTest {
         assertFalse(c.alarmed)
     }
 
-    private fun baseline(b: BrainBattery, test: BrainTest, rng: Random, mean: Double, sd: Double, device: String = "iqoo15", placement: String = "", hour: Double = 8.0, n: Int = 8) =
+    private fun baseline(b: BrainBattery, test: BrainTest, rng: Random, mean: Double, sd: Double, device: String = "phone1", placement: String = "", hour: Double = 8.0, n: Int = 8) =
         repeat(n) { b.addBaseline(BrainResult(test, mean + rng.nextGaussian() * sd, it * SEC, hour, device, placement)) }
 
     @Test fun slightlySlowerTouchTestsEventuallyFlagTheTouchFamily() {
@@ -46,19 +46,19 @@ class BrainBatteryTest {
         baseline(b, BrainTest.FITTS_THROUGHPUT, rng, 5.0, 0.3)
         val ctx = BrainContext(exposureLoad = 0.8)
         // one slow result: no flag
-        b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.2, 100 * SEC, 8.5, "iqoo15"), ctx)
+        b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.2, 100 * SEC, 8.5, "phone1"), ctx)
         assertTrue(b.flaggedFamilies().isEmpty())
         // normal results bring it back, then five mildly slow ones (about 2 sigma slower) flag it
-        repeat(3) { b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 5.0, (200 + it) * SEC, 8.5, "iqoo15"), ctx) }
-        repeat(5) { b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.4, (300 + it) * SEC, 8.5, "iqoo15"), ctx) }
+        repeat(3) { b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 5.0, (200 + it) * SEC, 8.5, "phone1"), ctx) }
+        repeat(5) { b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.4, (300 + it) * SEC, 8.5, "phone1"), ctx) }
         assertEquals(setOf(BrainFamily.TOUCH), b.flaggedFamilies())
     }
 
     @Test fun noBaselineMeansNoJudgementAndNeverACalmingSignal() {
         val b = BrainBattery()
-        repeat(10) { b.ingest(BrainResult(BrainTest.TREMOR, 99.0, it * SEC, 8.0, "iqoo15"), BrainContext()) }
+        repeat(10) { b.ingest(BrainResult(BrainTest.TREMOR, 99.0, it * SEC, 8.0, "phone1"), BrainContext()) }
         assertTrue("no baseline -> nothing flagged (the other safety inputs still apply)", b.flaggedTests().isEmpty())
-        assertEquals(0.0, b.cusumState(BrainTest.TREMOR, "iqoo15"), 0.0)
+        assertEquals(0.0, b.cusumState(BrainTest.TREMOR, "phone1"), 0.0)
     }
 
     @Test fun baselinesAreNeverMixedAcrossPhonesOrPlacements() {
@@ -66,13 +66,13 @@ class BrainBatteryTest {
         val b = BrainBattery()
         baseline(b, BrainTest.GAIT_STRIDE_CV, rng, 0.03, 0.004, placement = "POCKET")
         // same numbers on the same phone but in hand have no baseline, so they are not scored
-        repeat(8) { b.ingest(BrainResult(BrainTest.GAIT_STRIDE_CV, 0.2, it * SEC, 8.0, "iqoo15", "IN_HAND"), BrainContext()) }
+        repeat(8) { b.ingest(BrainResult(BrainTest.GAIT_STRIDE_CV, 0.2, it * SEC, 8.0, "phone1", "IN_HAND"), BrainContext()) }
         assertTrue(b.flaggedTests().isEmpty())
         // a different phone also has no baseline
         repeat(8) { b.ingest(BrainResult(BrainTest.GAIT_STRIDE_CV, 0.2, it * SEC, 8.0, "other", "POCKET"), BrainContext()) }
         assertTrue(b.flaggedTests().isEmpty())
         // the right phone and placement does flag
-        repeat(8) { b.ingest(BrainResult(BrainTest.GAIT_STRIDE_CV, 0.2, it * SEC, 8.0, "iqoo15", "POCKET"), BrainContext(exposureLoad = 0.8)) }
+        repeat(8) { b.ingest(BrainResult(BrainTest.GAIT_STRIDE_CV, 0.2, it * SEC, 8.0, "phone1", "POCKET"), BrainContext(exposureLoad = 0.8)) }
         assertTrue(b.flaggedTests().contains(BrainTest.GAIT_STRIDE_CV))
     }
 
@@ -82,7 +82,7 @@ class BrainBatteryTest {
             val b = BrainBattery()
             baseline(b, BrainTest.FITTS_THROUGHPUT, rng, 5.0, 0.3)
             for (i in 1..30) {
-                b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.1, i * SEC, 8.5, "iqoo15"), ctx)
+                b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.1, i * SEC, 8.5, "phone1"), ctx)
                 if (b.flaggedTests().isNotEmpty()) return i
             }
             return 99
@@ -103,8 +103,8 @@ class BrainBatteryTest {
         baseline(b, BrainTest.TREMOR, rng, 0.010, 0.001)
         val ctx = BrainContext(exposureLoad = 0.9)
         repeat(8) {
-            b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.0, it * SEC, 8.5, "iqoo15"), ctx)
-            b.ingest(BrainResult(BrainTest.TREMOR, 0.016, it * SEC, 8.5, "iqoo15"), ctx)
+            b.ingest(BrainResult(BrainTest.FITTS_THROUGHPUT, 4.0, it * SEC, 8.5, "phone1"), ctx)
+            b.ingest(BrainResult(BrainTest.TREMOR, 0.016, it * SEC, 8.5, "phone1"), ctx)
         }
         assertEquals(setOf(BrainFamily.TOUCH, BrainFamily.MOTION), b.flaggedFamilies())
     }
@@ -113,7 +113,7 @@ class BrainBatteryTest {
         val rng = Random(7)
         val b = BrainBattery()
         baseline(b, BrainTest.TREMOR, rng, 0.010, 0.001)
-        repeat(10) { b.ingest(BrainResult(BrainTest.TREMOR, 0.05, it * SEC, 8.5, "iqoo15", "", setOf("lifting_confound")), BrainContext()) }
+        repeat(10) { b.ingest(BrainResult(BrainTest.TREMOR, 0.05, it * SEC, 8.5, "phone1", "", setOf("lifting_confound")), BrainContext()) }
         assertTrue(b.flaggedTests().isEmpty())
         assertTrue(BrainTest.TREMOR in b.skippedForConfound())
     }
@@ -194,8 +194,8 @@ class BrainBatteryTest {
     @Test fun fittsRejectsTooFewTapsAndStoresPerDevice() {
         assertFalse(Fitts.analyse(tapRun(1, 0.4, 7.0).take(5), targets).valid)
         val r = Fitts.analyse(tapRun(1, 0.4, 7.0), targets)
-        val stored = Fitts.toResults(r, 0, 9.0, "iqoo15")
-        assertEquals(2, stored.size); assertTrue(stored.all { it.deviceId == "iqoo15" })
+        val stored = Fitts.toResults(r, 0, 9.0, "phone1")
+        assertEquals(2, stored.size); assertTrue(stored.all { it.deviceId == "phone1" })
     }
 
     // ------------------------------------------------------------------ gait (#37)

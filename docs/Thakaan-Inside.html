@@ -237,7 +237,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
 <section id="sensors">
   <span class="eyebrow">2 · Sensors</span>
   <h2>What the phone actually reads</h2>
-  <p>Everything comes from the iQOO 15 itself. Every reading is stamped <code>REAL</code>, <code>REPLAY</code> or <code>SIMULATED</code> the moment it enters the app (in <code>sensorhub/SensorHub.kt</code>), and anything calculated from it carries the worst of its inputs' stamps, so a replayed demo can never pretend to be live.</p>
+  <p>Everything comes from the test phone itself. Every reading is stamped <code>REAL</code>, <code>REPLAY</code> or <code>SIMULATED</code> the moment it enters the app (in <code>sensorhub/SensorHub.kt</code>), and anything calculated from it carries the worst of its inputs' stamps, so a replayed demo can never pretend to be live.</p>
   <div class="tbl"><table>
     <thead><tr><th>Sensor</th><th>What it gives</th><th>What we use it for</th><th>How often</th></tr></thead>
     <tbody>
@@ -495,7 +495,7 @@ deficit band (% of body mass):
         <tr><td>Phone not too hot</td><td>thermal status below SEVERE, torch not dimming</td><td>Check blocked</td></tr>
       </tbody>
     </table></div>
-    <p class="plain"><b>Second method (POS):</b> real captures on the iQOO 15 showed the pulse is tiny in red alone. So we also combine red, green and blue with POS, a projection that cancels changes common to all colours (pressure, movement) and keeps the pulse. Accepted only if the rate stays within 3 bpm in 75% of the 8-second windows and matches an independent colour view.</p>
+    <p class="plain"><b>Second method (POS):</b> real captures on the test phone showed the pulse is tiny in red alone. So we also combine red, green and blue with POS, a projection that cancels changes common to all colours (pressure, movement) and keeps the pulse. Accepted only if the rate stays within 3 bpm in 75% of the 8-second windows and matches an independent colour view.</p>
     <p class="plain"><b>Heart-rate variability (RMSSD):</b> only from 60 s or more of clean data. RMSSD = √(average of (gap between beat i and beat i−1 minus the gap before)²), skipping pairs that jump more than 20% (missed or extra beats).</p>
   </div>
 </section>

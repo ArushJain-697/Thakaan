@@ -5,7 +5,7 @@ import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.roundToInt
 
-/** Settings for the region method. Starting values from two real recordings on the iQOO 15; they need a reference heart rate. */
+/** Settings for the region method. Starting values from two real recordings on the test phone; they need a reference heart rate. */
 data class RegionThresholds(
     val minSeconds: Double = 24.0,
     val windowSec: Double = 16.0,

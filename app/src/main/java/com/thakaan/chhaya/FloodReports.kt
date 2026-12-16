@@ -102,7 +102,7 @@ object FloodStore {
 }
 
 /**
- * Rain-onset cue: no barometer on the iQOO 15, so it is a cue, not a forecast. Daylight, a damp forecast hour (humidity or
+ * Rain-onset cue: no barometer on the test phone, so it is a cue, not a forecast. Daylight, a damp forecast hour (humidity or
  * cloud cover high) and a sharp fall of the light sensor within ten minutes together say "rain may be starting". Errs toward
  * warning: any of the inputs missing gives NONE only when nothing else points to rain.
  */

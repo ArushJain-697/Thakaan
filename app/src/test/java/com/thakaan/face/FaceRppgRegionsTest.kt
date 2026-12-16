@@ -130,7 +130,7 @@ class FaceRppgRegionsTest {
         assertNull(FaceRppgRegions.analyse(pooled))
     }
 
-    /** Real recording from the iQOO 15 (face_live_*.csv with region columns), only run when FACE_FIXTURES points at the folder. */
+    /** Real recording from the test phone (face_live_*.csv with region columns), only run when FACE_FIXTURES points at the folder. */
     @Test fun theRealRecordingsBestEstimateIsNearEightyFour() {
         val dir = System.getenv("FACE_FIXTURES"); assumeTrue("no fixtures", dir != null)
         val f = File(dir, "face_live_1791616760759.csv"); assumeTrue("no file", f.exists())

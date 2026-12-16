@@ -6,9 +6,9 @@
 
 *On-device, offline heat-strain guardian for outdoor workers: it senses body, brain and sun with the phone they already carry, and routes them to shade and water before heat takes them down*
 
-**iQOO Hackathon 2026 · Grand Finale, Bengaluru · Track: HealthTech · iQOO 15 (Snapdragon 8 Elite Gen 5)**
+**Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians**
 
-**Team Chole Bhature** · 📄 [**Pitch deck (PDF, 15 slides)**](Thakaan%20—%20iQOO%20Hackathon%202026.pdf)
+**Team Chole Bhature** · 📄 [**Idea and pitch deck**](docs/road-safety/)
 
 </div>
 
@@ -216,7 +216,7 @@ Shade is **computed ahead of time on the laptop** by ray-casting sun position ag
 
 ### The Hash-chained exposure log
 
-Each entry (shift, time, sun dose, rests, peak level) stores the SHA-256 of the entry before it, and the log is signed with an ECDSA P-256 key held in the Android Keystore (hardware-backed, StrongBox present on the iQOO 15). The console verifies it in the browser and shows "Chain OK" or "Chain BROKEN". **A valid chain proves entries were not edited after they were recorded, not that the observation was true.**
+Each entry (shift, time, sun dose, rests, peak level) stores the SHA-256 of the entry before it, and the log is signed with an ECDSA P-256 key held in the Android Keystore (hardware-backed, StrongBox present on the test phone). The console verifies it in the browser and shows "Chain OK" or "Chain BROKEN". **A valid chain proves entries were not edited after they were recorded, not that the observation was true.**
 
 ### Air and rain (separate from the strain level)
 
@@ -228,7 +228,7 @@ C is a modelled area PM2.5 value (Copernicus CAMS via Open-Meteo, about an 11 km
 
 ## Evidence: what the phone has shown
 
-All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESULTS.md) from runs on the iQOO 15.
+All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESULTS.md) from runs on the test phone.
 
 | Result | Value |
 |---|---|
@@ -266,7 +266,7 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 | Area | Technology |
 |---|---|
 | Language and UI | Kotlin, Jetpack Compose (Material 3), coroutines and Flow |
-| Target | iQOO 15, Android 16 (`compileSdk` 36, `minSdk` 33), arm64-v8a, OriginOS 6 |
+| Target | test phone, Android 16 (`compileSdk` 36, `minSdk` 33), arm64-v8a |
 | On-device models | LiteRT 1.4 with QNN delegate (Hexagon NPU), LiteRT GPU, MediaPipe Face Landmarker |
 | Language model | Gemma 4 E2B through LiteRT-LM on the Adreno GPU |
 | Speech | Vosk offline digit grammar (en-IN, hi); Whisper-tiny as an advisory lab second opinion; Android offline TextToSpeech |
@@ -274,7 +274,7 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 | Routing and map data | Own Dijkstra over an OpenStreetMap-derived graph; shade tables precomputed on the laptop (H3 grid for the satellite-height layer) |
 | Weather and air | Cached Open-Meteo forecast and CAMS PM2.5 (no network at demo time) |
 | Console | Plain HTML + JavaScript, SHA-256 and ECDSA P-256 through WebCrypto, served locally |
-| Tooling | Python (asset fetchers, shade precompute, model push scripts), `adb`, Office Kit mirror |
+| Tooling | Python (asset fetchers, shade precompute, model push scripts), `adb`, screen mirror |
 
 ---
 
@@ -315,7 +315,7 @@ git clone <this-repo-url> thakaan
 cd thakaan
 ```
 
-Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect the iQOO 15 with USB debugging on, then:
+Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect the test phone with USB debugging on, then:
 
 ```bash
 ./gradlew :app:installDebug
@@ -323,14 +323,14 @@ Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect the iQOO 15 with USB 
 
 The debug build also compiles the native WBGT library for arm64.
 
-**Large assets are not committed.** Model files, OSM extracts and API keys are git-ignored. Stage them through Office Kit or `adb`, and see [`docs/ASSETS.md`](docs/ASSETS.md):
+**Large assets are not committed.** Model files, OSM extracts and API keys are git-ignored. Stage them through adb or `adb`, and see [`docs/ASSETS.md`](docs/ASSETS.md):
 
 ```bash
 tools/push_models.sh                                     # push Gemma, Vosk and Whisper models to the phone
 python tools/verify_assets.py --adb <path to adb>        # expect no PROBLEM lines
 ```
 
-**OriginOS kills background work.** Before a shift: battery set to **Unrestricted**, app **locked in Recents**, autostart allowed, location set to "Allow all the time".
+**Phone battery savers kill background work.** Before a shift: battery set to **Unrestricted**, app **locked in Recents**, autostart allowed, location set to "Allow all the time".
 
 **Supervisor console:**
 
@@ -378,7 +378,7 @@ Full script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 ## Team
 
-**Team Chole Bhature** (Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya) built Thakaan in 48 hours at the iQOO Hackathon 2026 Grand Finale, Bengaluru, 9 to 11 October. The pitch deck is [`Thakaan — iQOO Hackathon 2026.pdf`](Thakaan%20—%20iQOO%20Hackathon%202026.pdf).
+**Team Chole Bhature** (Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya) built the first Thakaan prototype in 48 hours in Bengaluru, 9 to 11 October 2026, as a heat-strain tool. For this challenge it was extended for two-wheeler riders; [what is new](docs/road-safety/) is listed separately.
 
 Ownership by role (names are not yet assigned to roles in [`docs/DECISIONS.md`](docs/DECISIONS.md)):
 
@@ -386,7 +386,7 @@ Ownership by role (names are not yet assigned to roles in [`docs/DECISIONS.md`](
 |---|---|
 | **A, Body** | Fingertip PPG, ECTemp, heat-balance prior, body vectors |
 | **B, Brain + World** | Motion, environment, brain battery, Chhaya Route |
-| **C, Systems + Demo** | Skeleton, risk engine, safety checks, Office Kit, console, metrics, demo |
+| **C, Systems + Demo** | Skeleton, risk engine, safety checks, screen mirror, console, metrics, demo |
 
 ---
 
@@ -417,7 +417,7 @@ Ownership by role (names are not yet assigned to roles in [`docs/DECISIONS.md`](
 
 ## Documentation
 
-- [`Thakaan — iQOO Hackathon 2026.pdf`](Thakaan%20—%20iQOO%20Hackathon%202026.pdf): the 15-slide pitch deck. The Bible maps each slide to its section and lists where the deck's wording differs from the code
+- [`docs/road-safety/`](docs/road-safety/): the idea document and pitch deck for the Road Safety Innovation Challenge 2027
 - [`docs/Thakaan — Product Bible.md`](docs/Thakaan%20—%20Product%20Bible.md): intent, vectors, formulas, UX, demo and privacy (source of truth on *why*)
 - [`docs/Thakaan — Product Bible, Simplified.md`](docs/Thakaan%20—%20Product%20Bible%2C%20Simplified.md): the same product in plain words
 - [`docs/Thakaan — Build Map v1.md`](docs/Thakaan%20—%20Build%20Map%20v1.md): 65 tickets in strict dependency order (source of truth on *execution*)
@@ -430,6 +430,6 @@ Ownership by role (names are not yet assigned to roles in [`docs/DECISIONS.md`](
 
 <div align="center">
 
-**Thakaan** · iQOO Hackathon 2026 Grand Finale · HealthTech
+**Thakaan** · Road Safety Innovation Challenge 2027 · Theme 2
 
 </div>

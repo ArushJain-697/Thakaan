@@ -16,7 +16,7 @@ Every section has three parts:
 
 **In plain words.** A delivery rider is out on a 38 °C afternoon. His phone cannot take his temperature, so it does what a good coach would. It guesses how hot his body is from his heartbeat (checked at stops) and from the weather, sun and effort. It checks whether his hands and head are still sharp with a 30-second test. It blends everything into one score and, when the score climbs, routes him through shade to water, speaking in his own language. All of it stays on his phone.
 
-**Technical view.** A personalised ECTemp Kalman filter, driven by a Gagge heat-balance model, estimates a core-temperature trend from fingertip PPG heart rate. A tremor + Fitts-tapping battery with CUSUM change detection watches motor control. Light-sensor and GNSS readings give radiant load and a Liljegren WBGT. A calibrated logistic fusion turns these into the Thakaan Strain Score (TSS, 0 to 100), which sets the detour budget of an on-device router (Chhaya Route). Everything runs on the iQOO 15, offline.
+**Technical view.** A personalised ECTemp Kalman filter, driven by a Gagge heat-balance model, estimates a core-temperature trend from fingertip PPG heart rate. A tremor + Fitts-tapping battery with CUSUM change detection watches motor control. Light-sensor and GNSS readings give radiant load and a Liljegren WBGT. A calibrated logistic fusion turns these into the Thakaan Strain Score (TSS, 0 to 100), which sets the detour budget of an on-device router (Chhaya Route). Everything runs on the test phone, offline.
 
 **How they tie together.** The coach is the strain score. Its three senses are the body model, the brain check and the exposure reading, and its one action is the shade-and-water route. Section 13 is a decoder that lists every plain term next to its technical name.
 
@@ -30,7 +30,7 @@ Delivery riders are a special case. Sitting on a moving scooter is light work, a
 
 Thakaan fills the gap with a personal heat signal and an action that fits the job: a shaded route, a water stop, a rest at the right moment.
 
-**Technical view.** The platform is the iQOO 15 (Snapdragon 8 Elite Gen 5, Hexagon NPU, Adreno 840) running OriginOS 6 / Android 16, written in Kotlin, with no wearable. Riders are low-metabolic work (1.5 to 2.5 MET) with high forced airflow while moving, then a sudden airflow loss at every stop. The sub-product, Chhaya Route (छाया, "shade"), is strain-aware routing to shade and water.
+**Technical view.** The platform is the test phone (Snapdragon 8 Elite Gen 5, Hexagon NPU, Adreno 840) running Android 16, written in Kotlin, with no wearable. Riders are low-metabolic work (1.5 to 2.5 MET) with high forced airflow while moving, then a sudden airflow loss at every stop. The sub-product, Chhaya Route (छाया, "shade"), is strain-aware routing to shade and water.
 
 | User | Where the phone lives | What they need |
 | --- | --- | --- |
@@ -279,7 +279,7 @@ Smart snooze ("I'm at a drop-off") pauses non-danger alerts until the next stop,
 
 **In plain words.** A supervisor can see each person's level (Cool, Warming, Strained, Danger), when they last rested and where they are, but never their heart rate, voice or scores. If mobile data fails on site, phones pass messages to each other.
 
-**Technical view.** The Thakaan Console runs on a laptop over vivo Office Kit (screen mirror, shared clipboard, file transfer, notification sync, camera share) plus a BLE / Wi-Fi Aware crew mesh. It shows a live crew board with provenance chips, a map, an alert feed, and a shift report with a hash-chain verifier.
+**Technical view.** The Thakaan Console runs on a laptop over a USB screen mirror (scrcpy) and adb file transfer plus a BLE / Wi-Fi Aware crew mesh. It shows a live crew board with provenance chips, a map, an alert feed, and a shift report with a hash-chain verifier.
 
 **How they tie together.** This is rule 7 in practice: privacy is built into what the console is allowed to receive, so it cannot leak what it never gets.
 
@@ -392,7 +392,7 @@ Each phase ends with something demoable, so the pitch is safe whenever time runs
 | 1: Body | 3 to 13 | Fingertip PPG, ECTemp passing 7/7, Gagge / PHS prior, hydration, onboarding baseline |
 | 2: Brain + exposure | 13 to 23 | Tremor, Fitts, speech code, CUSUM; sun/shade, WBGT; TSS, alerts, safety property test |
 | 3: Chhaya Route | 23 to 34 | Bengaluru OSM bundle, strain-aware edge cost, GNSS sky view, ride replay |
-| 4: Coach + console | 34 to 44 | Gemma coach, multilingual voice, Console over Office Kit, hash-chained export |
+| 4: Coach + console | 34 to 44 | Gemma coach, multilingual voice, Console over a screen mirror, hash-chained export |
 | 5: Hardening | 44 to 48 | Safety checks tab, limitations slide, three rehearsals, backup video |
 
 **How they tie together.** The plan builds the body first because everything else leans on it, and leaves the stretch features (breathing dose, flood reports, face rPPG) for last because the core loop must work without them.

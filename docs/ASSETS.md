@@ -1,6 +1,6 @@
 # Pre-fetched assets (ticket #4)
 
-Never download at demo time: venue Wi-Fi with 100+ teams is unreliable. Large files are not committed (see `.gitignore`); stage them on the laptop and push phone-side files by Office Kit. Fill this table as each asset is fetched and verified (it must open on the laptop; log size and date).
+Never download at demo time: venue Wi-Fi with 100+ teams is unreliable. Large files are not committed (see `.gitignore`); stage them on the laptop and push phone-side files by adb. Fill this table as each asset is fetched and verified (it must open on the laptop; log size and date).
 
 | Asset | Needed by | On laptop | On phone | Size | Date | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Never download at demo time: venue Wi-Fi with 100+ teams is unreliable. Large fi
 | Open-Meteo hourly cache (temp, humidity, wind) for venue area | #18 | [x] | [ ] | <0.1 MB | 2026-10-10 | assets/weather/bengaluru_open-meteo.json, committed |
 | `lwbgt` C source (Liljegren WBGT) | #19 | [x] | n/a | 0.4 MB | 2026-10-10 | builds via NDK 26.1 CMake (arm64) into libthakaan_wbgt.so |
 | `ectemp_vectors.json` (7 reference cases) | #22 | [x] | [x] | 0.1 MB | 2026-10-10 | assets/ectemp_vectors.json and app/src/main/assets/ |
-| Gemma 4 E2B `.litertlm` (~2 GB) | #57 | [x] | [x] pushed 2026-10-10 | 1915 MB | 2026-10-10 | assets/models/, gitignored; push to phone by Office Kit / adb |
+| Gemma 4 E2B `.litertlm` (~2 GB) | #57 | [x] | [x] pushed 2026-10-10 | 1915 MB | 2026-10-10 | assets/models/, gitignored; push to phone by adb |
 | MediaPipe `face_landmarker.task` (face detector, 478 landmarks, blendshapes) | #31 | [x] | [x] (inside the APK) | 3.76 MB | 2026-10-10 | app/src/main/assets/models/, gitignored; from storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/; library com.google.mediapipe:tasks-vision:0.10.21 from Google Maven |
 | Vosk `vosk-model-small-en-in-0.4` and `vosk-model-small-hi-0.22` (digit recogniser) | #34 | [x] | [x] pushed 2026-10-10 | 55 MB + 79 MB unpacked | 2026-10-10 | from alphacephei.com/vosk/models, Apache-2.0; assets/models/vosk/ (gitignored); `tools/push_models.sh`; library com.alphacephei:vosk-android:0.3.75 |
 | EfficientPhys `efficientphys.tflite` (learned face pulse, 72x72) | #31 | [x] | [x] (inside the APK) | 8.7 MB | 2026-10-10 | pretrained UBFC-rPPG checkpoint from ubicomplab/rPPG-Toolbox (Responsible-AI licence, trained on public face datasets: clear before commercial use); converted by `tools/models/convert_efficientphys.py`, matches PyTorch to 2e-6 |

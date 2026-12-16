@@ -9,7 +9,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Runs the fingertip method on REAL captures recorded with the PPG lab on the iQOO 15. The files are a person's own pulse
+ * Runs the fingertip method on REAL captures recorded with the PPG lab on the test phone. The files are a person's own pulse
  * traces, so they are never committed: point PPG_FIXTURES at a folder holding them (cap1.csv hand-held firm, cap2_control.csv
  * no finger, cap3.csv hand-held light, cap4.csv phone on the table with the finger resting) and the test runs; otherwise it
  * is skipped. Expected: only the table capture is accepted, at about 62 bpm, and everything noisy is rejected.

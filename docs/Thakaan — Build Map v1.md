@@ -6,7 +6,7 @@ For anyone building Thakaan who has not read the full bible. Each ticket can be 
 
 ## How to read this map
 
-**Build model:** 3-person team, **48-hour Grand Finale**, iQOO Hackathon 2026, Bengaluru, 9 to 11 Oct. Build order targets **a demoable heart-check + strain gauge by Checkpoint A**, then iterates. Tickets are numbered in strict dependency order: `Blocked by` only ever points to a lower number.
+**Build model:** 3-person team, first prototype built over 48 hours in Bengaluru, 9 to 11 Oct 2026. Build order targets **a demoable heart-check + strain gauge by Checkpoint A**, then iterates. Tickets are numbered in strict dependency order: `Blocked by` only ever points to a lower number.
 
 ### Priority tag
 
@@ -22,7 +22,7 @@ For anyone building Thakaan who has not read the full bible. Each ticket can be 
 | --- | --- |
 | ⚪ **PRE-BUILD** | Decide, source or rehearse before coding starts. Doing it on the clock wastes an hour. |
 | 🟢 **GREEN** | Needs the laptop: big installs, NDK builds, model conversion, console polish. |
-| 🔴 **RED-OK** | Phone is enough to build-test it (captures, field tests, tuning). Keep the Office Kit mirror running (that usage is scored). |
+| 🔴 **RED-OK** | Phone is enough to build-test it (captures, field tests, tuning). Keep the screen mirror running. |
 
 Confirm the finale's Red / Green Light rules at kickoff; if they differ from the city battle, re-tag.
 
@@ -30,9 +30,9 @@ Confirm the finale's Red / Green Light rules at kickoff; if they differ from the
 
 | Label | Meaning | Time |
 | --- | --- | --- |
-| **CP-A** | First graded eval: fingertip heart check, strain gauge, one alert, Office Kit live | Fill from the organiser schedule |
-| **CP-B** | Second graded eval: full body model, brain battery, Chhaya Route, safety checks | Fill from the organiser schedule |
-| **FINAL** | Stage pitch: rehearsed demo, metrics table, backup video | Fill from the organiser schedule |
+| **CP-A** | First checkpoint: fingertip heart check, strain gauge, one alert, screen mirror live | Fill from the schedule |
+| **CP-B** | Second checkpoint: full body model, brain battery, Chhaya Route, safety checks | Fill from the schedule |
+| **FINAL** | Stage pitch: rehearsed demo, metrics table, backup video | Fill from the schedule |
 | **Stretch** | Only if everything above is green |  |
 
 ### Per-ticket fields
@@ -49,7 +49,7 @@ Each ticket has **Build** (what to make), **Watch out** (the mistake the bible a
 | --- | --- | --- |
 | **A: Body** | Fingertip PPG, ECTemp filter, heat-balance prior, body vectors | #8 to #12, #22 to #31 |
 | **B: Brain + World** | Motion, environment, brain battery, Chhaya Route | #13 to #21, #32 to #38, #46 to #51 |
-| **C: Systems + Demo** | Skeleton, risk engine, safety checks, Office Kit, console, metrics, demo | #5 to #7, #39 to #45, #52 to #56, #60 to #65 |
+| **C: Systems + Demo** | Skeleton, risk engine, safety checks, screen mirror, console, metrics, demo | #5 to #7, #39 to #45, #52 to #56, #60 to #65 |
 
 C also owns the held-out integrity of the metrics (#60).
 
@@ -71,7 +71,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Research · **Light:** 🔴 RED-OK · **Checkpoint:** first hour · **Blocked by:** —
 
-**Build:** On the iQOO 15, confirm: SoC (`ro.soc.model` SM8850); `SensorManager.getSensorList(TYPE_ALL)` shows the colour-temperature and flicker sensors and their max range; torch strength levels (`getTorchStrengthLevel`); GNSS raw measurements with full tracking and L5 carriers; `getThermalHeadroom()` returns numbers; offline TTS voices hi-IN and kn-IN; accelerometer max sample rate.
+**Build:** On the test phone, confirm: SoC (`ro.soc.model` SM8850); `SensorManager.getSensorList(TYPE_ALL)` shows the colour-temperature and flicker sensors and their max range; torch strength levels (`getTorchStrengthLevel`); GNSS raw measurements with full tracking and L5 carriers; `getThermalHeadroom()` returns numbers; offline TTS voices hi-IN and kn-IN; accelerometer max sample rate.
 
 **Watch out:** E1, E12, #8 and #19 all assume these exist. If the CCT sensor is not exposed, E1 falls back to lux + camera white balance; if L5 is missing, drop the L1−L5 feature.
 
@@ -79,13 +79,13 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Done when:** every assumption the bible makes about the phone is confirmed or has a named fallback.
 
-### #3: Office Kit loop rehearsed
+### #3: Screen mirror and adb loop rehearsed
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** ⚪ PRE-BUILD · **Checkpoint:** CP-A · **Blocked by:** —
 
 **Build:** Practise screen mirror, remote control, clipboard and file transfer between the loaner and the laptop.
 
-**Watch out:** Office Kit usage is scored from device telemetry; it's also how 2 GB model files and APKs move during Red Light.
+**Watch out:** it is how 2 GB model files and APKs move during Red Light.
 
 **Test:** mirror, push a file both ways and drive the phone from the laptop in under a minute, cold.
 
@@ -95,7 +95,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Research · **Light:** 🟢 GREEN · **Checkpoint:** first Green window · **Blocked by:** —
 
-**Build:** Download and stage on the laptop: Bengaluru OSM extract; Open-Meteo hourly cache for the venue area (temperature, humidity, wind); the lwbgt C source; `ectemp_vectors.json`; Gemma 4 E2B `.litertlm`; OpenAQ key (stretch). Push the phone-side files by Office Kit.
+**Build:** Download and stage on the laptop: Bengaluru OSM extract; Open-Meteo hourly cache for the venue area (temperature, humidity, wind); the lwbgt C source; `ectemp_vectors.json`; Gemma 4 E2B `.litertlm`; OpenAQ key (stretch). Push the phone-side files by adb.
 
 **Watch out:** never download at demo time. Venue Wi-Fi with 100+ teams is unreliable.
 
@@ -109,7 +109,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Build:** Kotlin + Compose app with a foreground sensor-hub service (location, camera, microphone, health types) that timestamps every reading and stamps a `provenance` field (REAL / REPLAY / SIMULATED). Mode picker (Rider / Site). Home gauge with a mock TSS and provenance chip.
 
-**Watch out:** OriginOS kills background work. Lock the app in Recents, set battery to unrestricted, and keep the demo in the foreground.
+**Watch out:** Phone battery savers kill background work. Lock the app in Recents, set battery to unrestricted, and keep the demo in the foreground.
 
 **Test:** run 10 minutes with the screen on; confirm IMU, light and GNSS streams keep flowing and every reading carries REAL.
 
@@ -677,15 +677,15 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Done when:** a 2-minute replay reliably tells the shift story with REPLAY labels.
 
-## Phase 8: Systems, Office Kit and console
+## Phase 8: Systems, screen mirror and console
 
-### #52: Office Kit live during Red Light
+### #52: Screen mirror live during Red Light
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** CP-A · **Blocked by:** #3, #5
 
-**Build:** Keep the screen mirror running through every Red Light build and test session; move APKs, logs and recordings by Office Kit file transfer.
+**Build:** Keep the screen mirror running through every Red Light build and test session; move APKs, logs and recordings by adb.
 
-**Watch out:** Office Kit usage is measured from telemetry, not pitched. Idle-but-mirrored beats not mirrored.
+**Watch out:** idle-but-mirrored beats not mirrored.
 
 **Test:** the mirror stays up through a full build session.
 
@@ -695,7 +695,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🟢 GREEN · **Checkpoint:** CP-B · **Blocked by:** #39, #52
 
-**Build:** A laptop console fed over the Office Kit clipboard protocol (sealed "crew status" request, signed level summary back) and notification sync: crew board (level, trend, minutes since rest, sun dose, provenance chip), alert feed with drivers, a map coloured by level. Build it as a local web view from the start so judges can open it by QR code too.
+**Build:** A laptop console fed over a shared-clipboard protocol (sealed "crew status" request, signed level summary back) and notification sync: crew board (level, trend, minutes since rest, sun dose, provenance chip), alert feed with drivers, a map coloured by level. Build it as a local web view from the start so judges can open it by QR code too.
 
 **Watch out:** the console shows levels, never raw HR or voice. Demo crew members beyond the real phone must show SIMULATED.
 
@@ -707,7 +707,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** FINAL · **Blocked by:** #39, #53
 
-**Build:** Each shift entry (time, sun dose, rests, peak level) stores the hash of the previous entry and is signed with a StrongBox key. Export via Office Kit; the console shows "Chain OK" or "Chain BROKEN".
+**Build:** Each shift entry (time, sun dose, rests, peak level) stores the hash of the previous entry and is signed with a StrongBox key. Export by adb; the console shows "Chain OK" or "Chain BROKEN".
 
 **Watch out:** a valid chain proves nothing was edited later, not that the observation was true. Say that on stage.
 
@@ -761,7 +761,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** ⬜ SEED / PITCH-ONLY · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** Stretch · **Blocked by:** #48, #53
 
-**Build:** One-tap flood report with a fresh photo that closes the edge (F term) until it expires; rain-onset cue from forecast + a lux / CCT drop (no barometer on the iQOO 15). BLE / Wi-Fi Aware crew mesh with buddy pairing.
+**Build:** One-tap flood report with a fresh photo that closes the edge (F term) until it expires; rain-onset cue from forecast + a lux / CCT drop (no barometer on the test phone). BLE / Wi-Fi Aware crew mesh with buddy pairing.
 
 **Done when:** either a report reroutes a ride, or both are roadmap lines.
 

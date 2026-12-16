@@ -1,6 +1,6 @@
 # Thakaan — project guide
 
-Thakaan (थकान) is an on-device, offline Android app (Kotlin + Compose) for the iQOO 15 that turns an outdoor worker's phone into a personal heat-strain guardian: it senses body, brain and sun, fuses them into one Strain Score (TSS), and routes the worker to shade and water (Chhaya Route) before heat takes them down. Built by a 3-person team for the 48-hour iQOO Hackathon 2026 Grand Finale (Bengaluru, 9 to 11 Oct).
+Thakaan (थकान) is an on-device, offline Android app (Kotlin + Compose) that turns an outdoor worker's phone into a personal heat-strain guardian: it senses body, brain and sun, fuses them into one Strain Score (TSS), and routes the worker to shade and water (Chhaya Route) before heat takes them down. Now entered in the Road Safety Innovation Challenge 2027 (theme 2: protecting two-wheeler riders and pedestrians); see `docs/road-safety/`.
 
 ## Source of truth (read these, do not guess)
 
@@ -33,7 +33,7 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 - Never compute RMSSD from < 60 s of clean PPG. Compare HR only at the same state and time-since-stop; down-weight the first 30 s after a posture change.
 - Brain scores are compared only to the same worker on the same phone, same placement (pocket vs hand gait), same time of day. Touch timestamps come from `MotionEvent` event time, not UI callbacks.
 - A model session that loads without throwing may still be on CPU; read the delegated-ops count ("N/N ops on NPU").
-- OriginOS kills background work: foreground service, battery unrestricted, app locked in Recents.
+- Phone battery savers kill background work: foreground service, battery unrestricted, app locked in Recents.
 - A check that cannot fail proves nothing: every safety check needs a hidden guard switch that turns it red.
 - Hash chain proves entries were not edited after recording, not that the observation was true. Say so.
 
@@ -41,21 +41,21 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 
 - **A, Body:** PPG, ECTemp, heat-balance prior, body vectors: #8–#12, #22–#31
 - **B, Brain + World:** motion, environment, brain battery, Chhaya Route: #13–#21, #32–#38, #46–#51
-- **C, Systems + Demo:** skeleton, risk engine, safety checks, Office Kit, console, metrics, demo: #5–#7, #39–#45, #52–#56, #60–#65. C also guards the held-out session for #60.
+- **C, Systems + Demo:** skeleton, risk engine, safety checks, screen mirror, console, metrics, demo: #5–#7, #39–#45, #52–#56, #60–#65. C also guards the held-out session for #60.
 
 ## Working rules
 
 - **Golden rule:** do not start a ticket until its blockers pass their own Test. "Mostly works" is not done. Tickets are in strict dependency order (`Blocked by` only points lower).
 - Work one ticket at a time: load the ticket, check its blockers, build, run the ticket's Test, and tick `docs/TICKETS.md`.
 - Priority: 🟥 CORE first (the spine), 🟨 SUPPORTING after the spine works end to end, ⬜ SEED token or narrate only. Phase 9 is cut first when time runs out.
-- Light tags: ⚪ PRE-BUILD (decide/source before coding), 🟢 GREEN (needs laptop: NDK, model conversion, console), 🔴 RED-OK (phone-only; keep Office Kit mirror running).
+- Light tags: ⚪ PRE-BUILD (decide/source before coding), 🟢 GREEN (needs laptop: NDK, model conversion, console), 🔴 RED-OK (phone-only; keep screen mirror running).
 - Everything is demoable at each phase boundary. Prefer deterministic parts (routing) in the live demo; use REPLAY for the shift story.
 - Keep the plain ECTemp path runnable behind a switch when adding the Gagge prior (#24).
 
 ## Planned code layout (create as tickets need it)
 
 ```
-app/                    Kotlin + Compose Android app (iQOO 15, Android 16)
+app/                    Kotlin + Compose Android app (test phone, Android 16)
   sensorhub/            foreground service, provenance stamping, recorder/replay  (#5, #7)
   inference/            InferenceEngine seam: QNN / GPU / CPU back ends          (#6)
   ppg/ body/ brain/     fingertip PPG, ECTemp + Gagge/PHS, tremor/Fitts/speech/CUSUM
@@ -75,4 +75,4 @@ docs/                   bibles, build map, TICKETS.md
 - UI: colour + shape + words for each level, ≥ 20 sp on the gauge, high-contrast light theme for sun, every prompt answerable by spoken "haan"/"nahi".
 - Credit: "© OpenStreetMap contributors" wherever OSM data is shown. Water points are "listed, quality unverified" until riders confirm.
 - Tests: property test for the safety invariant (#41) runs on the laptop in CI; ECTemp vectors run on-device and on the laptop.
-- Do not commit model files, OSM extracts, or API keys (see `.gitignore`); stage them via Office Kit and list them in `docs/ASSETS.md` (#4).
+- Do not commit model files, OSM extracts, or API keys (see `.gitignore`); stage them via adb and list them in `docs/ASSETS.md` (#4).
