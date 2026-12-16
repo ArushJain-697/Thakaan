@@ -699,7 +699,7 @@ Backups: if the camera misbehaves, skip the finger step and show Safety checks. 
 
 ## Pitch and reviewer questions
 
-The pitch deck (9 slides, built from real app screens) and the idea document are in `docs/road-safety/`. They argue three things: heat and tiredness make riders crash, nothing in the rider's day measures it, and Thakaan acts before the crash (a pickup check and a spoken pull-over prompt) and after it (crash detection and a help ladder). **Rule: every number said must have a source in this bible or in `docs/road-safety/Idea.md`.** Crash and drowsiness accuracy, strain accuracy, early-warning lead time and a rider's quote are not measured; say so instead of guessing. Two numbers are **team-reported with no log kept** and may be said only as "in our own check": fingertip pulse about 95% against a reference device, and shade more than 90% accurate. There is **no held-out session** (a recording or walk nobody tuned against), so nothing is validation.
+The pitch deck (10 slides, built from real app screens) and the idea document are in `docs/road-safety/`. They argue three things: heat and tiredness make riders crash, nothing in the rider's day measures it, and Thakaan acts before the crash (a pickup check and a spoken pull-over prompt) and after it (crash detection and a help ladder). **Rule: every number said must have a source in this bible or in `docs/road-safety/Idea.md`.** Crash and drowsiness accuracy, strain accuracy, early-warning lead time and a rider's quote are not measured; say so instead of guessing. Two numbers are **team-reported with no log kept** and may be said only as "in our own check": fingertip pulse about 95% against a reference device, and shade more than 90% accurate. There is **no held-out session** (a recording or walk nobody tuned against), so nothing is validation.
 
 **Do not say:**
 
@@ -804,7 +804,7 @@ Build in phases, each ending in something that works on its own. The ticket-leve
 | 7 Chhaya Route | OSM graph, shade layers, strain-aware routing, map, light-map logging, recorded ride | Offline routing seen on the phone; real recorded ride not done |
 | 8 Console and proof | Supervisor console, hash-chained log, provenance chips, airplane-mode proof | Keystore signing and tamper detection seen on the phone |
 | 9 Optional | Air dose, flood reports and crew mesh | Air built; mesh not run between two phones |
-| 10 Proof and demo | Limitations, pitch, demo video, rider feedback | Idea document, 9-slide deck from real app screens and video script written; the video, a rider quote and a held-out session still to do |
+| 10 Proof and demo | Limitations, pitch, demo video, rider feedback | Idea document, 10-slide deck from real app screens and video script written; the video, a rider quote and a held-out session still to do |
 | 11 Riding safety (v4) | Pull-over guard, road-crash detection, Get-Up Vote, escalation ladder, sharing rules, reminders, watch | Built and laptop-tested; pull-over prompts and the alarm seen on the emulator; no real ride or crash |
 | 12 Budget phones (v4) | Android 8.0+, 32-bit libraries, CPU only, version checks | Built; seen on an Android 8.0 emulator with 2 GB of memory; not on a real budget phone |
 
@@ -857,7 +857,7 @@ Legend: **Phone** = seen working on the first test phone; **Emulator** = seen wo
 | Android 8.0+, 32-bit, CPU only | Emulator | Android 8.0 emulator with 2 GB of memory: setup, sensing, the fall alarm, pickup check and a ride with no crash; lint finds no call too new for Android 8.0; not on a real budget phone; the 32-bit build not run |
 | Metrics table (#60) | Partly | Not carried into this repository; the figures that matter are quoted in this bible with their state. No held-out session exists |
 | Demo video (#63), rider quote (#65) | No | The video script is ready (`docs/road-safety/README.md`). Strain, crash and drowsiness accuracy and early-warning lead time are unmeasured: say nothing. Pulse about 95% and shade more than 90% only as "in our own check" |
-| Idea document and pitch deck (#64) | Done | `docs/road-safety/`: the idea document and a 9-slide deck built from real app screens |
+| Idea document and pitch deck (#64) | Done | `docs/road-safety/`: the idea document and a 10-slide deck built from real app screens |
 
 ## Glossary
 

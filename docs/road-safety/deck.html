@@ -162,6 +162,19 @@
   .s7 .rules b { display: block; font-size: 18px; color: var(--yellow); margin-bottom: 4px; }
   .s7 .rules p { font-size: 15px; line-height: 1.4; color: #E6E1D5; }
 
+
+  /* 7b the rest of the shift: a list on paint, the watch first because it is new */
+  .s7b h2 { position: absolute; left: 64px; top: 56px; width: 380px; font-size: 46px; line-height: 1.02; }
+  .s7b .lede { position: absolute; left: 64px; top: 228px; width: 360px; font-size: 18px; color: var(--sub); }
+  .s7b .list { position: absolute; left: 500px; right: 64px; top: 56px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; }
+  .s7b .item { padding: 14px 0 16px; border-top: 2px dashed rgba(25,25,23,.26); }
+  .s7b .item b { display: block; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .s7b .item p { font-size: 15.5px; line-height: 1.4; color: var(--sub); }
+  .s7b .item.lead { grid-column: 1 / -1; border-top: 0; padding-top: 0; }
+  .s7b .item.lead b { font-size: 26px; }
+  .s7b .item.lead b span { color: var(--ink); background: var(--yellow); padding: 0 8px; margin-right: 8px; }
+  .s7b .item.lead p { font-size: 17px; color: var(--ink); }
+
   /* 8 evidence: what is shown on asphalt, what is not on paint */
   .s8 .l { position: absolute; left: 0; top: 0; bottom: 0; width: 600px; background: var(--asphalt); color: var(--paint); padding: 58px 56px 0 64px; }
   .s8 .r { position: absolute; left: 600px; right: 0; top: 0; bottom: 0; padding: 58px 64px 0 56px; }
@@ -173,7 +186,7 @@
   .s8 .l li + li { border-top: 2px dashed rgba(244,240,230,.16); }
   .s8 .l li { color: #E6E1D5; }
   .s8 .r ul { margin-top: 34px; }
-  .s8 .r li { font-size: 20px; padding: 12px 0; }
+  .s8 .r li { font-size: 19px; padding: 10px 0; }
   .s8 .r li + li { border-top: 2px dashed rgba(25,25,23,.22); }
 
   /* 9 pilot */
@@ -293,7 +306,7 @@
 <section class="slide s6" aria-label="Crash help">
   <div class="txt">
     <h2>A crash is found from speed and impact, then help is called on a clock</h2>
-    <p class="lede">Riding on after a jolt (a pothole) cancels it. Nothing is sent or dialled without a tap, and 112 is always on screen.</p>
+    <p class="lede">Riding on after a jolt (a pothole) cancels it. A fall off the bike takes the same path. A spoken "I'm OK" is believed only if the rider then stands and walks: the Get-Up Vote. Nothing is sent or dialled without a tap, and 112 is always on screen.</p>
   </div>
   <div class="screen ph1"><img src="shots/countdown.png" width="540" height="1032" alt="Red card: Are you OK? Say haan or tap, with an I'm OK button"></div>
   <p class="cap c1">The check. A simulated fall set it off here; a crash uses the same screen.</p>
@@ -347,6 +360,22 @@
 </section>
 
 <!-- 8 -->
+<section class="slide s7b" aria-label="The rest of the shift">
+  <h2>Also on the phone, for the whole shift</h2>
+  <p class="lede">The heat engine came first; riding safety was built on top of it. These parts keep working when the rider is off the bike.</p>
+  <div class="list">
+    <div class="item lead"><b><span>New</span>Optional watch</b><p>Any Wear OS 3+ watch adds a wrist pulse every 30 s and a second fall signal. It can only raise concern; a low wrist reading never clears anything. Off until the rider turns on "Use a watch".</p></div>
+    <div class="item"><b>Strain forecast</b><p>"Strained in about N min", from the last 20 minutes of strain, so a rest can be planned before it is needed.</p></div>
+    <div class="item"><b>Drink, rest, check-in reminders</b><p>Rest after 120, 75 or 40 minutes at Cool, Warming or Strained. Never while riding, during an alarm or at Danger. They never change a level.</p></div>
+    <div class="item"><b>Sharing rules in the rider's words</b><p>Who sees the level, the reasons or the location. Rules can only take sharing away; an alarm still sends level and location.</p></div>
+    <div class="item"><b>Crew mesh and supervisor console</b><p>Nearby phones pass levels over Bluetooth with no internet. The console checks a signed record of the shift.</p></div>
+    <div class="item"><b>Budget phones</b><p>Android 8.0 and newer, 32 or 64-bit, every model on the CPU. The build shrank from 144 MB to about 36 MB.</p></div>
+    <div class="item"><b>Collapse at work</b><p>A hard fall, then lying still for 8 s, starts the same 15 s spoken check as a crash.</p></div>
+  </div>
+  <div class="km" aria-label="Slide 8">8</div>
+</section>
+
+<!-- 9 -->
 <section class="slide s8" aria-label="Evidence and limits">
   <div class="l">
     <h2>What we have shown</h2>
@@ -367,13 +396,14 @@
       <li>Night, rain and tinted visors hide the eyes. Then there is no warning, but never a false "fit".</li>
       <li>A phone falling off its mount looks like a crash.</li>
       <li>Crashes under 15 km/h are missed.</li>
+      <li>The Get-Up Vote has not been tried with a person, and the watch never on a real watch.</li>
       <li>Never tried on a real ride.</li>
     </ul>
   </div>
-  <div class="km" aria-label="Slide 8">8</div>
+  <div class="km" aria-label="Slide 9">9</div>
 </section>
 
-<!-- 9 -->
+<!-- 10 -->
 <section class="slide dark s9" aria-label="Pilot">
   <img class="photo" src="assets/night-road.jpg" width="1200" height="1798" alt="Riders on a city road at night, lit orange by street lights">
   <div class="txt">
@@ -386,7 +416,7 @@
     </div>
   </div>
   <p class="credits">Everything in this deck runs from the repository. Photos (Unsplash License): Zoshua Colah, Adhitya Sibikumar, Atharva Tulsi. Type: Overpass and Noto Sans Devanagari (SIL Open Font License).</p>
-  <div class="km" aria-label="Slide 9">9</div>
+  <div class="km" aria-label="Slide 10">10</div>
 </section>
 
 </main>
