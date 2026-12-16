@@ -33,11 +33,15 @@
 |---|---|---|
 | Before a ride | A 2-minute pickup check (face, pulse, tapping, how you feel). Danger means **do not ride**; Strained, a reported symptom or drowsy eyes mean rest first. Fit needs positive evidence: a face the camera could not read never counts as fit | `ride/RideRules.kt` (`RideFitness`) |
 | While riding | The front camera reads the eyes in short windows (not at stops, not near the drop point, not when the phone is hot). Drowsy signs or a level of Strained or Danger trigger a **spoken** pull-over prompt with its time cost, repeated every minute while the rider keeps moving | `ride/RideGuard.kt`, `ride/RideMonitor.kt` |
-| A crash | Riding at 15 km/h or more, a 3 g impact, then still stopped 8 s later: the phone asks aloud "are you OK", then asks the crew, the supervisor, then offers SMS to the emergency contact and 112 | `motion/RideCrash.kt`, `risk/EscalationLadder.kt` |
+| A crash | Riding at 15 km/h or more, a 3 g impact, then still stopped 8 s later: the phone asks aloud "are you OK" for 15 s. No answer raises the alarm: nearby crew and the supervisor are asked at once, and 60 s later SMS to the emergency contact is offered, with 112 on screen | `motion/RideCrash.kt`, `risk/EscalationLadder.kt` |
 | A fall at a stop or a heat collapse | Fall or slump plus stillness, then the same countdown | `motion/Collapse.kt` |
 | Route choice | At Strained or Danger, the route favours shade and adds a water stop; the extra minutes are shown | `chhaya/ChhayaRouter.kt` |
 
-**What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier, in October 2026): the spoken pull-over guard, road-crash detection at speed, the help-escalation ladder with SMS and 112, the stand-up check after "I'm OK", rider-set privacy rules, drink and rest reminders, and an optional Wear OS watch for pulse and falls.
+**What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier, in October 2026):
+- the spoken pull-over guard and road-crash detection at speed;
+- the help-escalation ladder with SMS and 112, and the stand-up check after "I'm OK";
+- rider-set privacy rules, drink and rest reminders, and an optional Wear OS watch for pulse and falls;
+- **runs on budget phones:** every model now runs on the CPU (the NPU, GPU and language-model paths are gone), and the app installs on Android 8.0 and newer, 32-bit or 64-bit, in a 36 MB debug APK instead of 144 MB.
 
 **Honest limits.** Read these before any number in this README.
 - **No accuracy figure exists for crash detection or drowsiness.** The thresholds are design values. Neither has been tried on a real crash, a real drowsy rider, or a logged ride over potholes and speed breakers.
@@ -94,7 +98,8 @@ The system answers seven questions, in order, before it says a word to the worke
 | Crew mesh | Bluetooth LE flood reports and buddy alerts, no internet | Built |
 | Pull-over guard | Spoken pull-over prompts while riding when drowsy or Strained or Danger, repeated while the rider keeps moving | Built, laptop-tested; not tried on a real ride |
 | Road-crash detection | Riding speed, impact, then stopped: starts the "are you OK" countdown | Built, laptop-tested with synthetic rides; no real crash data |
-| Help escalation | Crew, then supervisor, then SMS to the emergency contact and 112, each step timed | Built, seen on the emulator |
+| Help escalation | After a fall or crash with no answer: crew and supervisor at once, then SMS to the emergency contact and 112 at 60 s. "I'm OK but not up": crew first, supervisor at 2 min, SMS at 5 min | Built, seen on the emulator |
+| Runs on budget phones | Android 8.0 and newer, 32-bit and 64-bit ARM, every model on the CPU; newer Android features sit behind version checks | Built; seen on an Android 8.0 emulator with 2 GB of memory, not yet on a real budget phone |
 
 ---
 
@@ -105,7 +110,7 @@ Riding is light work (about 1.5 to 2.5 MET) and the wind keeps the body cool whi
 | Need | What Thakaan delivers |
 |---|---|
 | A personal heat signal, not a city alert | A per-worker Strain Score from that worker's own body, brain and exposure |
-| No wearable | Phone only: rear camera + torch, accelerometer, light sensor, GNSS, touchscreen, microphone |
+| No wearable, no expensive phone | Phone only: rear camera + torch, accelerometer, light sensor, GNSS, touchscreen, microphone, on any Android 8.0+ phone |
 | Works where the signal is bad | The app declares **no `INTERNET` permission**; routing works in airplane mode |
 | An action that fits the job | One action per alert, with its time cost; detours capped by current strain; the job's navigation never blocked |
 | The worker's language | Spoken in Kannada, Hindi, Tamil, Telugu or English |
@@ -175,7 +180,7 @@ flowchart TD
     B -->|GNSS lost| D[Shade unknown, counts as sun]
     B -->|Weather missing| E[Counts as hottest case, at least Warming]
     B -->|Light sensor blocked| F[Unknown, counts as sun]
-    B -->|Model unavailable| G[Template line shown, level unchanged]
+    B -->|Face model or camera unavailable| G[Face check skipped, never counts as fit]
     C --> H[Level holds or rises, never falls]
     D --> H
     E --> H
@@ -256,7 +261,7 @@ Shade is **computed ahead of time on the laptop** by ray-casting sun position ag
 
 ### The Hash-chained exposure log
 
-Each entry (shift, time, sun dose, rests, peak level) stores the SHA-256 of the entry before it, and the log is signed with an ECDSA P-256 key held in the Android Keystore (hardware-backed, StrongBox present on the test phone). The console verifies it in the browser and shows "Chain OK" or "Chain BROKEN". **A valid chain proves entries were not edited after they were recorded, not that the observation was true.**
+Each entry (shift, time, sun dose, rests, peak level) stores the SHA-256 of the entry before it, and the log is signed with an ECDSA P-256 key held in the Android Keystore (hardware-backed where the phone has secure hardware; the app records which). The console verifies it in the browser and shows "Chain OK" or "Chain BROKEN". **A valid chain proves entries were not edited after they were recorded, not that the observation was true.**
 
 ### Air and rain (separate from the strain level)
 
@@ -268,13 +273,13 @@ C is a modelled area PM2.5 value (Copernicus CAMS via Open-Meteo, about an 11 km
 
 ## Evidence: what the phone has shown
 
-All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESULTS.md) from runs on the test phone.
+Results from runs on the first test phone, a high-end Android phone:
 
 | Result | Value |
 |---|---|
 | ECTemp reference vectors | **7/7 pass** on the phone (quadratic reference model matches at 1e-9) |
 | Safety checks | 5/5 PASS seen on the phone, guards 1 to 5 each turned red when switched off; check 6 added afterward and unit-tested |
-| Safety property test | **508 laptop test cases pass**; each guard off makes the property fail |
+| Safety property test | **1,500 random degraded shifts pass** on the laptop; each guard off makes the property fail |
 | Camera stream | Steady **30 fps** (mean 33.4 ms, one dropped frame in 743) |
 | Offline operation | No `INTERNET` permission (checked with `dumpsys package`); Chhaya re-routes instantly with **airplane mode on** |
 | Chhaya shade | 38% and 49% shade on two test routes; 9 to 35% of each route on guessed heights |
@@ -282,7 +287,14 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 | Chest-pocket pulse | Two real recordings read 70.6 and 73.2 against a counted pulse of 70 |
 | Provenance | Replay 20x shows the REPLAY chip on Home and Chhaya |
 
+Results on emulators (December 2026):
 
+| Result | Value |
+|---|---|
+| Unit tests | **558 pass**, 0 fail, 5 skipped by design |
+| Android 8.0, 2 GB of memory, 2 cores | Setup, sensing, a fall through to the alarm (crew, supervisor, SMS, 112), the pickup check, a ride, vibration and the signal reading all run with no crash. This run found and fixed two crashes that only happen on older Android |
+| Android 16 | The ride screens, "Do not ride now", "Take 5 minutes to rest" and the alarm, captured for the [pitch deck](docs/road-safety/) |
+| Older-Android check | Android lint reports no call that needs a newer Android than 8.0 |
 
 ---
 
@@ -321,6 +333,7 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 ```
 app/src/main/java/com/thakaan/
   sensorhub/    foreground service, provenance stamping, recorder and replay
+  core/         provenance labels and Android version helpers
   inference/    where pushed speech model files live on the phone
   ppg/          fingertip PPG pipeline and quality gates
   body/         ECTemp, Gagge/PHS prior, hydration, excess HR, sit-to-stand
@@ -328,7 +341,8 @@ app/src/main/java/com/thakaan/
   face/         face rPPG, fatigue signals, frame guidance (display only)
   speech/       digit-code recogniser and speech lab
   exposure/     E1 to E18: light, WBGT, sun dose, rest and drink ledgers, sky view
-  motion/       activity, mode and stop detection, collapse countdown
+  motion/       activity, mode and stop detection, collapse countdown, road-crash detector
+  ride/         pickup check rules, spoken pull-over guard, ride monitor
   risk/         Strain Score, anchored levels, alert ladder, safety invariant
   coach/        cooling coach
   chhaya/       road graph, shade layers, strain-aware router, flood store
@@ -338,6 +352,8 @@ app/src/main/java/com/thakaan/
   ml/           small learned shadow models
   settings/     onboarding profile and daily check-in
   ui/           Compose screens
+  wrist/        listener for the optional watch
+wear/           optional Wear OS watch app for wrist pulse and falls
 console/        local supervisor console and chain verifier
 assets/         ectemp_vectors.json, OSM graph, shade tables, weather cache, lwbgt
 tools/          asset fetchers, shade precompute, model push, console server
@@ -353,7 +369,7 @@ git clone <this-repo-url> thakaan
 cd thakaan
 ```
 
-Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect the test phone with USB debugging on, then:
+Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect any Android 8.0 or newer phone with USB debugging on, then:
 
 ```bash
 ./gradlew :app:installDebug
@@ -361,7 +377,7 @@ Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect the test phone with U
 
 The debug build also compiles the native WBGT library for 32-bit and 64-bit ARM.
 
-**Large assets are not committed.** Model files, OSM extracts and API keys are git-ignored. Stage them through adb or `adb`, and see [`docs/ASSETS.md`](docs/ASSETS.md):
+**Large assets are not committed.** Model files, OSM extracts and API keys are git-ignored; see [`docs/ASSETS.md`](docs/ASSETS.md). Without the face model the app still runs: the face step says "face model not installed" and can be skipped. Speech models are pushed with `adb`:
 
 ```bash
 tools/push_models.sh                                     # push the Vosk and Whisper speech models to the phone
@@ -383,7 +399,8 @@ On the phone tap *Copy status for console*, then paste into the console page. Th
 ## Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest      # laptop unit tests, including the safety property test
+./gradlew :app:testDebugUnitTest      # laptop unit tests (558), including the safety property test
+./gradlew :app:lintDebug              # flags any call that needs a newer Android than 8.0
 node console/verify_test.js           # console chain verifier against Kotlin-generated fixtures
 ```
 
@@ -395,7 +412,7 @@ On the phone, open **Diagnostics**:
 - **Safety checks** run six live scenarios with PASS/FAIL; each has a hidden guard switch that must turn its row red.
 - **Models on this phone** loads each small model on the CPU once and reports whether it ran.
 
-Device-only checks are tracked in [`docs/PHONE_CHECKLIST.md`](docs/PHONE_CHECKLIST.md).
+Device-only checks and their state are tracked in [`docs/TICKETS.md`](docs/TICKETS.md).
 
 ---
 
@@ -413,7 +430,7 @@ Everything on the path works with the phone in **airplane mode**, and "replay" i
 8. **Ride.** Ride tab, simulated ride: the pickup check says rest at Strained; during the ride a Strained level makes the phone say to pull over. On a phone, a hard knock while moving and then stopping starts the crash countdown.
 9. **Limits.** Shade is computed, the level is an estimate, not a medical device, ECTemp needs a licence; drowsiness and crash detection have no measured accuracy yet.
 
-Full script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+The 2-minute video script for the challenge is in [`docs/road-safety/README.md`](docs/road-safety/README.md).
 
 ---
 
@@ -421,7 +438,7 @@ Full script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 **Team Chole Bhature** (Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya) built the first Thakaan prototype in 48 hours in Bengaluru, 9 to 11 October 2026, as a heat-strain tool. For this challenge it was extended for two-wheeler riders; [what is new](docs/road-safety/) is listed separately.
 
-Ownership by role (names are not yet assigned to roles in [`docs/DECISIONS.md`](docs/DECISIONS.md)):
+Ownership by role (names are not yet assigned to roles):
 
 | Role | Owns |
 |---|---|
@@ -458,7 +475,7 @@ Ownership by role (names are not yet assigned to roles in [`docs/DECISIONS.md`](
 
 ## Documentation
 
-- [`docs/road-safety/`](docs/road-safety/): the idea document and pitch deck for the Road Safety Innovation Challenge 2027
+- [`docs/road-safety/`](docs/road-safety/): the idea document, pitch deck (printed from `deck.html`, with real app screens) and demo video script for the Road Safety Innovation Challenge 2027
 - [`docs/Thakaan — Product Bible.md`](docs/Thakaan%20—%20Product%20Bible.md): intent, vectors, formulas, UX, demo and privacy (source of truth on *why*)
 - [`docs/Thakaan — Product Bible, Simplified.md`](docs/Thakaan%20—%20Product%20Bible%2C%20Simplified.md): the same product in plain words
 - [`docs/Thakaan — Build Map v1.md`](docs/Thakaan%20—%20Build%20Map%20v1.md): 65 tickets in strict dependency order (source of truth on *execution*)
