@@ -83,7 +83,7 @@ object MotionFeaturesExtractor {
 
 /**
  * Thresholds for the rules-first classifier. These are starting values for a phone in the usual places and MUST be
- * tuned with recordings (ticket #7): ride, walk, stairs, sit. A 1D-CNN on the NPU can replace the rules later.
+ * tuned with recordings (ticket #7): ride, walk, stairs, sit. The rules run on any phone with no model to load.
  */
 data class ActivityRules(
     val idleDynStd: Double = 0.12,

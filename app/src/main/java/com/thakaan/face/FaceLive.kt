@@ -1,6 +1,7 @@
 package com.thakaan.face
 
 import android.content.Context
+import com.thakaan.core.thermalStatusCompat
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.PowerManager
@@ -105,7 +106,7 @@ class FaceLiveSession(private val ctx: Context) {
     fun start(): String? {
         val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
         val headroom = if (Build.VERSION.SDK_INT >= 30) pm.getThermalHeadroom(10) else null
-        val g: GuardDecision = ThermalGuard.captureAllowed(pm.currentThermalStatus, headroom)
+        val g: GuardDecision = ThermalGuard.captureAllowed(pm.thermalStatusCompat(), headroom)
         if (!g.allowed) return g.prompt ?: "Phone is too hot for this."
         tracker.open()?.let { return "face model: $it" }
         camera.start(

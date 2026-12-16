@@ -1,6 +1,7 @@
 package com.thakaan.face
 
 import android.content.Context
+import com.thakaan.core.thermalStatusCompat
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
@@ -179,5 +180,5 @@ class FaceCheckSession(private val ctx: Context, private val lite: Boolean = fal
 private fun thermalDecision(ctx: Context): GuardDecision {
     val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
     val headroom = if (Build.VERSION.SDK_INT >= 30) pm.getThermalHeadroom(10) else null
-    return ThermalGuard.captureAllowed(pm.currentThermalStatus, headroom)
+    return ThermalGuard.captureAllowed(pm.thermalStatusCompat(), headroom)
 }

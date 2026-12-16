@@ -1,8 +1,8 @@
 package com.thakaan.ui
 
 import android.content.Context
+import com.thakaan.core.vibratorCompat
 import android.os.VibrationEffect
-import android.os.VibratorManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -374,7 +374,7 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
 }
 
 private fun buzz(ctx: Context) {
-    val v = (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+    val v = ctx.vibratorCompat()
     v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 400, 200, 400, 200, 400), -1))
 }
 

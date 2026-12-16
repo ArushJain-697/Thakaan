@@ -1,8 +1,8 @@
 package com.thakaan.ui
 
 import android.content.Context
+import com.thakaan.core.vibratorCompat
 import android.os.VibrationEffect
-import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import com.thakaan.risk.AlertPlan
 import com.thakaan.risk.AlertLadder
@@ -89,7 +89,7 @@ class AlertDelivery(private val ctx: Context) {
 
     private fun vibrate(pattern: LongArray) {
         if (pattern.isEmpty()) return
-        val v = (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        val v = ctx.vibratorCompat()
         v.vibrate(VibrationEffect.createWaveform(pattern, -1))
     }
 

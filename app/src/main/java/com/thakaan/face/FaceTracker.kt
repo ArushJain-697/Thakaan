@@ -23,6 +23,9 @@ class FaceTracker(private val ctx: Context) {
     /** Returns null on success, or a short reason. Safe to call more than once. */
     fun open(): String? {
         if (landmarker != null) return null
+        // MediaPipe crashes natively on older Android when the model file is missing, so look for it first.
+        val present = runCatching { ctx.assets.open(MODEL_ASSET).close(); true }.getOrDefault(false)
+        if (!present) { loadError = "face model not installed"; return loadError }
         return try {
             val base = BaseOptions.builder().setModelAssetPath(MODEL_ASSET).build()
             val options = FaceLandmarker.FaceLandmarkerOptions.builder()

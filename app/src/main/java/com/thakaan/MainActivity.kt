@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                         ShiftRuntime.stop()
                         running = false
                     } else {
-                        perms.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.POST_NOTIFICATIONS))
+                        perms.launch(if (android.os.Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.POST_NOTIFICATIONS) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
                     }
                 },
                 onToggleRecord = {

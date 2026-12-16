@@ -28,7 +28,8 @@ class KeystoreSigner(private val alias: String = "thakaan_exposure_chain", conte
         hardwareBacked = runCatching {
             val key = ks.getKey(alias, null) as PrivateKey
             val info = java.security.KeyFactory.getInstance(key.algorithm, "AndroidKeyStore").getKeySpec(key, android.security.keystore.KeyInfo::class.java)
-            info.securityLevel >= KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT
+            if (Build.VERSION.SDK_INT >= 31) info.securityLevel >= KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT
+            else @Suppress("DEPRECATION") info.isInsideSecureHardware
         }.getOrDefault(false)
     }
 
@@ -36,7 +37,7 @@ class KeystoreSigner(private val alias: String = "thakaan_exposure_chain", conte
         val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY)
             .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
             .setDigests(KeyProperties.DIGEST_SHA256)
-            .setIsStrongBoxBacked(strongBox)
+            .apply { if (Build.VERSION.SDK_INT >= 28) setIsStrongBoxBacked(strongBox) }
             .build()
         KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore").apply { initialize(spec) }.generateKeyPair()
         true

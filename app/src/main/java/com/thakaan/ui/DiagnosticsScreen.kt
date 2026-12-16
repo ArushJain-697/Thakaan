@@ -1,6 +1,8 @@
 package com.thakaan.ui
 
 import android.content.Context
+import com.thakaan.core.thermalStatusCompat
+import com.thakaan.core.thermalHeadroomCompat
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
@@ -38,13 +40,8 @@ import com.thakaan.exposure.WbgtInput
 import com.thakaan.exposure.WbgtNative
 import com.thakaan.risk.SafetyChecks
 import com.thakaan.body.EcTempVectors
-import com.thakaan.inference.Backend
-import com.thakaan.inference.ModelHost
 import com.thakaan.sensorhub.SensorHub
 import com.thakaan.sensorhub.Stream
-import androidx.compose.runtime.key
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -68,8 +65,8 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
                 while (true) {
                     nowNs = SystemClock.elapsedRealtimeNanos()
-                    headroom = pm.getThermalHeadroom(10).takeIf { !it.isNaN() }
-                    thermalStatus = pm.currentThermalStatus
+                    headroom = pm.thermalHeadroomCompat()
+                    thermalStatus = pm.thermalStatusCompat()
                     delay(2000)
                 }
             }
@@ -80,7 +77,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             ) {
                 Button(onClick = onBack) { Text("Back", fontSize = 18.sp) }
                 Text("Diagnostics", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("${Build.MODEL}, SoC ${Build.SOC_MODEL}, Android ${Build.VERSION.RELEASE}", fontSize = 14.sp)
+                Text("${Build.MODEL}, SoC ${if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else Build.HARDWARE}, Android ${Build.VERSION.RELEASE}", fontSize = 14.sp)
 
                 Section("Sensor health") {
                     Stream.entries.forEach { s ->
@@ -101,34 +98,6 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     // Phone-case heat for throttling decisions only. Not a body-temperature reading.
                     Line("Thermal headroom (10 s)", headroom?.let { "%.2f".format(it) } ?: "unavailable", ok = headroom != null)
                     Line("Thermal status", thermalStatus.toString(), ok = thermalStatus == 0)
-                }
-
-                Section("Model compute") {
-                    ModelHost.init(ctx)
-                    var tick by remember { mutableStateOf(0) }
-                    val scope = rememberCoroutineScope()
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf<Pair<String, Backend?>>("Load tiny model" to null, "Only GPU" to Backend.GPU, "Only CPU" to Backend.CPU).forEach { (label, only) ->
-                            Button(onClick = {
-                                scope.launch(Dispatchers.Default) {
-                                    try { ModelHost.loadTinyAndCheck(ctx, only) } catch (t: Throwable) { ModelHost.lastCheck = "failed: ${t.message}" }
-                                    tick++
-                                }
-                            }) { Text(label, fontSize = 14.sp) }
-                        }
-                    }
-                    key(tick) {}
-                    if (ModelHost.lastCheck.isNotEmpty()) Line("Output check", ModelHost.lastCheck, ok = !ModelHost.lastCheck.startsWith("failed"))
-                    val seam = ModelHost.seam
-                    val r = seam.report
-                    if (r == null) {
-                        Line("Model", "no model loaded", ok = false)
-                        seam.failures.forEach { Line("Back end failed", it, ok = false) }
-                    } else {
-                        Line("Back end", r.actual.label, ok = r.fullyOnRequested)
-                        Line("Delegated ops", r.summary, ok = r.fullyOnRequested)
-                        if (r.note.isNotEmpty()) Line("Note", r.note, ok = true)
-                    }
                 }
 
                 Section("Device self-tests") {
@@ -173,7 +142,6 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     val scope = androidx.compose.runtime.rememberCoroutineScope()
                     val shadow = remember { com.thakaan.ml.ShadowModels(ctx) }
                     var small by remember { mutableStateOf<List<com.thakaan.ml.ModelLine>?>(null) }
-                    var gemma by remember { mutableStateOf<String?>(null) }
                     var speech by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
                     var shadeText by remember { mutableStateOf<String?>(null) }
                     var camOk by remember { mutableStateOf(androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
@@ -181,20 +149,6 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     Text("Trained on simulated data; they run beside the rules and never decide a level.", fontSize = 13.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { small = shadow.selfTest() }) { Text("Small models", fontSize = 14.sp) }
-                        Button(onClick = {
-                            gemma = "loading (up to a minute)..."
-                            scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                                val g = com.thakaan.risk.GemmaPhraser(ctx)
-                                val st = g.load()
-                                val line = if (!g.loaded) st else {
-                                    val plan = com.thakaan.risk.AlertLadder.plan(com.thakaan.risk.Level.STRAINED, com.thakaan.risk.Lang.EN, 3)
-                                    val ex = com.thakaan.risk.Explainer.explain(plan, listOf("wbgt_high"), g)
-                                    "$st; model said: \"${g.lastRaw}\"; shown: \"${ex.text}\" (" + (if (ex.fromModel) "from the model" else "template used: ${ex.rejectedBecause}") + ")"
-                                }
-                                g.close()
-                                gemma = line
-                            }
-                        }) { Text("Gemma", fontSize = 14.sp) }
                         Button(onClick = {
                             speech = com.thakaan.speech.DigitRecognizer.Voice.entries.map { v ->
                                 val here = com.thakaan.inference.ModelFiles.present(ctx, v.modelDir)
@@ -219,7 +173,6 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     }) { Text("Look up (shade)", fontSize = 14.sp) }
                     shadeText?.let { Line("Shade from camera", it, ok = it.startsWith("overhead")) }
                     small?.forEach { Line(it.name, "${it.status}: ${it.detail}", ok = it.status == "runs") }
-                    gemma?.let { Line("Gemma 4 E2B", it, ok = it.startsWith("loaded")) }
                     speech?.forEach { (n, s) -> Line(if (n.startsWith("Whisper")) n else "Vosk $n", s, ok = s == "loads" || s == "files present") }
                 }
 

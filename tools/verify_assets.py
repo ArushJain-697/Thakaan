@@ -63,9 +63,6 @@ for f in sorted((app / "chhaya").glob("*.json")):
     check_json(f"Chhaya {f.name}", f)
 for f in sorted((a / "lwbgt").glob("*.c")) + sorted((a / "lwbgt").glob("*.h")):
     check_nonempty_header(f"lwbgt {f.name}", f, "readable text")
-g = a / "models/gemma-4-E2B-it-gpu.litertlm"
-if g.exists():
-    check_nonempty_header("Gemma 4 E2B", g, "readable, header bytes", 16)
 check_zip("MediaPipe face_landmarker.task", app / "models/face_landmarker.task")
 for t in ("activity_cnn", "scg_denoiser", "strain_gru", "efficientphys", "segformer_b0_cityscapes"):
     p = app / f"models/{t}.tflite"
@@ -89,7 +86,7 @@ if apk.exists():
 adb = sys.argv[sys.argv.index("--adb") + 1] if "--adb" in sys.argv else None
 if adb:
     out = subprocess.run([adb, "shell", "run-as", "com.thakaan", "ls", "-la", "files/models"], capture_output=True, text=True).stdout
-    for name in ("gemma-4-E2B-it-gpu.litertlm", "vosk-model-small-en-in-0.4", "vosk-model-small-hi-0.22"):
+    for name in ("vosk-model-small-en-in-0.4", "vosk-model-small-hi-0.22"):
         phone.append((f"files/models/{name}", "on the phone" if name in out else "NOT on the phone"))
 
 lines = ["# Asset log (ticket #4)", "", f"Generated {datetime.datetime.now():%Y-%m-%d %H:%M} by `tools/verify_assets.py`. Every file below was opened on the laptop; size and date are as found.", "",

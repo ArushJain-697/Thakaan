@@ -1,6 +1,6 @@
 package com.thakaan.risk
 
-/** Optional phrasing model (Gemma via LiteRT-LM on the GPU). It may only re-word a line the risk engine already decided. */
+/** Optional phrasing hook. No model ships with the app, so the template line is always used; a model could only re-word it. */
 fun interface LlmPhraser {
     /** Returns a re-worded line, or null when the model is unavailable or fails. */
     fun phrase(templateLine: String, lang: Lang, level: Level, action: AlertAction): String?

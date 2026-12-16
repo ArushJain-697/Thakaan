@@ -10,14 +10,16 @@ android {
 
     defaultConfig {
         applicationId = "com.thakaan"
-        minSdk = 33
+        // Android 8.0 and up, so the budget phones delivery riders carry can install it. Newer APIs are behind version checks.
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
-        ndk { abiFilters += "arm64-v8a" }
+        // 64-bit and 32-bit ARM: many low-cost phones still run a 32-bit Android.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     packaging {
-        // QNN loads its skel libraries from nativeLibraryDir by path, so they must be extracted, not memory-mapped from the APK.
+        // Native libraries stay compressed in the APK: a smaller download for riders on slow, metered data.
         jniLibs { useLegacyPackaging = true }
     }
 
@@ -32,8 +34,6 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
-        // The on-device language model library is built with a newer Kotlin; its classes are read, not recompiled.
-        freeCompilerArgs += "-Xskip-metadata-version-check"
     }
     buildFeatures {
         compose = true
@@ -58,14 +58,10 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
+    // Small on-device models run on the CPU only, so they work the same on any phone.
     implementation("com.google.ai.edge.litert:litert:1.4.0")
-    implementation("com.google.ai.edge.litert:litert-gpu:1.4.0")
-    implementation("com.qualcomm.qti:qnn-runtime:2.51.0")
-    implementation("com.qualcomm.qti:qnn-litert-delegate:2.51.0")
     // Face landmarks and blendshapes for the optional face checks (#31); the model file is a local asset, no network at run time.
     implementation("com.google.mediapipe:tasks-vision:0.10.21")
-    // Gemma 4 E2B phrasing (#57) on the GPU; the .litertlm file is pushed to the phone, never bundled or downloaded at run time.
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
     // Offline digit recogniser for the speech code (#34); small models are pushed to the phone, nothing is downloaded at run time.
     implementation("com.alphacephei:vosk-android:0.3.75")
     // Optional watch companion (wear/): messages over the phone-to-watch Bluetooth link only; unused unless turned on.

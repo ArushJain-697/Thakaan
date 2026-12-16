@@ -10,14 +10,11 @@ import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
-import android.hardware.camera2.params.OutputConfiguration
-import android.hardware.camera2.params.SessionConfiguration
 import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Range
-import java.util.concurrent.Executor
 import kotlin.math.abs
 
 /**
@@ -79,9 +76,10 @@ class FrontCameraCapture(private val ctx: Context) {
         mgr.openCamera(id, object : CameraDevice.StateCallback() {
             override fun onOpened(cam: CameraDevice) {
                 device = cam
-                val exec = Executor { handler?.post(it) }
-                val cfg = SessionConfiguration(
-                    SessionConfiguration.SESSION_REGULAR, listOf(OutputConfiguration(ir.surface)), exec,
+                // The list-of-surfaces form works on every Android version the app supports (8.0 and up).
+                @Suppress("DEPRECATION")
+                cam.createCaptureSession(
+                    listOf(ir.surface),
                     object : CameraCaptureSession.StateCallback() {
                         override fun onConfigured(s: CameraCaptureSession) {
                             session = s
@@ -99,8 +97,8 @@ class FrontCameraCapture(private val ctx: Context) {
                         }
                         override fun onConfigureFailed(s: CameraCaptureSession) = fail("camera session failed", onError)
                     },
+                    handler,
                 )
-                cam.createCaptureSession(cfg)
             }
             override fun onDisconnected(cam: CameraDevice) { cam.close(); fail("camera disconnected", onError) }
             override fun onError(cam: CameraDevice, error: Int) { cam.close(); fail("camera error $error", onError) }

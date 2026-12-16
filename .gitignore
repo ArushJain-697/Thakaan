@@ -23,7 +23,6 @@ secrets.properties
 assets/models/
 assets/osm/*.pbf
 assets/osm/*.osm
-*.litertlm
 *.tflite
 *.onnx
 *.dlc

@@ -1,6 +1,7 @@
 package com.thakaan.sensorhub
 
 import android.app.Notification
+import android.os.Build
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -49,11 +50,19 @@ class SensorHubService : Service() {
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     }
 
-    private val locationListener = LocationListener { l: Location ->
-        SensorHub.publishLive(
-            Stream.GNSS, l.elapsedRealtimeNanos,
-            floatArrayOf(l.latitude.toFloat(), l.longitude.toFloat(), l.accuracy, l.speed),
-        )
+    // A full object, not a lambda: before Android 11 the other three methods have no default and a lambda crashes on the
+    // first status callback (AbstractMethodError on onStatusChanged).
+    private val locationListener = object : LocationListener {
+        override fun onLocationChanged(l: Location) {
+            SensorHub.publishLive(
+                Stream.GNSS, l.elapsedRealtimeNanos,
+                floatArrayOf(l.latitude.toFloat(), l.longitude.toFloat(), l.accuracy, l.speed),
+            )
+        }
+        @Deprecated("Still called before Android 10")
+        override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
+        override fun onProviderEnabled(provider: String) = Unit
+        override fun onProviderDisabled(provider: String) = Unit
     }
 
     private val ticker = object : Runnable {
@@ -97,7 +106,7 @@ class SensorHubService : Service() {
             .setContentText("Sensing on this phone only")
             .setOngoing(true)
             .build()
-        startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(1, n)
     }
 
     private fun registerSensors() {

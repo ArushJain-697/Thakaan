@@ -9,14 +9,11 @@ import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
-import android.hardware.camera2.params.OutputConfiguration
-import android.hardware.camera2.params.SessionConfiguration
 import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Range
-import java.util.concurrent.Executor
 
 /**
  * Fingertip PPG capture (#8): rear camera at 640x480, a fixed 30 fps, auto exposure / white balance / focus OFF with a
@@ -77,9 +74,10 @@ class CameraPpgCapture(private val ctx: Context) {
         mgr.openCamera(id, object : CameraDevice.StateCallback() {
             override fun onOpened(cam: CameraDevice) {
                 device = cam
-                val exec = Executor { handler?.post(it) }
-                val cfg = SessionConfiguration(
-                    SessionConfiguration.SESSION_REGULAR, listOf(OutputConfiguration(ir.surface)), exec,
+                // The list-of-surfaces form works on every Android version the app supports (8.0 and up).
+                @Suppress("DEPRECATION")
+                cam.createCaptureSession(
+                    listOf(ir.surface),
                     object : CameraCaptureSession.StateCallback() {
                         override fun onConfigured(s: CameraCaptureSession) {
                             session = s
@@ -88,8 +86,8 @@ class CameraPpgCapture(private val ctx: Context) {
                         }
                         override fun onConfigureFailed(s: CameraCaptureSession) { lastError = "camera session failed"; onError(lastError!!) }
                     },
+                    handler,
                 )
-                cam.createCaptureSession(cfg)
             }
             override fun onDisconnected(cam: CameraDevice) { cam.close(); lastError = "camera disconnected"; onError(lastError!!) }
             override fun onError(cam: CameraDevice, error: Int) { cam.close(); lastError = "camera error $error"; onError(lastError!!) }
@@ -119,7 +117,7 @@ class CameraPpgCapture(private val ctx: Context) {
         b.set(CaptureRequest.EDGE_MODE, CameraMetadata.EDGE_MODE_OFF)
         b.set(CaptureRequest.COLOR_CORRECTION_ABERRATION_MODE, CameraMetadata.COLOR_CORRECTION_ABERRATION_MODE_OFF)
         b.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_TORCH)
-        // Torch strength control exists from Android 15 (API 35); on 13 and 14 the torch simply runs at its fixed level.
+        // Torch strength control exists from Android 15 (API 35); on older versions the torch simply runs at its fixed level.
         val maxTorch = if (android.os.Build.VERSION.SDK_INT >= 35) chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1 else 1
         val torch = maxTorch // full strength keeps the sensor gain low; ThermalGuard still blocks a capture on a hot phone
         if (maxTorch > 1 && android.os.Build.VERSION.SDK_INT >= 35) b.set(CaptureRequest.FLASH_STRENGTH_LEVEL, torch)
