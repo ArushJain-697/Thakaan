@@ -4,7 +4,8 @@ import kotlin.math.PI
 import kotlin.math.acos
 import kotlin.math.sqrt
 
-enum class CollapseKind { FALL, TIP_OVER, SLUMP }
+/** CRASH: a likely road crash while riding at speed ([RideCrashDetector]). */
+enum class CollapseKind { FALL, TIP_OVER, SLUMP, CRASH }
 
 class CollapseEvent(val tNanos: Long, val kind: CollapseKind, val impactAtNanos: Long)
 
@@ -219,7 +220,7 @@ class SmsPreview(val toNumbers: List<String>, val body: String) {
     companion object {
         fun of(workerName: String, kind: CollapseKind, lat: Double?, lon: Double?, contacts: List<String>): SmsPreview {
             val where = if (lat != null && lon != null) "https://maps.google.com/?q=%.5f,%.5f".format(lat, lon) else "location unknown"
-            val what = when (kind) { CollapseKind.FALL -> "fell"; CollapseKind.TIP_OVER -> "may have fallen off the bike"; CollapseKind.SLUMP -> "may have collapsed from heat" }
+            val what = when (kind) { CollapseKind.FALL -> "fell"; CollapseKind.TIP_OVER -> "may have fallen off the bike"; CollapseKind.SLUMP -> "may have collapsed from heat"; CollapseKind.CRASH -> "may have crashed on the road" }
             return SmsPreview(contacts, "Thakaan alert: $workerName $what and has not responded. Please check now. $where")
         }
     }

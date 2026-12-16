@@ -119,6 +119,7 @@ class ShiftEngine(
     private val dose = SunDose()
     private val rest = RestLedger()
     private val collapse = CollapseDetector()
+    private val rideCrash = com.thakaan.motion.RideCrashDetector()
     val countdown = CountdownMachine()
     val risk = RiskEngine(cfg.guards)
     val symptoms = SymptomLog()
@@ -294,12 +295,14 @@ class ShiftEngine(
             Stream.GNSS -> {
                 lat = r.values[0].toDouble(); lon = r.values[1].toDouble()
                 if (r.values.size > 3) speed = r.values[3].toDouble()
+                rideCrash.onSpeed(r.tNanos / 1_000_000L, if (r.values.size > 3) r.values[3].toDouble() else null)
                 gnssT = r.tNanos; gnssProv = r.provenance
             }
             Stream.ACCEL -> {
                 gx = 0.98 * gx + 0.02 * r.values[0]; gy = 0.98 * gy + 0.02 * r.values[1]; gz = 0.98 * gz + 0.02 * r.values[2]
                 collapse.onAccel(r.tNanos, r.values[0].toDouble(), r.values[1].toDouble(), r.values[2].toDouble())?.let { countdown.start(r.tNanos / 1_000_000L, it.kind) }
                 countdown.onAccel(r.tNanos / 1_000_000L, r.values[0].toDouble(), r.values[1].toDouble(), r.values[2].toDouble())
+                rideCrash.onAccel(r.tNanos / 1_000_000L, kotlin.math.sqrt(r.values[0].toDouble() * r.values[0] + r.values[1].toDouble() * r.values[1] + r.values[2].toDouble() * r.values[2]))
             }
             else -> {}
         }
@@ -316,6 +319,7 @@ class ShiftEngine(
         pendingChest?.let { pendingChest = null; onChestHeart(it) } // after the stamp, so it is judged in the state it was taken in
         collapse.setRiding(activity == Activity.RIDING)
         val nowMs = tNanos / 1_000_000L
+        if (rideCrash.poll(nowMs)) countdown.start(nowMs, com.thakaan.motion.CollapseKind.CRASH)
         val alarmNow = countdown.tick(nowMs)
         stepLadder(nowMs)
 
