@@ -1,14 +1,14 @@
 # Thakaan — Build Map v1
 
-Oct 10, 2026 · @Ashish · updated Dec 16, 2026
+Team Bhole Chature · updated Dec 16, 2026
 
 For anyone building Thakaan who has not read the full bible. Each ticket can be built and tested on its own before the next; the companion **Thakaan — Product Bible v4** has the deep "why".
 
 ## How to read this map
 
-**Build model:** 3-person team, first prototype built over 48 hours in Bengaluru, 9 to 11 Oct 2026. Build order targets **a demoable heart-check + strain gauge by Checkpoint A**, then iterates. Tickets are numbered in strict dependency order: `Blocked by` only ever points to a lower number.
+**Build model:** 3-person team, first prototype built over 48 hours in Bengaluru. Build order targets **a demoable heart-check + strain gauge by Checkpoint A**, then iterates. Tickets are numbered in strict dependency order: `Blocked by` only ever points to a lower number.
 
-**Where this map stands (16 Dec 2026).** Tickets #1 to #65 are the October build plan; most are built, and `docs/TICKETS.md` holds each one's live state. In December 2026 the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2** (two-wheeler riders) and made to run on budget phones: those tickets are #66 to #74, in Phases 11 and 12 at the end.
+**Where this map stands (16 Dec 2026).** Tickets #1 to #65 are the first build plan; most are built, and `docs/TICKETS.md` holds each one's live state. In December 2026 the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2** (two-wheeler riders) and made to run on budget phones: those tickets are #66 to #74, in Phases 11 and 12 at the end.
 
 ### Priority tag
 
@@ -26,7 +26,7 @@ For anyone building Thakaan who has not read the full bible. Each ticket can be 
 | 🟢 **GREEN** | Needs the laptop: big installs, NDK builds, model conversion, console polish. |
 | 🔴 **RED-OK** | Phone is enough to build-test it (captures, field tests, tuning). Keep the screen mirror running. |
 
-The light tags come from the October build event, where some hours allowed the laptop and some only the phone. They are kept as history; the December work had no such windows.
+The light tags come from the first build event, where some hours allowed the laptop and some only the phone. They are kept as history; the December work had no such windows.
 
 ### Checkpoints
 
@@ -61,7 +61,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Discuss · **Light:** ⚪ PRE-BUILD · **Checkpoint:** before coding · **Blocked by:** —
 
-**Build:** Settle in writing: name **Thakaan** (sub-product Chhaya Route) across form, deck and app; the entry (October: a heat-strain tool for outdoor workers; December: Road Safety Innovation Challenge 2027, Theme 2, protecting two-wheeler riders); the role split above; the demo teammate whose baseline will be captured.
+**Build:** Settle in writing: name **Thakaan** (sub-product Chhaya Route) across form, deck and app; the entry (first: a heat-strain tool for outdoor workers; December: Road Safety Innovation Challenge 2027, Theme 2, protecting two-wheeler riders); the role split above; the demo teammate whose baseline will be captured.
 
 **Watch out:** the form, deck, idea document and app must all describe the same product and the same theme. Thakaan protects riders, not pedestrians; say so.
 
@@ -785,7 +785,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🔴 RED-OK · **Checkpoint:** FINAL · **Blocked by:** #42, #45, #51, #56
 
-**Build:** The 2-minute road-safety run in `docs/road-safety/README.md`: pickup check verdict, Simulated ride with a spoken pull-over prompt at Strained, a fall with no answer through the countdown to crew, supervisor, SMS and 112, Chhaya Route in airplane mode, and the limits. (The October 3-minute run, with a live fingertip check and jumping jacks, was dropped: the fingertip pulse has not passed its gates on a person reliably enough to show live.)
+**Build:** The 2-minute road-safety run in `docs/road-safety/README.md`: pickup check verdict, Simulated ride with a spoken pull-over prompt at Strained, a fall with no answer through the countdown to crew, supervisor, SMS and 112, Chhaya Route in airplane mode, and the limits. (The earlier 3-minute run, with a live fingertip check and jumping jacks, was dropped: the fingertip pulse has not passed its gates on a person reliably enough to show live.)
 
 **Watch out:** say "simulated" whenever the chip says SIMULATED; keep the phone cool, case off, not charging.
 

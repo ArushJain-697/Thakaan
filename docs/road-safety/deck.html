@@ -7,133 +7,188 @@
 <!--
   Source of "Thakaan Pitch Deck.pdf". Print with a Chromium browser (Edge or Chrome):
   msedge --headless --no-pdf-header-footer --print-to-pdf="Thakaan Pitch Deck.pdf" deck.html
-  Colours, card shape and the level glyphs come from the app itself (ui/Design.kt, risk/Level.kt).
-  Every screenshot in shots/ was taken from the app running on an Android emulator.
+
+  Design read: a pitch deck for road-safety reviewers, in the language of an Indian road:
+  asphalt, kerb-yellow paint, highway lettering and kilometre stones. ENERGY 3 / RHYTHM 3 / MOTION 1 (print).
+  Why each choice:
+  - Asphalt #191917 and road paint #F4F0E6 are the two grounds; slides alternate by what they carry
+    (photos and the spoken line on asphalt, reading-heavy slides on paint).
+  - Kerb yellow #F2B705 is the only accent. It marks the one thing to read first, and is never used as
+    text on the paint ground (too little contrast there).
+  - Level colours come from the app (ui/Design.kt) and appear only on level names and glyphs.
+  - Overpass is an open interpretation of Highway Gothic, the lettering of road signs. Noto Sans
+    Devanagari sets the Hindi line. Both under the SIL Open Font License (assets/OFL-*.txt).
+  - The kilometre stone (yellow cap, white body) is the repeated motif: it carries the slide number
+    and the seconds on the crash timeline.
+  - Photos are real Indian street photos from Unsplash (Unsplash License); credits on each slide
+    and on the last slide. App screens in shots/ are from the app on an Android emulator.
 -->
 <style>
-  @font-face { font-family: "Kohinoor"; font-weight: 400; src: local("KohinoorDevanagari-Regular"), local("Kohinoor Devanagari Regular"); }
-  @font-face { font-family: "Kohinoor"; font-weight: 500; src: local("KohinoorDevanagari-Medium"), local("Kohinoor Devanagari Medium"); }
-  @font-face { font-family: "Kohinoor"; font-weight: 600; src: local("KohinoorDevanagari-Semibold"), local("Kohinoor Devanagari Semibold"); }
-  @font-face { font-family: "Kohinoor"; font-weight: 700; src: local("KohinoorDevanagari-Bold"), local("Kohinoor Devanagari Bold"); }
+  @font-face { font-family: "Overpass"; font-weight: 100 900; src: url("assets/Overpass.ttf") format("truetype"); }
+  @font-face { font-family: "Noto Sans Devanagari"; font-weight: 100 900; src: url("assets/NotoSansDevanagari.ttf") format("truetype"); }
   @page { size: 1280px 720px; margin: 0; }
   :root {
-    --ground: #F5F2EC; --card: #FFFFFF; --ink: #14202B; --sub: #4A5864; --line: #E2DDD3;
-    --accent: #0F3D63; --accent-soft: #E3EDF6; --alert-bg: #FCE8E6; --alert-ink: #9B0000;
-    --cool: #1B7F3B; --warming: #8A5A00; /* the app's warnInk: #B26A00 is 3.8:1 on this paper */ --strained: #C03A00; --danger: #9B0000;
+    --asphalt: #191917; --paint: #F4F0E6; --ink: #191917;
+    --sub: #55524B; --sub-d: #B9B4A8; --yellow: #F2B705;
+    --cool: #1B7F3B; --warming: #8A5A00; --strained: #C03A00; --danger: #9B0000;
+    --cool-d: #5CC97B; --warming-d: #E9A43C; --strained-d: #FF8A4C; --danger-d: #FF6B5E;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: var(--ground); }
-  body { font-family: "Kohinoor", "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif; color: var(--ink);
-         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--ground);
-           padding: 64px 80px; break-after: page; }
+  html, body { background: #0E0E0D; }
+  body { font-family: "Overpass", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; break-after: page; background: var(--paint); }
   .slide:last-of-type { break-after: auto; }
-  h1 { font-size: 64px; line-height: 1.05; font-weight: 600; letter-spacing: -0.015em; }
-  h2 { font-size: 44px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; max-width: 1000px; }
-  p, li { font-size: 22px; line-height: 1.42; }
-  .sub { color: var(--sub); }
-  .small { font-size: 17px; line-height: 1.4; }
-  .foot { position: absolute; left: 80px; right: 80px; bottom: 30px; display: flex; justify-content: space-between;
-          font-size: 15px; color: var(--sub); }
-  .phone { border: 1px solid var(--line); border-radius: 28px; overflow: hidden; background: var(--card);
-           box-shadow: 0 18px 40px -24px rgba(20, 32, 43, .45); }
-  .phone img { display: block; width: 100%; height: auto; }
-  .lv { font-weight: 600; white-space: nowrap; }
-  .lv.cool { color: var(--cool); } .lv.warming { color: var(--warming); }
-  .lv.strained { color: var(--strained); } .lv.danger { color: var(--danger); }
-  .g { display: inline-block; width: .62em; height: .62em; margin-right: .32em; vertical-align: .02em; background: currentColor; }
+  .dark { background: var(--asphalt); color: var(--paint); }
+  img { display: block; }
+  h1, h2 { font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+  p, li { font-size: 21px; line-height: 1.4; }
+  .sub { color: var(--sub); } .dark .sub { color: var(--sub-d); }
+  .y { color: var(--yellow); }
+  q { quotes: "\201C" "\201D"; }
+  [lang="hi"] { font-family: "Noto Sans Devanagari", sans-serif; }
+
+  /* Level names: colour plus a distinct shape, so they read without colour too */
+  .lv { font-weight: 700; white-space: nowrap; }
+  .lv.cool { color: var(--cool); } .lv.warming { color: var(--warming); } .lv.strained { color: var(--strained); } .lv.danger { color: var(--danger); }
+  .dark .lv.cool { color: var(--cool-d); } .dark .lv.warming { color: var(--warming-d); } .dark .lv.strained { color: var(--strained-d); } .dark .lv.danger { color: var(--danger-d); }
+  .g { display: inline-block; width: .62em; height: .62em; margin-right: .34em; vertical-align: .04em; background: currentColor; }
   .g.cool { border-radius: 50%; } .g.warming { clip-path: polygon(50% 0, 100% 100%, 0 100%); width: .7em; }
   .g.strained { transform: rotate(45deg) scale(.86); } .g.danger { border-radius: 1px; }
-  .core .g { background: #fff; }
-  .rule { border-top: 1px solid var(--line); }
-  q { quotes: "\201C" "\201D"; }
-  .hi { font-size: 24px; line-height: 1.55; color: var(--sub); }
 
-  /* 1: title */
-  .s1 { display: grid; grid-template-columns: 1fr 320px; gap: 72px; align-items: center; height: 560px; }
-  .s1 h1 { font-size: 72px; margin-bottom: 28px; max-width: 700px; text-wrap: balance; }
-  .s1 .lead { font-size: 26px; line-height: 1.4; max-width: 640px; color: var(--sub); }
-  .scale { display: flex; gap: 34px; margin-top: 44px; font-size: 26px; }
-  .s1 .phone { height: 560px; }
-  .s4 .phone { height: 240px; }
-  .phone.crop img { height: 100%; object-fit: cover; object-position: top; }
+  /* Kilometre stone: yellow cap, white body, number on the body */
+  .km { position: absolute; right: 56px; bottom: 30px; width: 46px; height: 58px; border-radius: 23px 23px 3px 3px;
+        background: linear-gradient(var(--yellow) 0 42%, #FBF9F3 42%); color: var(--ink);
+        display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px;
+        font-weight: 800; font-size: 19px; line-height: 1; box-shadow: inset 0 0 0 1.5px rgba(25,25,23,.18); }
+  .foot { position: absolute; left: 64px; bottom: 40px; font-size: 14px; color: var(--sub); max-width: 900px; }
+  .dark .foot { color: var(--sub-d); }
+  .credit { position: absolute; font-size: 11px; color: rgba(244,240,230,.8); }
 
-  /* 2: problem */
-  .s2 { display: grid; grid-template-columns: 470px 1fr; gap: 80px; }
-  .big { font-size: 168px; line-height: .9; font-weight: 600; letter-spacing: -0.03em; color: var(--accent); }
-  .s2 .facts > div { padding: 20px 0; }
-  .s2 .facts b { font-size: 34px; font-weight: 600; display: block; line-height: 1.1; margin-bottom: 6px; }
+  /* App screens: the only lifted objects; the shadow says "this is a phone, held above the page" */
+  .screen { border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(0,0,0,.55); background: #fff; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .cap { font-size: 14px; line-height: 1.35; color: var(--sub); }
+  .dark .cap { color: var(--sub-d); }
 
-  /* 3: who */
-  .s3 h2 { font-size: 56px; max-width: 900px; margin-top: 40px; }
-  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 64px; }
-  .cols3 h3 { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
-  .cols3 p { font-size: 19px; color: var(--sub); }
+  /* Lane paint: a dashed yellow line used as the divider and the timeline */
+  .lane { height: 6px; background: repeating-linear-gradient(90deg, var(--yellow) 0 38px, transparent 38px 62px); }
 
-  /* 4: pickup check */
-  .s4 { display: grid; grid-template-columns: 1fr 260px 260px; gap: 28px; align-items: start; }
-  .s4 > div + div { margin-top: 120px; }
-  .ladder { margin-top: 30px; }
-  .ladder > div { display: grid; grid-template-columns: 250px 1fr; gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); }
-  .ladder .lv, .ladder .k { font-size: 20px; white-space: normal; line-height: 1.3; }
-  .ladder .k { font-weight: 600; }
-  .ladder p { font-size: 19px; line-height: 1.35; }
-  .s4 .phone { margin-top: 8px; }
-  .cap { font-size: 14px; color: var(--sub); margin-top: 10px; line-height: 1.35; }
+  /* 1 title */
+  .s1 .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .s1 .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,25,23,.96) 0%, rgba(25,25,23,.9) 40%, rgba(25,25,23,.35) 66%, rgba(25,25,23,0) 82%); }
+  .s1 .txt { position: absolute; left: 64px; top: 70px; width: 640px; }
+  .s1 h1 { font-size: 86px; line-height: .94; letter-spacing: -0.03em; }
+  .s1 .lead { margin-top: 30px; font-size: 22px; line-height: 1.42; color: #E6E1D5; max-width: 560px; }
+  .s1 .scale { display: flex; gap: 30px; margin-top: 40px; font-size: 22px; }
 
-  /* 5: pull-over guard */
-  .s5 { display: grid; grid-template-columns: 290px 1fr; gap: 72px; }
-  .spoken { font-size: 38px; line-height: 1.25; font-weight: 600; color: var(--accent); margin-top: 26px; }
-  .s5 .hi { margin-top: 14px; }
-  .tl { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; border-top: 2px solid var(--ink); }
-  .tl > div { padding: 14px 22px 0 0; position: relative; }
-  .tl > div::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px;
-                      border-radius: 50%; background: var(--ink); }
-  .tl b { font-size: 20px; display: block; margin-bottom: 4px; }
-  .tl p { font-size: 18px; color: var(--sub); line-height: 1.35; }
+  /* 2 problem */
+  .s2 .big { position: absolute; left: 52px; top: 18px; font-size: 290px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .s2 .big-cap { position: absolute; left: 64px; top: 330px; width: 600px; font-size: 25px; line-height: 1.38; }
+  .s2 .big-cap b { font-weight: 800; }
+  .s2 .src { position: absolute; left: 64px; top: 480px; font-size: 14px; }
+  .s2 .facts { position: absolute; right: 64px; top: 64px; width: 420px; }
+  .s2 .facts h2 { font-size: 30px; line-height: 1.12; margin-bottom: 18px; }
+  .s2 .fact { padding: 16px 0 18px; }
+  .s2 .fact + .fact { border-top: 2px dashed rgba(25,25,23,.28); }
+  .s2 .fact b { display: block; font-size: 29px; font-weight: 800; line-height: 1.05; margin-bottom: 6px; }
+  .s2 .fact p { font-size: 15px; line-height: 1.4; color: var(--sub); }
+  .s2 .band { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: var(--asphalt); }
+  .s2 .band .lane { position: absolute; left: 0; right: 0; top: 80px; }
+  .s2 .band .line { position: absolute; left: 64px; top: 26px; font-size: 22px; font-weight: 700; color: var(--paint); }
 
-  /* 6: crash */
-  .s6 { display: grid; grid-template-columns: 230px 230px 1fr; gap: 26px; padding-top: 52px; }
-  .s6 h2 { font-size: 38px; margin-bottom: 22px; }
-  .steps { list-style: none; }
-  .steps li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; font-size: 19px; line-height: 1.32;
-              padding: 9px 0; border-top: 1px solid var(--line); }
-  .steps .t { font-weight: 600; color: var(--sub); }
-  .steps li.alarm { color: var(--alert-ink); font-weight: 600; }
+  /* 3 who */
+  .s3 .photo { position: absolute; right: 0; top: 0; width: 560px; height: 720px; object-fit: cover; object-position: 68% 50%; }
+  .s3 .txt { position: absolute; left: 64px; top: 64px; width: 600px; }
+  .s3 h2 { font-size: 46px; line-height: 1.04; }
+  .s3 dl { margin-top: 36px; }
+  .s3 dt { font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--sub); }
+  .s3 dd { font-size: 19px; line-height: 1.42; margin: 4px 0 20px; }
+  .s3 .not { font-size: 17px; color: var(--sub); }
 
-  /* 7: architecture */
-  .flow { display: grid; grid-template-columns: 1fr 70px 230px 70px 1fr; align-items: center; margin-top: 24px; }
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 10px 20px; }
-  .box h3 { font-size: 19px; font-weight: 600; margin-bottom: 2px; }
-  .box p { font-size: 16px; line-height: 1.35; color: var(--sub); }
-  .box + .box { margin-top: 10px; }
-  .arrow { text-align: center; font-size: 34px; color: var(--sub); }
-  .core { background: var(--accent); color: #fff; border-radius: 20px; padding: 26px 24px; text-align: center; }
-  .core b { font-size: 26px; display: block; margin-bottom: 14px; }
-  .core .scale2 { font-size: 19px; line-height: 1.7; text-align: left; display: inline-block; }
-  .rules3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 24px; }
-  .rules3 b { font-size: 20px; display: block; margin-bottom: 4px; }
-  .rules3 p { font-size: 17px; color: var(--sub); line-height: 1.4; }
+  /* 4 pickup check */
+  .s4 .txt { position: absolute; left: 64px; top: 60px; width: 640px; }
+  .s4 h2 { font-size: 46px; line-height: 1.02; }
+  .s4 .how { margin-top: 16px; font-size: 17px; color: var(--sub); max-width: 580px; }
+  .s4 .ladder { margin-top: 26px; }
+  .s4 .ladder > div { display: grid; grid-template-columns: 270px 1fr; gap: 20px; padding: 9px 0; align-items: baseline; }
+  .s4 .ladder .lv, .s4 .ladder .k { font-size: 22px; white-space: normal; line-height: 1.2; }
+  .s4 .ladder .k { font-weight: 700; }
+  .s4 .ladder p { font-size: 19px; line-height: 1.3; }
+  .s4 .ph1 { position: absolute; left: 760px; top: 60px; width: 220px; height: 420px; }
+  .s4 .ph2 { position: absolute; left: 1000px; top: 150px; width: 220px; height: 420px; }
+  .s4 .c1 { position: absolute; left: 760px; top: 494px; width: 220px; }
+  .s4 .c2 { position: absolute; left: 1000px; top: 584px; width: 200px; }
 
-  /* 8: evidence */
-  .s8 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 40px; }
-  .s8 .two > div { padding-right: 48px; }
-  .s8 .two > div + div { padding: 0 0 0 48px; border-left: 1px solid var(--line); }
-  .s8 h3 { font-size: 24px; font-weight: 600; margin-bottom: 14px; }
+  /* 5 pull-over guard */
+  .s5 .ph { position: absolute; left: 64px; top: 64px; width: 300px; height: 720px; border-radius: 26px 26px 0 0; }
+  .s5 .txt { position: absolute; left: 450px; top: 62px; width: 770px; }
+  .s5 .kicker { font-size: 22px; font-weight: 700; color: var(--sub-d); }
+  .s5 .spoken { position: relative; margin-top: 26px; font-size: 46px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+  .s5 .spoken::before { content: "\201C"; position: absolute; left: -44px; top: -10px; font-size: 110px; line-height: 1; color: var(--yellow); }
+  .s5 .hi { margin-top: 16px; font-size: 22px; line-height: 1.55; color: var(--sub-d); }
+  .s5 .road { margin-top: 36px; }
+  .s5 .stops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 18px; }
+  .s5 .stops b { display: block; font-size: 19px; color: var(--yellow); margin-bottom: 4px; }
+  .s5 .stops p { font-size: 17px; line-height: 1.38; color: #E6E1D5; }
+  .s5 .note { margin-top: 24px; font-size: 16px; color: var(--sub-d); }
+
+  /* 6 crash: a road with kilometre stones for the seconds */
+  .s6 .txt { position: absolute; left: 64px; top: 58px; width: 640px; }
+  .s6 h2 { font-size: 46px; line-height: 1.02; }
+  .s6 .lede { margin-top: 18px; font-size: 19px; color: var(--sub); max-width: 560px; }
+  .s6 .ph1 { position: absolute; left: 786px; top: 34px; width: 200px; height: 360px; }
+  .s6 .ph2 { position: absolute; left: 1016px; top: 34px; width: 200px; height: 360px; }
+  .s6 .c1 { position: absolute; left: 786px; top: 402px; width: 215px; }
+  .s6 .c2 { position: absolute; left: 1016px; top: 402px; width: 200px; }
+  .s6 .road { position: absolute; left: 0; right: 0; top: 486px; bottom: 0; background: var(--asphalt); color: var(--paint); }
+  .s6 .road .edge { position: absolute; left: 0; right: 0; top: 10px; height: 3px; background: var(--paint); opacity: .85; }
+  .s6 .stones { position: absolute; left: 64px; right: 150px; top: -46px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+  .s6 .stone .km { position: relative; right: auto; bottom: auto; width: 64px; height: 76px; border-radius: 32px 32px 3px 3px; font-size: 16px; padding-bottom: 9px; }
+  .s6 .stone.alarm .km { background: linear-gradient(#E5484D 0 42%, #FBF9F3 42%); }
+  .s6 .stone p { margin-top: 12px; font-size: 16px; line-height: 1.36; color: #E6E1D5; }
+  .s6 .stone.alarm p { color: #FFB3AE; font-weight: 600; }
+
+  /* 7 architecture: three roads merge into one level and leave by four exits */
+  .s7 h2 { position: absolute; left: 64px; top: 52px; font-size: 38px; width: 1100px; }
+  .s7 svg { position: absolute; left: 0; top: 120px; }
+  .s7 .in, .s7 .out { position: absolute; width: 260px; }
+  .s7 .in b, .s7 .out b { display: block; font-size: 20px; font-weight: 800; }
+  .s7 .in p, .s7 .out p { font-size: 15px; line-height: 1.35; color: var(--sub-d); }
+  .s7 .core { position: absolute; left: 520px; top: 238px; width: 240px; text-align: center; }
+  .s7 .core b { font-size: 22px; font-weight: 800; color: var(--yellow); }
+  .s7 .core .lv { display: inline-block; font-size: 16px; margin: 6px 6px 0; }
+  .s7 .rules { position: absolute; left: 64px; right: 150px; top: 568px; display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: 40px; }
+  .s7 .rules b { display: block; font-size: 18px; color: var(--yellow); margin-bottom: 4px; }
+  .s7 .rules p { font-size: 15px; line-height: 1.4; color: #E6E1D5; }
+
+  /* 8 evidence: what is shown on asphalt, what is not on paint */
+  .s8 .l { position: absolute; left: 0; top: 0; bottom: 0; width: 600px; background: var(--asphalt); color: var(--paint); padding: 58px 56px 0 64px; }
+  .s8 .r { position: absolute; left: 600px; right: 0; top: 0; bottom: 0; padding: 58px 64px 0 56px; }
+  .s8 h2 { font-size: 34px; line-height: 1.05; }
+  .s8 .num { font-size: 150px; font-weight: 900; line-height: .9; letter-spacing: -0.04em; color: var(--yellow); margin-top: 26px; }
+  .s8 .l .after { font-size: 18px; color: var(--sub-d); margin: 10px 0 14px; }
   .s8 ul { list-style: none; }
-  .s8 li { font-size: 19px; line-height: 1.4; padding: 7px 0; }
-  .num { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--accent); }
+  .s8 li { font-size: 17px; line-height: 1.38; padding: 5px 0; }
+  .s8 .l li { color: #E6E1D5; }
+  .s8 .r ul { margin-top: 34px; }
+  .s8 .r li { font-size: 20px; padding: 12px 0; }
+  .s8 .r li + li { border-top: 2px dashed rgba(25,25,23,.22); }
 
-  /* 9: pilot */
-  .s9 h1 { font-size: 72px; max-width: 980px; margin-top: 30px; }
-  .s9 .rows { margin-top: 54px; max-width: 1000px; }
-  .s9 .rows > div { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
-  .s9 .rows b { font-size: 21px; }
-  .s9 .rows p { font-size: 20px; color: var(--sub); }
+  /* 9 pilot */
+  .s9 .photo { position: absolute; right: 0; top: 0; width: 470px; height: 720px; object-fit: cover; object-position: 50% 62%; }
+  .s9 .txt { position: absolute; left: 64px; top: 64px; width: 680px; }
+  .s9 h1 { font-size: 74px; line-height: .98; letter-spacing: -0.03em; }
+  .s9 .lede { margin-top: 20px; font-size: 21px; color: #E6E1D5; max-width: 620px; }
+  .s9 .rows { margin-top: 30px; }
+  .s9 .rows > div { padding: 11px 0; }
+  .s9 .rows > div + div { border-top: 2px dashed rgba(244,240,230,.22); }
+  .s9 .rows b { display: block; font-size: 17px; color: var(--yellow); margin-bottom: 2px; }
+  .s9 .rows p { font-size: 18px; line-height: 1.38; color: #E6E1D5; }
+  .s9 .credits { position: absolute; left: 64px; bottom: 30px; width: 640px; font-size: 11px; line-height: 1.45; color: var(--sub-d); }
 
   @media screen {
     body { padding: 24px 0; }
-    .slide { margin: 0 auto 24px; border: 1px solid var(--line); }
+    .slide { margin: 0 auto 24px; }
   }
 </style>
 </head>
@@ -141,178 +196,195 @@
 <main>
 
 <!-- 1 -->
-<section class="slide" aria-label="Title">
-  <div class="s1">
-    <div>
-      <h1>Pull over before the crash. Get help after it.</h1>
-      <p class="lead">Thakaan is an offline Android app for delivery riders on two-wheelers. It reads the rider, not the road: heat strain and sleepy eyes, then a spoken order to stop.</p>
-      <div class="scale" aria-label="The four strain levels">
-        <span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span>
-        <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span>
-      </div>
+<section class="slide dark s1" aria-label="Title">
+  <img class="photo" src="assets/rider-traffic.jpg" width="1800" height="1200" fetchpriority="high" alt="A delivery rider in an orange jacket on a motorcycle, seen from behind, in slow city traffic">
+  <div class="veil"></div>
+  <div class="txt">
+    <h1>Pull over before the crash. <span class="y">Get help after it.</span></h1>
+    <p class="lead">Thakaan is an offline Android app for delivery riders on two-wheelers. It reads the rider, not the road: heat strain and sleepy eyes, then a spoken order to stop.</p>
+    <div class="scale" aria-label="The four strain levels">
+      <span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span>
+      <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span>
     </div>
-    <div class="phone crop"><img src="shots/riding.png" width="540" height="1136" alt="Riding screen: turn arrow, a red banner saying stop, rest in shade and drink water now, the level Strained, and the route map"></div>
   </div>
-  <div class="foot"><span>Team Chole Bhature</span><span>Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders</span></div>
+  <p class="foot" style="color:#E6E1D5">Team Chole Bhature · Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders</p>
+  <p class="credit" style="right:56px;top:22px">Photo: Zoshua Colah, Unsplash</p>
+  <div class="km" aria-label="Slide 1">1</div>
 </section>
 
 <!-- 2 -->
-<section class="slide" aria-label="The problem">
-  <div class="s2">
-    <div>
-      <div class="big">46.2%</div>
-      <p style="margin-top:22px;font-size:26px">of India's road deaths in 2024 were people on two-wheelers. <b>66.1%</b> were aged 18 to 45, the age of most delivery riders.</p>
-      <p class="small sub" style="margin-top:12px">Source: the challenge brief.</p>
-    </div>
-    <div>
-      <h2 style="font-size:36px;margin-bottom:18px">Heat and tiredness slow a rider down before they feel ill</h2>
-      <div class="facts">
-        <div class="rule"><b>18% more road deaths</b><p class="small sub">on extremely hot days than on mild ones, across 272 cities (SALURBAL, Drexel University, 2025).</p></div>
-        <div class="rule"><b>9.5% of crashes</b><p class="small sub">had a drowsy driver, measured from eye closure on video (AAA Foundation; car drivers, not riders).</p></div>
-        <div class="rule"><b>27% of 1,000 platform workers</b><p class="small sub">in India reported a traffic accident, and 62% a near miss (2025 survey, self-reported).</p></div>
-      </div>
-    </div>
+<section class="slide s2" aria-label="The problem">
+  <div class="big">46.2%</div>
+  <p class="big-cap">of India's road deaths in 2024 were people on two-wheelers. <b>66.1%</b> were aged 18 to 45, the age of most delivery riders.</p>
+  <p class="src sub">Source: the challenge brief.</p>
+  <div class="facts">
+    <h2>Heat and tiredness slow a rider down before they feel ill</h2>
+    <div class="fact"><b>18% more road deaths</b><p>on extremely hot days than on mild ones, across 272 cities (SALURBAL, Drexel University, 2025).</p></div>
+    <div class="fact"><b>9.5% of crashes</b><p>had a drowsy driver, measured from eye closure on video (AAA Foundation; car drivers, not riders).</p></div>
+    <div class="fact"><b>27% of 1,000 platform workers</b><p>in India reported a traffic accident, and 62% a near miss (2025 survey, self-reported).</p></div>
   </div>
-  <div class="foot"><span>Nothing on a rider's phone tells them to stop.</span><span>2 / 9</span></div>
+  <div class="band">
+    <p class="line">Nothing on a rider's phone tells them to stop.</p>
+    <div class="lane"></div>
+  </div>
+  <div class="km" aria-label="Slide 2">2</div>
 </section>
 
 <!-- 3 -->
 <section class="slide s3" aria-label="Who it is for">
-  <h2>For app delivery riders on two-wheelers, riding 8 to 12 hours a day in hot Indian cities.</h2>
-  <div class="cols3">
-    <div><h3>Who</h3><p>Food, grocery and parcel riders, mostly aged 18 to 45, riding under time pressure.</p></div>
-    <div><h3>Where</h3><p>Any Android 8.0 or newer phone, budget ones included. This build carries an offline map of central Bengaluru; any city's OpenStreetMap extract can be added.</p></div>
-    <div><h3>Who offers it</h3><p>A delivery platform or rider union. The rider keeps the data; the platform sees only a level.</p></div>
+  <img class="photo" src="assets/rider-mirror.jpg" width="1400" height="933" alt="A rider in an orange jacket and a green bus, seen in a motorcycle's side mirror">
+  <div class="txt">
+    <h2>For app delivery riders on two-wheelers, riding 8 to 12 hours a day in hot Indian cities.</h2>
+    <dl>
+      <dt>WHO</dt><dd>Food, grocery and parcel riders, mostly aged 18 to 45, riding under time pressure.</dd>
+      <dt>WHERE</dt><dd>Any Android 8.0 or newer phone, budget ones included. This build carries an offline map of central Bengaluru; any city's OpenStreetMap extract can be added.</dd>
+      <dt>WHO OFFERS IT</dt><dd>A delivery platform or rider union. The rider keeps the data; the platform sees only a level.</dd>
+    </dl>
+    <p class="not">It does not protect pedestrians, and we do not claim it does.</p>
   </div>
-  <p class="sub" style="margin-top:56px;font-size:19px">It does not protect pedestrians, and we do not claim it does.</p>
-  <div class="foot"><span></span><span>3 / 9</span></div>
+  <p class="credit" style="right:20px;bottom:12px">Photo: Adhitya Sibikumar, Unsplash</p>
+  <div class="km" aria-label="Slide 3" style="right:auto;left:640px">3</div>
 </section>
 
 <!-- 4 -->
-<section class="slide" aria-label="Pickup check">
-  <div class="s4">
-    <div>
-      <h2 style="font-size:40px">Before each pickup: ride, rest, or look again</h2>
-      <p class="small sub" style="margin-top:12px">About 2 minutes: eyes and yawns on the front camera, pulse from a fingertip on the rear camera, a tapping game, how they feel, and the day's heat.</p>
-      <div class="ladder">
-        <div><span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><p>Fit to ride.</p></div>
-        <div><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><p>Fit to ride. Drink water first.</p></div>
-        <div><span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained, a symptom, or sleepy eyes</span><p>Rest 5 minutes, then check again.</p></div>
-        <div><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span><p>Do not ride now. Rest 10 minutes. There is no ride-anyway button.</p></div>
-        <div><span class="k">Eyes not seen</span><p>Look at the screen again. Never "fit" by default.</p></div>
-      </div>
+<section class="slide s4" aria-label="Pickup check">
+  <div class="txt">
+    <h2>Before each pickup: ride, rest, or look again</h2>
+    <p class="how">About 2 minutes: eyes and yawns on the front camera, pulse from a fingertip on the rear camera, a tapping game, how they feel, and the day's heat.</p>
+    <div class="ladder">
+      <div><span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><p>Fit to ride.</p></div>
+      <div><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><p>Fit to ride. Drink water first.</p></div>
+      <div><span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained, a symptom, or sleepy eyes</span><p>Rest 5 minutes, then check again.</p></div>
+      <div><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span><p>Do not ride now. Rest 10 minutes. There is no ride-anyway button.</p></div>
+      <div><span class="k">Eyes not seen</span><p>Look at the screen again. Never "fit" by default.</p></div>
     </div>
-    <div><div class="phone crop"><img src="shots/verdict.png" width="540" height="1032" alt="Verdict screen: Do not ride now. Rest in shade and drink water. Start 10 minute rest."></div><p class="cap">At Danger.</p></div>
-    <div><div class="phone crop"><img src="shots/rest.png" width="540" height="1032" alt="Verdict screen: Take 5 minutes to rest, with Start 5 minute rest and Ride anyway"></div><p class="cap">At Strained, after the rider reported thirst.</p></div>
   </div>
-  <div class="foot"><span>Screens from the app on an Android emulator.</span><span>4 / 9</span></div>
+  <div class="screen ph1"><img src="shots/verdict.png" width="540" height="1032" alt="Verdict screen: Do not ride now. Rest in shade and drink water. Start 10 minute rest."></div>
+  <p class="cap c1">At Danger.</p>
+  <div class="screen ph2"><img src="shots/rest.png" width="540" height="1032" alt="Verdict screen: Take 5 minutes to rest, with Start 5 minute rest and Ride anyway"></div>
+  <p class="cap c2">At Strained, after the rider reported thirst.</p>
+  <p class="foot">Screens from the app on an Android emulator.</p>
+  <div class="km" aria-label="Slide 4">4</div>
 </section>
 
 <!-- 5 -->
-<section class="slide" aria-label="Pull-over guard">
-  <div class="s5">
-    <div class="phone" style="margin-top:-8px"><img src="shots/riding.png" width="540" height="1136" alt="Riding screen at Strained with the stop banner"></div>
-    <div>
-      <h2 style="font-size:38px">While riding, the phone speaks. The screen is never the channel at speed.</h2>
-      <p class="spoken"><q>The heat is getting to you. Pull over in shade and drink water. It takes 5 minutes.</q></p>
-      <p class="hi" lang="hi">गर्मी आप पर असर कर रही है। छाँव में रुककर पानी पिएँ। इसमें 5 मिनट लगेंगे।</p>
-      <div class="tl">
+<section class="slide dark s5" aria-label="Pull-over guard">
+  <div class="screen ph"><img src="shots/riding.png" width="540" height="1136" alt="Riding screen at Strained with a red banner: stop, rest in shade and drink water now"></div>
+  <div class="txt">
+    <p class="kicker">While riding, the phone speaks. The screen is never the channel at speed.</p>
+    <p class="spoken">The heat is getting to you. Pull over in shade and drink water. It takes 5 minutes.</p>
+    <p class="hi" lang="hi">गर्मी आप पर असर कर रही है। छाँव में रुककर पानी पिएँ। इसमें 5 मिनट लगेंगे।</p>
+    <div class="road">
+      <div class="lane"></div>
+      <div class="stops">
         <div><b>Strained, Danger or sleepy eyes</b><p>Said aloud with a strong buzz, in Hindi, Kannada, Tamil, Telugu or English.</p></div>
         <div><b>Still moving after 60 s</b><p>Said again, and counted as not followed in the end-of-ride summary.</p></div>
         <div><b>Stopped for 10 s</b><p><q>Good. Rest and drink water. Check again before you ride.</q></p></div>
       </div>
-      <p class="small sub" style="margin-top:26px">With no GPS fix the rider counts as moving, so the warning never goes quiet.</p>
     </div>
+    <p class="note">With no GPS fix the rider counts as moving, so the warning never goes quiet.</p>
   </div>
-  <div class="foot"><span></span><span>5 / 9</span></div>
+  <div class="km" aria-label="Slide 5">5</div>
 </section>
 
 <!-- 6 -->
-<section class="slide" aria-label="Crash help">
-  <div class="s6">
-    <div><div class="phone"><img src="shots/countdown.png" width="540" height="1032" alt="Red card: Are you OK? Say haan or tap. 2 s, with an I'm OK button"></div><p class="cap">The check. Here a simulated fall set it off; a crash uses the same screen.</p></div>
-    <div><div class="phone"><img src="shots/alarm.png" width="540" height="1032" alt="Alarm: help is being called. Asked crew, supervisor, SMS. Send SMS button, Emergency 112, and Someone is with me, stop the alarm"></div><p class="cap">No answer: the alarm.</p></div>
-    <div>
-      <h2>A crash is found from speed and impact, then help is called on a clock</h2>
-      <ul class="steps">
-        <li><span class="t">Before</span><span>Riding at 15 km/h or more.</span></li>
-        <li><span class="t">Impact</span><span>Over 3 g. Riding on (a pothole) cancels it.</span></li>
-        <li><span class="t">+8 s</span><span>Still stopped: <q>Are you OK? Say haan or tap.</q> It does not wait for the body to lie still.</span></li>
-        <li class="alarm"><span class="t" style="color:inherit">+23 s</span><span>No answer in 15 s: nearby crew (Bluetooth, no internet) and the supervisor are asked at once.</span></li>
-        <li class="alarm"><span class="t" style="color:inherit">+83 s</span><span>SMS with location to the emergency contact. 112 on screen.</span></li>
-      </ul>
-    </div>
+<section class="slide s6" aria-label="Crash help">
+  <div class="txt">
+    <h2>A crash is found from speed and impact, then help is called on a clock</h2>
+    <p class="lede">Riding on after a jolt (a pothole) cancels it. Nothing is sent or dialled without a tap, and 112 is always on screen.</p>
   </div>
-  <div class="foot"><span></span><span>6 / 9</span></div>
+  <div class="screen ph1"><img src="shots/countdown.png" width="540" height="1032" alt="Red card: Are you OK? Say haan or tap, with an I'm OK button"></div>
+  <p class="cap c1">The check. A simulated fall set it off here; a crash uses the same screen.</p>
+  <div class="screen ph2"><img src="shots/alarm.png" width="540" height="1032" alt="Alarm: help is being called. Asked crew, supervisor, SMS. Send SMS button, Emergency 112, and Someone is with me, stop the alarm"></div>
+  <p class="cap c2">No answer: the alarm.</p>
+  <div class="road" aria-label="Crash timeline">
+    <div class="edge"></div>
+    <div class="stones">
+      <div class="stone"><div class="km">0 s</div><p>Riding at 15 km/h or more.</p></div>
+      <div class="stone"><div class="km">hit</div><p>Over 3 g, then the speed drops to a stop.</p></div>
+      <div class="stone"><div class="km">+8 s</div><p>Still stopped: <q>Are you OK? Say haan or tap.</q> It does not wait for the body to lie still.</p></div>
+      <div class="stone alarm"><div class="km">+23 s</div><p>No answer in 15 s: nearby crew (Bluetooth, no internet) and the supervisor are asked at once.</p></div>
+      <div class="stone alarm"><div class="km">+83 s</div><p>SMS with location to the emergency contact. 112 on screen.</p></div>
+    </div>
+    <div class="km" aria-label="Slide 6" style="bottom:24px">6</div>
+  </div>
 </section>
 
 <!-- 7 -->
-<section class="slide" aria-label="How it works" style="padding-top:50px">
-  <h2 style="font-size:38px">One phone, offline: three signals, one level, four actions</h2>
-  <div class="flow">
-    <div>
-      <div class="box"><h3>Body</h3><p>Fingertip pulse, a core-temperature trend filter.</p></div>
-      <div class="box"><h3>Brain</h3><p>Eye closure and yawns, tapping speed, tremor.</p></div>
-      <div class="box"><h3>Exposure</h3><p>Sun and shade, wet-bulb heat, time since last rest.</p></div>
-    </div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="core"><b>Strain level</b>
-      <div class="scale2"><i class="g cool" aria-hidden="true"></i>Cool<br><i class="g warming" aria-hidden="true"></i>Warming<br><i class="g strained" aria-hidden="true"></i>Strained<br><i class="g danger" aria-hidden="true"></i>Danger</div></div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div>
-      <div class="box"><h3>Pickup verdict</h3><p>Ride, rest or look again.</p></div>
-      <div class="box"><h3>Spoken pull-over</h3><p>In five languages, with the minutes it takes.</p></div>
-      <div class="box"><h3>Shade-aware route</h3><p>At Strained or Danger, favours shade and adds a water stop.</p></div>
-      <div class="box"><h3>Help ladder</h3><p>Crew, supervisor, SMS, 112.</p></div>
-    </div>
-  </div>
-  <div class="rules3">
+<section class="slide dark s7" aria-label="How it works">
+  <h2>One phone, offline: three signals merge into one level, which leaves by four exits</h2>
+  <svg width="1280" height="420" viewBox="0 0 1280 420" aria-hidden="true">
+    <g fill="none" stroke="#34342F" stroke-width="30">
+      <path d="M330 50 C 430 50, 440 170, 520 170"/><path d="M330 170 L 520 170"/><path d="M330 290 C 430 290, 440 170, 520 170"/>
+      <path d="M760 170 C 840 170, 850 26, 950 26"/><path d="M760 170 C 840 170, 850 126, 950 126"/>
+      <path d="M760 170 C 840 170, 850 226, 950 226"/><path d="M760 170 C 840 170, 850 326, 950 326"/>
+    </g>
+    <g fill="none" stroke="#F4F0E6" stroke-opacity=".5" stroke-width="2" stroke-dasharray="14 12">
+      <path d="M330 50 C 430 50, 440 170, 520 170"/><path d="M330 170 L 520 170"/><path d="M330 290 C 430 290, 440 170, 520 170"/>
+      <path d="M760 170 C 840 170, 850 26, 950 26"/><path d="M760 170 C 840 170, 850 126, 950 126"/>
+      <path d="M760 170 C 840 170, 850 226, 950 226"/><path d="M760 170 C 840 170, 850 326, 950 326"/>
+    </g>
+    <rect x="520" y="100" width="240" height="140" rx="70" fill="#262622" stroke="#F2B705" stroke-width="3"/>
+  </svg>
+  <div class="in" style="left:64px;top:146px"><b>Body</b><p>Fingertip pulse, a core-temperature trend filter.</p></div>
+  <div class="in" style="left:64px;top:266px"><b>Brain</b><p>Eye closure and yawns, tapping speed, tremor.</p></div>
+  <div class="in" style="left:64px;top:386px"><b>Exposure</b><p>Sun and shade, wet-bulb heat, time since last rest.</p></div>
+  <div class="core"><b>Strain level</b><br>
+    <span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><br>
+    <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span></div>
+  <div class="out" style="left:972px;top:128px"><b>Pickup verdict</b><p>Ride, rest or look again.</p></div>
+  <div class="out" style="left:972px;top:228px"><b>Spoken pull-over</b><p>In five languages, with the minutes it takes.</p></div>
+  <div class="out" style="left:972px;top:328px"><b>Shade-aware route</b><p>At Strained or Danger, favours shade and adds a water stop.</p></div>
+  <div class="out" style="left:972px;top:428px"><b>Help ladder</b><p>Crew, supervisor, SMS, 112.</p></div>
+  <div class="rules">
     <div><b>Offline</b><p>Kotlin and Jetpack Compose. The app has no internet permission.</p></div>
     <div><b>Fail-safe</b><p>Losing GPS, face or pulse can never lower a warning. A property test checks it over 1,500 random degraded shifts.</p></div>
     <div><b>Private</b><p>Pulse, face and voice stay on the phone. A supervisor sees the level and coarse reasons only.</p></div>
   </div>
-  <div class="foot"><span></span><span>7 / 9</span></div>
+  <div class="km" aria-label="Slide 7">7</div>
 </section>
 
 <!-- 8 -->
 <section class="slide s8" aria-label="Evidence and limits">
-  <h2>What we have shown, and where it fails</h2>
-  <div class="two">
-    <div>
-      <div class="num">558</div>
-      <p class="sub" style="font-size:19px;margin:6px 0 18px">automated tests pass. 16 are new for riding:</p>
-      <ul>
-        <li>a crash, a pothole, hard braking, a short stop</li>
-        <li>lost GPS, a phone dropped while parked</li>
-        <li>a full crash run through the whole engine</li>
-        <li>on an emulator: setup, the fall check, crew, supervisor, SMS, 112, offline routing</li>
-        <li>on Android 8.0 with 2 GB of memory: sensing, the fall alarm, the pickup check, a ride</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Not shown yet</h3>
-      <ul>
-        <li>No accuracy figure for crash or drowsiness: the thresholds are design values.</li>
-        <li>Night, rain and tinted visors hide the eyes. Then there is no warning, but never a false "fit".</li>
-        <li>A phone falling off its mount looks like a crash.</li>
-        <li>Crashes under 15 km/h are missed.</li>
-        <li>Never tried on a real ride.</li>
-      </ul>
-    </div>
+  <div class="l">
+    <h2>What we have shown</h2>
+    <div class="num">558</div>
+    <p class="after">automated tests pass. 16 are new for riding:</p>
+    <ul>
+      <li>a crash, a pothole, hard braking, a short stop</li>
+      <li>lost GPS, a phone dropped while parked</li>
+      <li>a full crash run through the whole engine</li>
+      <li>on an emulator: setup, the fall check, crew, supervisor, SMS, 112, offline routing</li>
+      <li>on Android 8.0 with 2 GB of memory: sensing, the fall alarm, the pickup check, a ride</li>
+    </ul>
   </div>
-  <div class="foot"><span></span><span>8 / 9</span></div>
+  <div class="r">
+    <h2>and where it fails</h2>
+    <ul>
+      <li>No accuracy figure for crash or drowsiness: the thresholds are design values.</li>
+      <li>Night, rain and tinted visors hide the eyes. Then there is no warning, but never a false "fit".</li>
+      <li>A phone falling off its mount looks like a crash.</li>
+      <li>Crashes under 15 km/h are missed.</li>
+      <li>Never tried on a real ride.</li>
+    </ul>
+  </div>
+  <div class="km" aria-label="Slide 8">8</div>
 </section>
 
 <!-- 9 -->
-<section class="slide s9" aria-label="Pilot">
-  <h1>Next: 50 riders, 4 weeks, one city.</h1>
-  <p class="sub" style="font-size:24px;margin-top:18px;max-width:900px">Against a matched group: crashes, near misses, and how often riders pulled over when told to.</p>
-  <div class="rows">
-    <div><b>Before the pilot</b><p>Staged drops of a mounted phone, and logged rides over potholes and speed breakers, to set the crash thresholds.</p></div>
-    <div><b>How it reaches riders</b><p>An opt-in safety feature from a platform or union, which agrees not to penalise a rest the app asked for.</p></div>
-    <div><b>Running cost</b><p>App upkeep and yearly map updates. No server, no data plan.</p></div>
+<section class="slide dark s9" aria-label="Pilot">
+  <img class="photo" src="assets/night-road.jpg" width="1200" height="1798" alt="Riders on a city road at night, lit orange by street lights">
+  <div class="txt">
+    <h1>Next: <span class="y">50 riders</span>, 4 weeks, one city.</h1>
+    <p class="lede">Against a matched group: crashes, near misses, and how often riders pulled over when told to.</p>
+    <div class="rows">
+      <div><b>Before the pilot</b><p>Staged drops of a mounted phone, and logged rides over potholes and speed breakers, to set the crash thresholds.</p></div>
+      <div><b>How it reaches riders</b><p>An opt-in safety feature from a platform or union, which agrees not to penalise a rest the app asked for.</p></div>
+      <div><b>Running cost</b><p>App upkeep and yearly map updates. No server, no data plan.</p></div>
+    </div>
   </div>
-  <div class="foot"><span>Everything in this deck runs from the repository.</span><span>9 / 9</span></div>
+  <p class="credits">Everything in this deck runs from the repository. Photos (Unsplash License): Zoshua Colah, Adhitya Sibikumar, Atharva Tulsi. Type: Overpass and Noto Sans Devanagari (SIL Open Font License).</p>
+  <div class="km" aria-label="Slide 9">9</div>
 </section>
 
 </main>

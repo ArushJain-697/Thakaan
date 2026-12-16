@@ -50,7 +50,7 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 - **Golden rule:** do not start a ticket until its blockers pass their own Test. "Mostly works" is not done. Tickets are in strict dependency order (`Blocked by` only points lower).
 - Work one ticket at a time: load the ticket, check its blockers, build, run the ticket's Test, and tick `docs/TICKETS.md`.
 - Priority: 🟥 CORE first (the spine), 🟨 SUPPORTING after the spine works end to end, ⬜ SEED token only. Phase 9 is cut first when time runs out.
-- Light tags (⚪ PRE-BUILD, 🟢 GREEN, 🔴 RED-OK) come from the October build event and are kept as history.
+- Light tags (⚪ PRE-BUILD, 🟢 GREEN, 🔴 RED-OK) come from the first build event and are kept as history.
 - Before calling a change done: `./gradlew :app:testDebugUnitTest :app:lintDebug :wear:assembleDebug`. Lint must show no call too new for Android 8.0.
 - Everything is demoable at each phase boundary. Prefer deterministic parts (routing) in the live demo; use REPLAY for the shift story.
 - Keep the plain ECTemp path runnable behind a switch when adding the Gagge prior (#24).

@@ -13,7 +13,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /**
- * What a real chest recording looked like (2026-10-10): the phone is lifted onto the chest in the first seconds, which tilts it
+ * What a real chest recording looked like: the phone is lifted onto the chest in the first seconds, which tilts it
  * and shakes it, and the 30 s posture lockout then drops every window where the phone is already still. The pulse is in those
  * windows. The rule stays (it has not been checked against a reference pulse); the result must say what was under it.
  */

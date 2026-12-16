@@ -1,6 +1,6 @@
 # Thakaan: keeping heat-tired delivery riders off the road
 
-**Road Safety Innovation Challenge and Hackathon 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians · Team Chole Bhature**
+**Road Safety Innovation Challenge and Hackathon 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians · Team Bhole Chature**
 
 ## 1. Theme
 
@@ -92,4 +92,4 @@ We have not shown that Thakaan reduces crashes. That needs the pilot in section 
 
 ## 9. Team
 
-Team Chole Bhature. The heat-strain engine, sensing and routing were first built in October 2026. The road-safety features listed in the README ("What is new for this challenge") were added for this challenge. Every dataset, model and library used is credited in the repository's README and `docs/`.
+Team Bhole Chature: Arush Kumar Jain (team leader), Naman Bhandari and Bhavya Garg. The heat-strain engine, sensing and routing were built first. The road-safety features listed in the README ("What is new for this challenge") were added for this challenge. Every dataset, model and library used is credited in the repository's README and `docs/`.

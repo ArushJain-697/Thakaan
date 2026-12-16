@@ -1,12 +1,12 @@
 # Thakaan — Product Bible
 
-Oct 11, 2026 · @Ashish · Team Chole Bhature · updated Dec 16, 2026
+Team Bhole Chature · updated Dec 16, 2026
 
 **Version:** v4, updated to the as-built state on 16 Dec 2026. `docs/TICKETS.md` holds the live ticket state. Where this text or a deck disagrees with the code, the code wins.
 
 ## About this version
 
-The first text of this bible described the product as designed. Since then the design moved to v3, most of it was built over 48 hours in Bengaluru (9 to 11 October 2026) as a heat-strain tool, and the build taught us where the design was wrong. In December 2026 (v4) the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2: Protecting Two-Wheeler Riders and Pedestrians**, and made to run on budget phones. This version folds all of it in.
+The first text of this bible described the product as designed. Since then the design moved to v3, most of it was built over 48 hours in Bengaluru as a heat-strain tool, and the build taught us where the design was wrong. In December 2026 (v4) the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2: Protecting Two-Wheeler Riders and Pedestrians**, and made to run on budget phones. This version folds all of it in.
 
 **Road-safety changes (v4, December 2026).** The heat-strain engine, sensing and routing are unchanged. What is new is listed here and described in "Riding safety".
 
@@ -26,7 +26,7 @@ The first text of this bible described the product as designed. Since then the d
 - HRV and PRV need at least 60 s of clean pulse. Windows under 60 s never produce RMSSD.
 - Provenance (REAL, REPLAY, SIMULATED), the safety invariant, the hash-chained log and the honest limitations are core, not add-ons.
 
-**Product changes (11 Oct 2026, app experience).** The app is meant to feel like a real app a worker opens on the job, not a lab. See "Worker panels and the app experience".
+**Product changes (app experience).** The app is meant to feel like a real app a worker opens on the job, not a lab. See "Worker panels and the app experience".
 
 - Four bottom tabs per kind of work, one calm design system, and every lab, recorder and developer tool moved into Settings.
 - The worker says what job they do (delivery partner, construction, police or security, other gig work). The job decides the tabs and the Quick check steps.
@@ -34,7 +34,7 @@ The first text of this bible described the product as designed. Since then the d
 - Everyone else gets a shift panel: scheduled checks with a reminder, the score, and the chance of reaching Strained in the next 20 minutes from heat, dust and the trend, with one line of advice.
 - The worker never sees "not sure" wording. A clean number is shown only when the reading passed its gates; otherwise there is no number and one instruction.
 
-**Numbers reported by hand (11 Oct 2026).** Two numbers the team reported on 11 Oct, fingertip pulse about 95% and shade more than 90%, are recorded here **as reported, with no log kept**, never as validated. The measured route trade-off (a minute or less of extra time for a few points of shade) is in the Chhaya section.
+**Numbers reported by hand.** Two numbers the team reported, fingertip pulse about 95% and shade more than 90%, are recorded here **as reported, with no log kept**, never as validated. The measured route trade-off (a minute or less of extra time for a few points of shade) is in the Chhaya section.
 
 **Build decisions that differ from the first text** (each is marked **As built** where it applies):
 
@@ -48,7 +48,7 @@ The first text of this bible described the product as designed. Since then the d
 **How to read status.** Three words are used on purpose:
 
 - **Built:** code exists and laptop unit tests pass (558 test cases across 71 test files on 16 Dec 2026, plus the watch app's own tests).
-- **Seen on the phone:** the first test phone, a high-end Android phone, showed it working in October 2026.
+- **Seen on the phone:** the first test phone, a high-end Android phone, showed it working.
 - **Seen on the emulator:** an Android emulator showed it working in December 2026 (Android 16, and Android 8.0 with 2 GB of memory and 2 cores for the budget-phone build).
 - **Not verified:** built, but a human, a reference device, a real ride or real outdoor conditions are still needed. Nothing in this class may be claimed as working.
 
@@ -64,7 +64,7 @@ Thakaan turns the phone an outdoor worker already carries into a personal heat-s
 - **Sub-product:** Chhaya Route (छाया, shade), strain-aware routing to shade and water.
 - **Platform:** Any Android 8.0 or newer phone (32-bit or 64-bit ARM), including the budget phones delivery riders carry, running every model on the CPU. Kotlin and Compose. No NPU, GPU or language model is needed.
 - **Challenge:** Road Safety Innovation Challenge 2027 (IIT Madras), **Theme 2: Protecting Two-Wheeler Riders and Pedestrians**. Thakaan protects app-based delivery riders on two-wheelers. It does not protect pedestrians, and we do not claim it does. The idea document and pitch deck are in `docs/road-safety/`.
-- **Team:** Team Chole Bhature: Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya. Role ownership (A Body, B Brain + World, C Systems + Demo) is not yet assigned to names.
+- **Team:** Team Bhole Chature: Arush Kumar Jain (team leader), Naman Bhandari and Bhavya Garg.
 - **Framing:** a heat-strain wellbeing tool, not a medical device.
 
 ## Problem and users
@@ -178,7 +178,7 @@ Here m is the slope of expected HR against core temperature, Q = 0.000484 is the
 
 **As built, and the honest state.** These gates were set from the literature and have never been calibrated on real data, and they were not loosened to make a capture pass. On the phone, no red-channel capture has passed them yet (best perfusion 0.4 to 1.7%, correlation 0.63 to 0.79, SNR −4 to 0 dB). A real-recording analysis found the pulse present in the signal (strongest in green) but jumping between windows in the red-only view. The fix is `FingertipPos`: POS over red, green and blue, plus "must stay consistent across 8 s windows", plus agreement with one independent colour view. On four real captures it accepted only the table-resting capture (about 62 bpm) and rejected the other three. That 62 bpm was not confirmed against a counted pulse.
 
-**11 Oct update.** The fingertip step now looks again every 5 s for up to 15 s longer when the reading was unsteady, applying the same strict gate to the last 25 s each time (nothing was loosened). The team then reported, by hand, about **95% accuracy against a reference device**. That figure is **reported, not logged**: no paired readings were kept, the reference, the number of readings, the rest-versus-exercise split and the meaning of "95%" (within 5% of the reference?) are not recorded, so it cannot be reproduced. Post-exercise accuracy is not separated. The only counted rejection rate is 3 of 4 real captures (n = 4, one person). It is a development-time, REPORTED figure. Say "about 95% in our own check against a reference", never "validated", and never for exercise.
+**Update.** The fingertip step now looks again every 5 s for up to 15 s longer when the reading was unsteady, applying the same strict gate to the last 25 s each time (nothing was loosened). The team then reported, by hand, about **95% accuracy against a reference device**. That figure is **reported, not logged**: no paired readings were kept, the reference, the number of readings, the rest-versus-exercise split and the meaning of "95%" (within 5% of the reference?) are not recorded, so it cannot be reproduced. Post-exercise accuracy is not separated. The only counted rejection rate is 3 of 4 real captures (n = 4, one person). It is a development-time, REPORTED figure. Say "about 95% in our own check against a reference", never "validated", and never for exercise.
 
 ### Body vectors
 
@@ -374,7 +374,7 @@ t is travel time, S the sun-exposure fraction at hour h, H the heat-island penal
 
 Read it plainly: Cool is always the fastest route, as designed. The shade gain is **small**. At Strained the fastest route is about 18% shaded and the strain-aware one about 21 to 23% (OSM layer; about 34% rising to 37% on the satellite layer). There is shade to find, so the limit is the detour budget, not a shortage of shade: a shadier street usually means a longer walk. Claim "never costs time at Cool, and at Strained trades under a minute for a few points of shade". Do not claim much shadier routes. The two seeds disagree on Strained extra time by a factor of about 1.7, so quote a range. If a bigger difference is wanted, the budget is the knob, and the cost is more walking in the heat. Shade is modelled and has not been compared with real light.
 
-**Shade accuracy (reported, not logged).** The team reported on 11 Oct that shade matched real conditions more than 90% of the time in an outdoor check by hand. Which layer (OSM or satellite), how many places, whether it was judged by eye or by the light sensor, and what 90% means are not recorded. Say "in our own check", never "validated". A 15-minute walk with sun or shade written down every 2 minutes would let the app's own log turn it into a reproducible number.
+**Shade accuracy (reported, not logged).** The team reported that shade matched real conditions more than 90% of the time in an outdoor check by hand. Which layer (OSM or satellite), how many places, whether it was judged by eye or by the light sensor, and what 90% means are not recorded. Say "in our own check", never "validated". A 15-minute walk with sun or shade written down every 2 minutes would let the app's own log turn it into a reproducible number.
 
 **Map layers (as built, one at a time, each with a legend in plain words).** Shade; Water; Floods; Phone signal; Traffic; Air. Credit: © OpenStreetMap contributors (ODbL).
 
@@ -422,7 +422,7 @@ Thakaan detects where the phone is and switches modes, so the same app serves a 
 
 ## Worker panels and the app experience
 
-*Added 11 Oct 2026, updated 16 Dec 2026 for riding safety. Intent first; the "Honest state" paragraph at the end says what has and has not been seen on the phone.*
+*Updated for riding safety. Intent first; the "Honest state" paragraph at the end says what has and has not been seen on the phone.*
 
 ### The idea
 
@@ -795,7 +795,7 @@ Build in phases, each ending in something that works on its own. The ticket-leve
 | Phase | What gets built | Status |
 | --- | --- | --- |
 | 0 Skeleton | Kotlin + Compose app, sensor hub with provenance, Diagnostics, recorder and replay | Built; Diagnostics seen on the phone |
-| 1 Fingertip PPG | Camera2 lock, pipeline, quality gates, quick and full checks, thermal guard | Built; steady 30 fps seen; no red-only capture passed on 10 Oct; about 95% reported against a reference on 11 Oct, not logged |
+| 1 Fingertip PPG | Camera2 lock, pipeline, quality gates, quick and full checks, thermal guard | Built; steady 30 fps seen; no red-only capture passed in early tests; about 95% reported against a reference, not logged |
 | 2 Motion and context | Activity and mode, stop detector, collapse with countdown | Built; collapse countdown seen on the phone |
 | 3 Environment and exposure | E1, irradiance and dose, weather cache, WBGT, rest and drink, sky view | Built; WBGT library seen on the phone; sun and shade outdoors not yet |
 | 4 Body model | ECTemp 7/7, personalisation, Gagge prior, hydration, excess HR, sit-to-stand, onboarding, chest SCG, face | ECTemp 7/7 seen on the phone; rest built, not verified |
@@ -810,7 +810,7 @@ Build in phases, each ending in something that works on its own. The ticket-leve
 
 ## Build status as of 16 Dec 2026
 
-Legend: **Phone** = seen working on the first test phone (October); **Emulator** = seen working on an Android emulator (December); **Built** = code and laptop tests only; **No** = not built.
+Legend: **Phone** = seen working on the first test phone; **Emulator** = seen working on an Android emulator (December); **Built** = code and laptop tests only; **No** = not built.
 
 | Area | State | Notes |
 | --- | --- | --- |
@@ -821,7 +821,7 @@ Legend: **Phone** = seen working on the first test phone (October); **Emulator**
 | Safety checks (6) with guard switches | Phone | 5/5 seen, guards 1 to 5 seen red; check 6 added after one guard turned nothing red, unit-tested, not re-seen |
 | Safety property test | Built | 1,500 random degraded shifts pass on the laptop; each guard off makes the property fail |
 | Keystore signing, tamper detection | Phone | Hardware-backed key on the test phone; changed byte and cut-off end both caught. On older phones the app reads the security level the older way |
-| Fingertip pulse | Built | Gates uncalibrated; no capture accepted by the red-only gates on 10 Oct; POS method accepts a table capture; about 95% against a reference reported by the team on 11 Oct, no paired readings logged (development-time, not validated) |
+| Fingertip pulse | Built | Gates uncalibrated; no capture accepted by the red-only gates in early tests; POS method accepts a table capture; about 95% against a reference reported by the team, no paired readings logged (development-time, not validated) |
 | Shade vs real light | Reported | More than 90% in the team's own outdoor check, no log; layer, number of places and method not recorded |
 | Route trade-off per level | Built | Measured on the real graph, 150 trips, two seeds: Strained about +30 to 51 s for +2 to 5 shade points; not seen against real shade |
 | Tremor, Fitts, symptoms, CUSUM, gait, PVT-B | Built | Fitts accepted with real taps; five baseline runs still to do |

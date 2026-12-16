@@ -75,7 +75,7 @@ object ScgPipeline {
     const val TOLERANCE_BPM = 4.0
     /**
      * The Chest lab (display only) accepts window rates within this many beats of the middle one. Set from two real recordings
-     * against a counted pulse of 70 (2026-10-10): their medians read 70.6 and 73.2, with 78% and 89% of the windows within 6 beats and
+     * against a counted pulse of 70: their medians read 70.6 and 73.2, with 78% and 89% of the windows within 6 beats and
      * 56% and 67% within 4. One person and one counted pulse, so the continuous stream that feeds the risk engine stays at
      * [TOLERANCE_BPM] until there is more.
      */

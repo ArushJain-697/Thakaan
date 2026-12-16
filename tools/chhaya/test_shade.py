@@ -47,7 +47,7 @@ check("tree crown shades the ground 7 m on its shadow side", S.classify(w4, 0, 1
 check("ground 7 m to the sun side of the tree is sunny", not S.classify(w4, 0, 10 - S.TREE_HEIGHT, 180, 45)[0])
 check("ground far from the tree is sunny", not S.classify(w4, 60, 60, 180, 45)[0])
 
-# sun position sanity for Bengaluru on 10 Oct
+# sun position sanity for Bengaluru on the demo day
 az, el = S.sun_position(12 * 60 + 15)
 check(f"solar noon elevation high (got {el:.0f})", 70 < el < 85)
 az8, el8 = S.sun_position(8 * 60)

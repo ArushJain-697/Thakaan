@@ -8,7 +8,7 @@
 
 **Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians**
 
-**Team Chole Bhature** · 📄 [**Idea and pitch deck**](docs/road-safety/)
+**Team Bhole Chature** · 📄 [**Idea and pitch deck**](docs/road-safety/)
 
 </div>
 
@@ -37,7 +37,7 @@
 | A fall at a stop or a heat collapse | Fall or slump plus stillness, then the same countdown | `motion/Collapse.kt` |
 | Route choice | At Strained or Danger, the route favours shade and adds a water stop; the extra minutes are shown | `chhaya/ChhayaRouter.kt` |
 
-**What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier, in October 2026):
+**What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier):
 - the spoken pull-over guard and road-crash detection at speed;
 - the help-escalation ladder with SMS and 112, and the stand-up check after "I'm OK";
 - rider-set privacy rules, drink and rest reminders, and an optional Wear OS watch for pulse and falls;
@@ -436,15 +436,7 @@ The 2-minute video script for the challenge is in [`docs/road-safety/README.md`]
 
 ## Team
 
-**Team Chole Bhature** (Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya) built the first Thakaan prototype in 48 hours in Bengaluru, 9 to 11 October 2026, as a heat-strain tool. For this challenge it was extended for two-wheeler riders; [what is new](docs/road-safety/) is listed separately.
-
-Ownership by role (names are not yet assigned to roles):
-
-| Role | Owns |
-|---|---|
-| **A, Body** | Fingertip PPG, ECTemp, heat-balance prior, body vectors |
-| **B, Brain + World** | Motion, environment, brain battery, Chhaya Route |
-| **C, Systems + Demo** | Skeleton, risk engine, safety checks, screen mirror, console, metrics, demo |
+**Team Bhole Chature: Arush Kumar Jain (team leader), Naman Bhandari and Bhavya Garg.** Thakaan started as a heat-strain tool; for this challenge it was extended for two-wheeler riders, and [what is new](docs/road-safety/) is listed separately.
 
 ---
 

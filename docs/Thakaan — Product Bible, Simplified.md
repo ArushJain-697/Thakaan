@@ -1,6 +1,6 @@
 # Thakaan — Product Bible, Simplified
 
-Oct 10, 2026 · @Bhaskar · updated Dec 16, 2026
+Team Bhole Chature · updated Dec 16, 2026
 
 ## How to read this document
 
@@ -404,7 +404,7 @@ Dose_{PM2.5} = \sum C \times V_E \times \Delta t
 
 ### Build plan: how it was built
 
-The first prototype was built in 48 hours in Bengaluru, 9 to 11 October 2026, in phases that each ended with something working on its own:
+The first prototype was built in 48 hours in Bengaluru, in phases that each ended with something working on its own:
 
 | Phase | Hours | What got built |
 | --- | --- | --- |
