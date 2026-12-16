@@ -281,7 +281,11 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
             var offRoute by remember { mutableIntStateOf(0) }
             val policy = remember { RideCameraPolicy() }
             val monitor = remember { RideMonitor(ctx) }
-            DisposableEffect(Unit) { onDispose { monitor.stop() } }
+            // Spoken pull-over prompts: a rider at speed cannot read the banners below.
+            val guard = remember { com.thakaan.ride.RideGuard() }
+            val voice = remember { AlertDelivery(ctx.applicationContext) }
+            val lang = remember { com.thakaan.settings.PrefsProfileStore(ctx).load()?.language ?: com.thakaan.risk.Lang.HI }
+            DisposableEffect(Unit) { onDispose { monitor.stop(); voice.shutdown() } }
 
             LaunchedEffect(Unit) {
                 plan = RideNav.plan(cn, rider, ride.dest, minute, dow)
@@ -312,16 +316,22 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                     decision = policy.decide(t, speed, distTo, RideMonitor.phoneHot(ctx), monitor.drowsyRecently)
                     monitor.follow(decision.on)
                     watching = monitor.watching
+                    var drowsyNow = false
                     if (monitor.poll()) {
                         alertness = monitor.alertness
-                        if (alertness == Alertness.DROWSY) { drowsyBanner = true; buzz(ctx) }
+                        if (alertness == Alertness.DROWSY) { drowsyBanner = true; drowsyNow = true; buzz(ctx) }
+                    }
+                    val level = ShiftRuntime.snapshot.value?.level ?: Level.COOL
+                    guard.onTick(t, speed, level, drowsyNow)?.let { say ->
+                        if (say.kind != com.thakaan.ride.GuardSayKind.STOPPED) buzz(ctx)
+                        voice.speak(com.thakaan.ride.RideLines.line(say, lang), lang)
                     }
                     if (monitor.alertness == Alertness.NO_FACE) alertness = Alertness.NO_FACE
                     note = monitor.note
 
                     if (arrived || progress >= p.nav.totalM - 25.0 || distTo < 25.0) {
                         monitor.stop()
-                        ride.finishRide("%.1f km ridden. Camera windows: %d, with drowsy signs: %d.".format(p.nav.totalM / 1000.0, monitor.windows, monitor.drowsyWindows))
+                        ride.finishRide("%.1f km ridden. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d.".format(p.nav.totalM / 1000.0, monitor.windows, monitor.drowsyWindows, guard.ignored))
                         onFinished()
                         break
                     }
@@ -354,7 +364,7 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                     SecondaryAction("Rest 5 min", onClick = { monitor.stop(); onRest(RideFitness.REST_MIN) }, modifier = Modifier.weight(1f))
                     PrimaryAction("Delivered", onClick = {
                         monitor.stop()
-                        ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d.".format(monitor.windows, monitor.drowsyWindows))
+                        ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d.".format(monitor.windows, monitor.drowsyWindows, guard.ignored))
                         onFinished()
                     }, modifier = Modifier.weight(1f))
                 }
