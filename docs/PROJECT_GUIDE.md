@@ -19,7 +19,7 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 2. **Strain, not temperature.** UI shows Cool / Warming / Strained / Danger. Never display a body-temperature number.
 3. **Fail safe: losing or degrading information may NEVER lower the level.** Missing/stale HR, lost GNSS (unknown shade = sun), blocked light sensor, model unavailable → level holds or rises. If the safety property test (#41) fails, fix the engine, never the test.
 4. **Act early.** Core-temperature anchors fire at ≤ 38.5 °C (38.0 °C before acclimatisation). No action ever waits for an estimate above 39 °C. An independent HR rule (sustained rest HR > 90 to 100 bpm) backs it up.
-5. **LLM never changes a level.** Gemma only phrases what the risk engine decided, from a fixed action set. Template lines are the fallback.
+5. **No model words or changes an alert.** Alert lines are fixed templates from the risk engine's decision, checked by a wording guard.
 6. **Provenance on every reading:** `REAL | REPLAY | SIMULATED`, stamped at the sensor hub, inherited by anything computed from it. Replay must never show as REAL.
 7. **Worker owns the data.** Raw physiology (HR, HRV, core trend, brain scores, symptoms) never leaves the phone. Camera frames and audio are RAM-only. Supervisor console sees levels, never raw HR/voice.
 8. **Never block the job.** Navigation/delivery flow stays usable; Thakaan sits on top.
@@ -32,7 +32,7 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 - Match published ECTemp equations exactly (Q = 0.000484, R = 356.4544, NIS gate 3.84) and pass all 7 cases in `ectemp_vectors.json` **with personalisation off** before personalising. Reference vectors assume a reading every minute; Thakaan gets them at stops, so variance must grow (never shrink) across gaps and that needs its own tests.
 - Never compute RMSSD from < 60 s of clean PPG. Compare HR only at the same state and time-since-stop; down-weight the first 30 s after a posture change.
 - Brain scores are compared only to the same worker on the same phone, same placement (pocket vs hand gait), same time of day. Touch timestamps come from `MotionEvent` event time, not UI callbacks.
-- A model session that loads without throwing may still be on CPU; read the delegated-ops count ("N/N ops on NPU").
+- Every model runs on the CPU. Keep it that way: the app must run on budget Android 8.0+ phones, 32-bit included.
 - Phone battery savers kill background work: foreground service, battery unrestricted, app locked in Recents.
 - A check that cannot fail proves nothing: every safety check needs a hidden guard switch that turns it red.
 - Hash chain proves entries were not edited after recording, not that the observation was true. Say so.
@@ -55,9 +55,9 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 ## Planned code layout (create as tickets need it)
 
 ```
-app/                    Kotlin + Compose Android app (test phone, Android 16)
+app/                    Kotlin + Compose Android app (any Android 8.0+ phone)
   sensorhub/            foreground service, provenance stamping, recorder/replay  (#5, #7)
-  inference/            InferenceEngine seam: QNN / GPU / CPU back ends          (#6)
+  inference/            where pushed speech model files live on the phone
   ppg/ body/ brain/     fingertip PPG, ECTemp + Gagge/PHS, tremor/Fitts/speech/CUSUM
   exposure/             E1/E15/WBGT/GNSS sky view, rest + drink ledgers
   risk/                 TSS, anchored levels, alert ladder, safety invariant     (#39–#42)
@@ -71,7 +71,7 @@ docs/                   bibles, build map, TICKETS.md
 
 ## Conventions
 
-- Kotlin, coroutines/Flow for streams, Compose UI. Heavy DSP in Kotlin/NDK on CPU; small models on NPU via LiteRT + QNN; LLM on GPU via LiteRT-LM.
+- Kotlin, coroutines/Flow for streams, Compose UI. Heavy DSP in Kotlin/NDK and small models through LiteRT, all on the CPU. No NPU, GPU or language model.
 - UI: colour + shape + words for each level, ≥ 20 sp on the gauge, high-contrast light theme for sun, every prompt answerable by spoken "haan"/"nahi".
 - Credit: "© OpenStreetMap contributors" wherever OSM data is shown. Water points are "listed, quality unverified" until riders confirm.
 - Tests: property test for the safety invariant (#41) runs on the laptop in CI; ECTemp vectors run on-device and on the laptop.

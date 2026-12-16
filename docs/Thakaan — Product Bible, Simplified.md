@@ -30,7 +30,7 @@ Delivery riders are a special case. Sitting on a moving scooter is light work, a
 
 Thakaan fills the gap with a personal heat signal and an action that fits the job: a shaded route, a water stop, a rest at the right moment.
 
-**Technical view.** The platform is the test phone (Snapdragon 8 Elite Gen 5, Hexagon NPU, Adreno 840) running Android 16, written in Kotlin, with no wearable. Riders are low-metabolic work (1.5 to 2.5 MET) with high forced airflow while moving, then a sudden airflow loss at every stop. The sub-product, Chhaya Route (छाया, "shade"), is strain-aware routing to shade and water.
+**Technical view.** The platform is any Android 8.0 or newer phone (32-bit or 64-bit ARM), including the budget phones delivery riders carry, running every model on the CPU, written in Kotlin, with no wearable and no special chip. Riders are low-metabolic work (1.5 to 2.5 MET) with high forced airflow while moving, then a sudden airflow loss at every stop. The sub-product, Chhaya Route (छाया, "shade"), is strain-aware routing to shade and water.
 
 | User | Where the phone lives | What they need |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ A few things keep the score honest. It can never go blank, because the weather p
 TSS = 100\cdot\sigma\big(w_E E + w_B B q + w_N N + w_S S + b\big)
 ```
 
-E is the exposure prior, B body strain, q the freshness and quality of the last HR reading, N brain alarms, S symptoms. A small GRU on the NPU forecasts TSS 15 and 30 minutes ahead, and a confidence band shows as a halo around the gauge.
+E is the exposure prior, B body strain, q the freshness and quality of the last HR reading, N brain alarms, S symptoms. A small GRU on the CPU forecasts TSS 15 and 30 minutes ahead, and a confidence band shows as a halo around the gauge.
 
 | Level | TSS | Example anchors that force it | Default action |
 | --- | --- | --- | --- |
@@ -263,7 +263,7 @@ Smart snooze ("I'm at a drop-off") pauses non-danger alerts until the next stop,
 
 **In plain words.** A rider has the phone on the handlebar. A construction worker keeps it in a pocket and puts it down at breaks. Thakaan works out which situation it is in and changes how it behaves. A rider gets quick checks at hand-overs, a route and a water stop. A site worker gets break check-ins, rest scheduling, and a buddy system where a teammate's phone vibrates if someone is in trouble.
 
-**Technical view.** Mode detection uses the IMU vibration spectrum, mount orientation and GNSS speed to pick Rider, Pocket, In-hand or Desk. Rider Mode uses P2 quick checks at hand-overs, N2 riding smoothness, E1 continuous light and E17 apparent wind, with a heat-soak guard that dims the screen and duty-cycles the NPU and GNSS. Site Mode uses chest SCG (P3) when still, full P2 + sit-to-stand (P13) at breaks, N1 gait, a break scheduler and a rotation advisor.
+**Technical view.** Mode detection uses the IMU vibration spectrum, mount orientation and GNSS speed to pick Rider, Pocket, In-hand or Desk. Rider Mode uses P2 quick checks at hand-overs, N2 riding smoothness, E1 continuous light and E17 apparent wind, with a heat-soak guard that dims the screen and duty-cycles the camera and GNSS. Site Mode uses chest SCG (P3) when still, full P2 + sit-to-stand (P13) at breaks, N1 gait, a break scheduler and a rotation advisor.
 
 **How they tie together.** The two modes use the same score but different sensors, because the body is in a different place and a different kind of work is happening. A phone in a pocket cannot see the sky and a phone on a handlebar cannot feel a chest heartbeat, so each mode picks the signals that actually work.
 
@@ -331,12 +331,12 @@ The home screen is one big gauge that can be read in half a second at a red ligh
 | Job | Method | Runs on |
 | --- | --- | --- |
 | Heat-balance prior, ECTemp filter, fingertip PPG, DSP, CUSUM, routing, WBGT | Kotlin / NDK (Gagge, EKF, wavelets, GraphHopper or Valhalla, `lwbgt`) | CPU |
-| Face rPPG, SCG denoiser, activity classifier, speech code | LiteRT / ORT + QNN | Hexagon NPU |
-| TSS fusion + 15 and 30 min forecast (small GRU) | LiteRT | NPU |
-| Explainer + cooling coach | Gemma 4 E2B via LiteRT-LM | Adreno GPU |
+| Face rPPG, SCG denoiser, activity classifier, speech code | LiteRT, Vosk | CPU |
+| TSS fusion + 15 and 30 min forecast (small GRU) | LiteRT | CPU |
+| Explainer + cooling coach | Fixed template lines in five languages | CPU |
 | Voice out and tags in | Android offline TTS (hi, kn, ta, te, en) + on-device recogniser | CPU |
 
-Supporting parts: a foreground **sensor hub** stamps provenance on every reading; a **stop scheduler** state machine (Moving, Stopping, Stopped, Walking, Resting) wakes the torch, camera, NPU and mic only when needed; an `InferenceEngine` seam gives QNN, GPU and CPU back ends (Diagnostics shows "N/N ops on NPU"); storage is Room + SQLCipher.
+Supporting parts: a foreground **sensor hub** stamps provenance on every reading; a **stop scheduler** state machine (Moving, Stopping, Stopped, Walking, Resting) wakes the torch, camera and mic only when needed; every model runs on the CPU so it behaves the same on any phone; storage is Room + SQLCipher.
 
 The optional layers use the formula below, with ventilation estimated from heart rate by the Greenwald et al. (2019) pooled power model (about 20 to 25% error per minute, averaging out over a shift). Flood depth is never measured: the app shows "reported flooded", never centimetres.
 
@@ -344,7 +344,7 @@ The optional layers use the formula below, with ventilation estimated from heart
 Dose_{PM2.5} = \sum C \times V_E \times \Delta t
 ```
 
-**How they tie together.** Rule 1 and 2 (phone only, offline) are why the table is split between CPU, NPU and GPU instead of calling a server. The LLM guardrail is rule 11 applied to the coach, and the thermal governor is rule 11 applied to the hardware. The optional layers extend the same machinery, such as the route cost (the A and F terms), without changing the strain score.
+**How they tie together.** Rule 1 and 2 (phone only, offline) are why everything runs on the phone's own CPU instead of calling a server. The wording guard is rule 11 applied to the coach, and the thermal governor is rule 11 applied to the hardware. The optional layers extend the same machinery, such as the route cost (the A and F terms), without changing the strain score.
 
 ## The demo, the honest limits and the build plan
 
@@ -388,11 +388,11 @@ Each phase ends with something demoable, so the pitch is safe whenever time runs
 
 | Phase | Hours | What gets built |
 | --- | --- | --- |
-| 0: Skeleton | 0 to 3 | Kotlin + Compose app, sensor hub with provenance, `InferenceEngine` seam, mock gauge |
+| 0: Skeleton | 0 to 3 | Kotlin + Compose app, sensor hub with provenance, mock gauge |
 | 1: Body | 3 to 13 | Fingertip PPG, ECTemp passing 7/7, Gagge / PHS prior, hydration, onboarding baseline |
 | 2: Brain + exposure | 13 to 23 | Tremor, Fitts, speech code, CUSUM; sun/shade, WBGT; TSS, alerts, safety property test |
 | 3: Chhaya Route | 23 to 34 | Bengaluru OSM bundle, strain-aware edge cost, GNSS sky view, ride replay |
-| 4: Coach + console | 34 to 44 | Gemma coach, multilingual voice, Console over a screen mirror, hash-chained export |
+| 4: Coach + console | 34 to 44 | Template coach, multilingual voice, Console over a screen mirror, hash-chained export |
 | 5: Hardening | 44 to 48 | Safety checks tab, limitations slide, three rehearsals, backup video |
 
 **How they tie together.** The plan builds the body first because everything else leans on it, and leaves the stretch features (breathing dose, flood reports, face rPPG) for last because the core loop must work without them.
@@ -428,8 +428,6 @@ Use this when someone says a technical word and you need the everyday meaning, o
 | Losing data never lowers the level | Safety invariant | Trust |
 | Known inputs with known right answers | Test vectors | Trust |
 | Log that shows if anyone tampered with it | Hash chain | Trust |
-| The phone's AI chip | Hexagon NPU, QNN | Under the hood |
-| Small language model that phrases advice | Gemma 4 E2B on LiteRT-LM | Under the hood |
 | Fine dust you breathe in | PM2.5, breathing dose | Optional layers |
 
 Source for everything above: Thakaan Product Bible v3, 10 October 2026.

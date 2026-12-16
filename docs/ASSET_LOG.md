@@ -17,7 +17,6 @@ Generated 2026-10-10 14:50 by `tools/verify_assets.py`. Every file below was ope
 | OSM tile_1_1.osm | assets\osm\tile_1_1.osm | 12697028 | 2026-10-10 | readable | PASS | 3c3f786d6c207665 |
 | Chhaya graph.json | app\src\main\assets\chhaya\graph.json | 592002 | 2026-10-10 | parses as JSON | PASS |  |
 | Chhaya shade.json | app\src\main\assets\chhaya\shade.json | 408439 | 2026-10-10 | parses as JSON | PASS |  |
-| Gemma 4 E2B | assets\models\gemma-4-E2B-it-gpu.litertlm | 2008432640 | 2026-10-10 | readable, header bytes | PASS | 4c49544552544c4d |
 | MediaPipe face_landmarker.task | app\src\main\assets\models\face_landmarker.task | 3758596 | 2026-10-10 | opens as a zip archive | PASS |  |
 | activity_cnn | app\src\main\assets\models\activity_cnn.tflite | 20804 | 2026-10-10 | TFLite header 'TFL3' | PASS |  |
 | scg_denoiser | app\src\main\assets\models\scg_denoiser.tflite | 43332 | 2026-10-10 | TFLite header 'TFL3' | PASS |  |
@@ -43,6 +42,5 @@ Generated 2026-10-10 14:50 by `tools/verify_assets.py`. Every file below was ope
 | assets/models/strain_gru.tflite | in the APK |
 | assets/models/los_xgboost.json | in the APK |
 | assets/chhaya/graph.json | in the APK |
-| files/models/gemma-4-E2B-it-gpu.litertlm | on the phone |
 | files/models/vosk-model-small-en-in-0.4 | on the phone |
 | files/models/vosk-model-small-hi-0.22 | on the phone |

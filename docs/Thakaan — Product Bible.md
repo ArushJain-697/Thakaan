@@ -54,7 +54,7 @@ Thakaan turns the phone an outdoor worker already carries into a personal heat-s
 - **Tagline:** *Garmi se pehle, Thakaan.* (Before the heat gets you.)
 - **Name:** Thakaan (थकान) means exhaustion; the product exists so the worker never reaches it.
 - **Sub-product:** Chhaya Route (छाया, shade), strain-aware routing to shade and water.
-- **Platform:** Test phone (Snapdragon 8 Elite Gen 5, Hexagon NPU, Adreno 840), Android 16, Kotlin and Compose.
+- **Platform:** Any Android 8.0 or newer phone (32-bit or 64-bit ARM), including the budget phones delivery riders carry, running every model on the CPU. Kotlin and Compose. No NPU, GPU or language model is needed.
 - **Track:** `docs/DECISIONS.md` locked **HealthTech** on 10 Oct ("heat illness is an occupational-health emergency"; fallback Open Innovation). The deck cover, produced later, is labelled **Open Innovation**. **Open decision:** confirm which track the entry was submitted under, then make the deck, `DECISIONS.md` and this line say the same thing.
 - **Team:** Team Chole Bhature: Atharv Phutela, Bhavya Garg, Bhaskar Kumar Arya. Role ownership (A Body, B Brain + World, C Systems + Demo) is not yet assigned to names (`DECISIONS.md` row 3).
 - **Framing:** a heat-strain wellbeing tool, not a medical device.
@@ -410,7 +410,7 @@ Thakaan detects where the phone is and switches modes, so the same app serves a 
 | Stop detector | Speed ≈ 0 + idle vibration triggers a check prompt | Still + upright + break time |
 | Thermal care | Capture blocked while thermal status is severe; torch dimming voids a window | Not needed |
 
-**Honest state.** Activity, mode and stop detection are built with the five states Moving, Stopping, Stopped, Walking, Resting and two clocks (time since stop, time since posture change). A full device thermal governor that dims the screen and duty-cycles the NPU and GNSS is not built; only the capture guard is. **Site extras not built:** crew roll-call and the rotation advisor. **Built, not run on two phones:** buddy pairing over the crew mesh (a shared code; if one phone reaches Danger, the buddy's phone is alerted).
+**Honest state.** Activity, mode and stop detection are built with the five states Moving, Stopping, Stopped, Walking, Resting and two clocks (time since stop, time since posture change). A full device thermal governor that dims the screen and duty-cycles the camera and GNSS is not built; only the capture guard is. **Site extras not built:** crew roll-call and the rotation advisor. **Built, not run on two phones:** buddy pairing over the crew mesh (a shared code; if one phone reaches Danger, the buddy's phone is alerted).
 
 ## Worker panels and the app experience
 
@@ -500,7 +500,7 @@ The supervisor sees crew risk levels and alerts, never raw heart rate or voice.
 
 ## On-device AI and runtime stack
 
-Small models run on the phone through LiteRT; the language model runs on the Adreno GPU through LiteRT-LM. A session that loads without throwing may still be on the CPU, so Diagnostics reads the delegated-ops count ("N/N ops on NPU") instead of trusting a successful load.
+Every model runs on the phone's CPU through LiteRT, Vosk or MediaPipe, so the app works the same on a budget phone as on a flagship. There is no NPU, GPU or language-model path. The app installs on Android 8.0 and newer, on 32-bit and 64-bit ARM.
 
 | Component | Model / method | Runtime | Compute unit (as built) |
 | --- | --- | --- | --- |
@@ -515,16 +515,16 @@ Small models run on the phone through LiteRT; the language model runs on the Adr
 | Line-of-sight classifier | XGBoost-style trees on simulated data | Kotlin | CPU; shadow model only |
 | Digit code | Vosk offline grammar (en-IN, hi) | Vosk | CPU |
 | Speech lab | Whisper-tiny multilingual | LiteRT | Loads and transcribes a self-test clip; advisory |
-| Explainer + coach phrasing | Gemma 4 E2B | LiteRT-LM | GPU; loads on the phone in well under 45 s |
+| Explainer + coach phrasing | Fixed template lines (hi, kn, ta, te, en) | Kotlin | CPU |
 | Voice out | Android offline TextToSpeech (hi, kn, ta, te, en) | Android | CPU |
 
-**Model inventory (deck slide 13).** Made by us: `activity_cnn` (1D CNN, 2 s of motion to idle, riding, walking, stairs or lifting); `scg_denoiser` (dilated 1D CNN, cleans chest vibration, 5 s at 100 Hz); `strain_gru` (GRU with 24 units, the last 20 minutes of strain and sun to a score at +15 and +30 minutes); `los_xgboost` (40 trees, per satellite: clear sky or blocked by a tree or building); and POS, a colour-maths pulse method that is not a learned model. Converted to run on the phone: Gemma 4 E2B (1.9 GB, GPU), MediaPipe Face Landmarker (478 face points), EfficientPhys (72×72 face frames), SegFormer-B0 (sky, tree or building per pixel) and Vosk (English-India and Hindi). Maths models that set the level: ECTemp, Gagge, Liljegren WBGT, NOAA sun position and CUSUM. The four learned models were trained on simulated data and are shadow models.
+**Model inventory (deck slide 13).** Made by us: `activity_cnn` (1D CNN, 2 s of motion to idle, riding, walking, stairs or lifting); `scg_denoiser` (dilated 1D CNN, cleans chest vibration, 5 s at 100 Hz); `strain_gru` (GRU with 24 units, the last 20 minutes of strain and sun to a score at +15 and +30 minutes); `los_xgboost` (40 trees, per satellite: clear sky or blocked by a tree or building); and POS, a colour-maths pulse method that is not a learned model. Converted to run on the phone: MediaPipe Face Landmarker (478 face points), EfficientPhys (72×72 face frames), SegFormer-B0 (sky, tree or building per pixel) and Vosk (English-India and Hindi). Maths models that set the level: ECTemp, Gagge, Liljegren WBGT, NOAA sun position and CUSUM. The four learned models were trained on simulated data and are shadow models.
 
 **Runtime architecture**
 
 - **Sensor hub:** a foreground service owns all sensors and publishes timestamped streams, each stamped REAL, REPLAY or SIMULATED. Phone battery savers kill background work, so the app must be locked in Recents with battery set to unrestricted. The level engine runs in a process-wide scope so it survives the screen closing.
-- **Inference seam:** every model sits behind one `InferenceEngine` interface with QNN, GPU and CPU back ends, and Diagnostics shows each model's back end.
-- **LLM guardrails (as built):** the template line is always built first. A model line is accepted only if it states the engine's own minute figure, adds no other numbers, quotes no temperature or pulse, and contains no reassurance. Otherwise the template is shown. The level and action never come from model text. This guard was seen working on the phone: the first Gemma line was rejected for writing the minutes as a word, and the template was shown.
+- **CPU only:** every model runs on the CPU, and Diagnostics loads each one once and reports whether it ran.
+- **Wording guard:** every alert line is a fixed template built from the engine's decision. A guard still rejects any line that changes the minute figure, adds numbers, quotes a temperature or pulse, or reassures, so no future phrasing model could change what a rider is told.
 - **Thermal guard:** blocks fingertip capture when thermal status is severe or headroom is near 1.0.
 - **Storage:** app-private storage on the phone (the OS encrypts it at rest). An application-level encrypted database (Room + SQLCipher) is not built.
 
@@ -629,7 +629,7 @@ The pitch argues three things: the problem is personal and invisible, the phone 
 - That the 20-minute outlook is validated: it is a model with design constants.
 - That the check reminder always appears, or that the drowsiness limits were tuned on riders.
 - "Detects heat stroke" (it flags strain and recommends an action).
-- That Gemma decides anything: it only re-words a line the engine chose, a wording check can reject it, and the template is the fallback.
+- That any model decides or words an alert: the lines are fixed templates from the engine's decision.
 - That the 95% pulse or the 90% shade figure is validated or held-out.
 - That Strained routes are much shadier: the measured gain is a few points of shade for under a minute.
 - That the recorded ride is real: replay is labelled replay.
@@ -704,7 +704,7 @@ Build in phases, each ending in something demoable, so the pitch is safe wheneve
 
 | Phase | What gets built | Status |
 | --- | --- | --- |
-| 0 Skeleton | Kotlin + Compose app, sensor hub with provenance, inference seam, Diagnostics, recorder and replay | Built; seam and Diagnostics seen on the phone |
+| 0 Skeleton | Kotlin + Compose app, sensor hub with provenance, Diagnostics, recorder and replay | Built; Diagnostics seen on the phone |
 | 1 Fingertip PPG | Camera2 lock, pipeline, quality gates, quick and full checks, thermal guard | Built; steady 30 fps seen; no red-only capture passed on 10 Oct; about 95% reported against a reference on 11 Oct, not logged |
 | 2 Motion and context | Activity and mode, stop detector, collapse with countdown | Built; collapse countdown seen on the phone |
 | 3 Environment and exposure | E1, irradiance and dose, weather cache, WBGT, rest and drink, sky view | Built; WBGT library seen on the phone; sun and shade outdoors not yet |
@@ -713,7 +713,7 @@ Build in phases, each ending in something demoable, so the pitch is safe wheneve
 | 6 Risk engine and safety | TSS, alert ladder, property test, Safety checks tab, cooling coach, forecast, quick-check flow | Safety checks seen on the phone; property test green |
 | 7 Chhaya Route | OSM graph, shade layers, strain-aware routing, map, light-map logging, recorded ride | Offline routing seen on the phone; real recorded ride not done |
 | 8 Console and proof | Supervisor console, hash-chained log, provenance chips, airplane-mode proof | Keystore signing and tamper detection seen on the phone |
-| 9 Optional | Gemma coach, air dose, flood reports and crew mesh | Gemma and air built; mesh not run between two phones |
+| 9 Optional | Air dose, flood reports and crew mesh | Air built; mesh not run between two phones |
 | 10 Proof and demo | Metrics table, rehearsal, limitations slide, backup recording, pitch, rider feedback | Metrics table partly filled (`METRICS.md`: 7 rows measured, 5 need a reference device, a hand log or a stopwatch); pitch deck and two pitch formats drafted; limitations drafted; rehearsal, backup, rider quote still to do |
 
 ## Build status as of 11 Oct 2026
@@ -745,7 +745,6 @@ Legend: **Phone** = seen working on the test phone; **Built** = code and laptop 
 | Shift panel: scheduled checks, outlook | Phone | Outlook card, check-due card and reminder seen; first-run reminder missed once, cause unknown; outlook above 0% in real heat not seen |
 | Ride panel: pickup check, simulated riding screen | Phone | Look again and Rest verdicts, rest countdown, riding page seen with the simulated ride; the Fit verdict, Delivered summary and the camera on a moving bike with a real face not verified |
 | Flood reports, crew mesh | Built | Photo check and relay rules laptop-tested; mesh not run between two phones |
-| Gemma explainer | Phone | Loads on GPU; wording guard seen rejecting a line |
 | Whisper-tiny, Vosk, EfficientPhys, SegFormer, four shadow models | Phone | Load and produce output; accuracy unproven |
 | Chest pulse | Built | Real chest recordings agree with a counted pulse of 70 in two runs (70.6, 73.2) at the lab tolerance of 6 beats; the continuous stream stays at 4 |
 | Console and chain verifier | Built | Verifier cross-checked against Kotlin fixtures; console clipboard flow not tested on the phone |
@@ -772,7 +771,6 @@ Legend: **Phone** = seen working on the test phone; **Built** = code and laptop 
 | EKF | Extended Kalman filter |
 | Fitts tapping | Tapping between two targets to test motor coordination; scored as throughput in bits/s |
 | HRV / PRV / RMSSD | Heart-rate variability / its pulse-derived version / its beat-to-beat measure; never from under 60 s of clean pulse |
-| HTP / QNN | Qualcomm Hexagon tensor processor / Qualcomm neural network runtime |
 | Independent families | Different kinds of brain evidence (motion, touch, voice, navigation, symptoms) that must agree before a flag counts |
 | Perfusion index | How strong the pulse signal is in the fingertip; too hard a press kills it |
 | POS | Plane-orthogonal-to-skin, a classic PPG / rPPG colour projection |

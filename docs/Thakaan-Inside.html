@@ -269,9 +269,9 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
     <h3>A. Ready-made AI models we downloaded (not trained by us)</h3>
     <p class="gh">Someone else trained these on big real datasets. We converted them to run on the phone.</p>
     <div class="cards">
-      <div class="card"><div class="top"><h4>Gemma 4 E2B</h4><span class="chip display">REWORDS ONLY</span></div>
-        <p>A small large-language-model (LLM). The risk engine first writes a fixed template sentence like "Rest in shade for 3 min: 40 min in direct sun". Gemma may rephrase it to sound natural.</p>
-        <dl><dt>Size</dt><dd>1.9 GB, runs on the GPU (LiteRT-LM)</dd><dt>Guard</dt><dd>A checker rejects its line if it changes the minutes, adds any number, mentions temperature or pulse, or reassures ("you're fine"). Then the template is shown.</dd><dt>File</dt><dd><code>risk/GemmaPhraser.kt</code>, <code>risk/Explainer.kt</code></dd></dl></div>
+      <div class="card"><div class="top"><h4>Alert lines</h4><span class="chip display">FIXED WORDING</span></div>
+        <p>Not a model. The risk engine picks the action, and a fixed sentence in the rider's language says it, like "Rest in shade for 3 min: 40 min in direct sun".</p>
+        <dl><dt>Size</dt><dd>A few kilobytes of text; no language model, so it fits a budget phone</dd><dt>Guard</dt><dd>A checker rejects any line that changes the minutes, adds a number, mentions temperature or pulse, or reassures ("you're fine").</dd><dt>File</dt><dd><code>risk/Explainer.kt</code></dd></dl></div>
       <div class="card"><div class="top"><h4>MediaPipe Face Landmarker</h4><span class="chip decides">FEEDS BRAIN TESTS</span></div>
         <p>Finds your face and places 478 points on it, plus "blendshape" scores such as how closed each eye is and how open the jaw is.</p>
         <dl><dt>Size</dt><dd>3.8 MB, inside the app</dd><dt>Used for</dt><dd>Where the forehead and cheeks are (for face pulse), eye closing (PERCLOS) and yawn rate. Those two become brain-test scores.</dd><dt>File</dt><dd><code>face/FaceTracker.kt</code></dd></dl></div>
@@ -304,7 +304,6 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
         <p>For each GPS satellite: is there a clear line of sight, or is something blocking it?</p>
         <dl><dt>Type</dt><dd>XGBoost: 40 small decision trees, each 3 levels deep, whose votes are added up</dd><dt>Inputs</dt><dd>Signal strength (C/N0), its change, satellite height, Doppler error, L1 vs L5 signal gap</dd><dt>Decides instead</dt><dd>Signal-strength rules in <code>exposure/SkyView.kt</code></dd></dl></div>
     </div>
-    <p class="note">There is also a fifth tiny file, <code>tiny.tflite</code>. It is not a real model; it only proves the "inference seam" can load a model on the NPU, GPU or CPU and reports honestly how many operations really ran on the NPU.</p>
   </div>
 
   <div class="group">
@@ -352,7 +351,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13.5px; }
       <li>Rule forecast vs GRU forecast: <code>max(rule, model)</code>, so a model can only bring a warning earlier.</li>
       <li>Weather file missing → WBGT counts as the hottest case. Shade unknown → counts as sun.</li>
       <li>Heart reading goes old → the last body strain is <b>held</b>, it does not fade back to "fine".</li>
-      <li>Gemma's sentence can never change the level or the action; those come from the engine only.</li>
+      <li>The alert wording can never change the level or the action; those come from the engine only.</li>
     </ul>
   </div>
 </section>
@@ -645,7 +644,7 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
       <tr><td>unknownShadeIsSun</td><td>GPS lost or light sensor blocked counts as sun</td></tr>
       <tr><td>missingWbgtIsHot</td><td>No weather counts as the hottest case, and is itself a Warming anchor</td></tr>
       <tr><td>brainFamiliesFloorStrained</td><td>Two slower brain families force at least Strained</td></tr>
-      <tr><td>llmCannotChangeLevel</td><td>Gemma's output is never read back as a level</td></tr>
+      <tr><td>llmCannotChangeLevel</td><td>Alert wording is never read back as a level</td></tr>
       <tr><td>coreAnchorsFire</td><td>Core-trend anchors fire at 38.5 °C (38.0 °C before acclimatisation); nothing waits for 39 °C</td></tr>
       <tr><td>independentHrRule</td><td>Resting HR above 90–100 bpm raises the level even if the core estimate is wrong</td></tr>
     </tbody>
@@ -662,7 +661,6 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
       <tr><td>WBGT library</td><td><span class="chip ok">VERIFIED</span></td><td>Native library loads and gives a sensible value</td></tr>
       <tr><td>Safety checks</td><td><span class="chip ok">VERIFIED</span></td><td>5/5 pass on the phone; each goes red with its switch off</td></tr>
       <tr><td>Offline routing, replay label, signing</td><td><span class="chip ok">VERIFIED</span></td><td>Works with airplane mode on</td></tr>
-      <tr><td>Gemma</td><td><span class="chip ok">RUNS</span></td><td>Loads on GPU; first line was rejected by the checker (template shown), second passed</td></tr>
       <tr><td>4 self-trained models</td><td><span class="chip display">RUNS, NOT ACCURATE YET</span></td><td>Load and give numbers, but were trained on simulated data</td></tr>
       <tr><td>EfficientPhys, SegFormer, Vosk</td><td><span class="chip display">LOADS</span></td><td>Have not seen a real face, street or voice yet</td></tr>
       <tr><td>Fingertip pulse</td><td><span class="chip no">NOT YET</span></td><td>No capture has passed all quality gates on the phone so far</td></tr>
@@ -694,7 +692,7 @@ between heart readings:  VE = 7 + 4 × (METs − 1)</div>
     <div><b>Lux / CCT</b><span>Brightness, and colour temperature of light in kelvin (higher = bluer).</span></div>
     <div><b>C/N0</b><span>Satellite signal strength. Drops when a tree or building is in the way.</span></div>
     <div><b>Shadow mode</b><span>A model runs and is shown, but its output is not used to decide.</span></div>
-    <div><b>NPU / GPU / CPU</b><span>Phone chips. NPU is built for neural networks; GPU for graphics and big models like Gemma.</span></div>
+    <div><b>CPU</b><span>The phone's main processor. Every Thakaan model runs on it, so any Android 8.0+ phone works.</span></div>
     <div><b>LiteRT / TFLite</b><span>Google's runtime for running AI models on phones.</span></div>
     <div><b>JNI / NDK</b><span>Ways to call C code (like the WBGT library) from Kotlin on Android.</span></div>
     <div><b>Provenance</b><span>Where a reading came from: REAL, REPLAY or SIMULATED.</span></div>

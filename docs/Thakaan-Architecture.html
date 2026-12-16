@@ -207,7 +207,7 @@ html{scroll-behavior:smooth}
       <div class="chip">Stream bus<small>REAL · REPLAY · SIMULATED on every reading</small></div>
       <div class="chip">Recorder + replayer<small>20x replay is labelled</small></div>
       <div class="chip">Thermal guard<small>blocks camera checks on a hot phone</small></div>
-      <div class="chip">Inference seam<small>QNN · GPU · CPU back ends</small></div>
+      <div class="chip">Small models<small>LiteRT, CPU only</small></div>
     </div></div>
     <div class="arrow">▲ raw signals</div>
     <div class="plane"><div class="pl">Sensors<small>the phone only</small></div><div class="chips">
@@ -267,7 +267,6 @@ html{scroll-behavior:smooth}
       <tr><td class="k">Open-Meteo cache</td><td>Temperature, humidity, wind, solar radiation, pressure, cloud</td><td>Hourly, 8 to 13 Oct 2026</td><td>WBGT, exposure prior</td></tr>
       <tr><td class="k">ECTemp reference vectors</td><td>Seven published test cases the filter must reproduce</td><td>Static</td><td>Filter test, Diagnostics</td></tr>
       <tr><td class="k">MediaPipe face model</td><td>Face detector, 478 landmarks, blendshapes (3.76 MB, inside the APK)</td><td>Static</td><td>Face checks</td></tr>
-      <tr><td class="k">Gemma 4 E2B (not wired)</td><td>Re-wording of alert lines only</td><td>Static, 1.9 GB</td><td>Explainer</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -523,14 +522,14 @@ Danger: drop the destination, go to the nearest cool seat</div>
 
 <section id="stack">
   <h2><span class="n">10</span>Device stack</h2>
-  <p class="lede">Built for one phone: the test phone (Snapdragon 8 Elite Gen 5, Android 16).</p>
+  <p class="lede">Runs on any Android 8.0 or newer phone, 32-bit or 64-bit, with every model on the CPU. First built on one high-end phone and checked on emulators.</p>
   <div class="tbl"><table>
     <thead><tr><th>Area</th><th>Technology</th><th>Role in Thakaan</th></tr></thead>
     <tbody>
       <tr><td class="k">App</td><td>Kotlin, Jetpack Compose, coroutines and Flow, Gradle with NDK 26</td><td>Screens, engines, the sensor hub foreground service</td></tr>
       <tr><td class="k">Camera</td><td>Camera2 (rear with torch, front)</td><td>Locked exposure and white balance, 30 fps colour means</td></tr>
-      <tr><td class="k">Native</td><td><code>lwbgt</code> C library through JNI (arm64)</td><td>Liljegren WBGT</td></tr>
-      <tr><td class="k">Inference</td><td>LiteRT with GPU and QNN delegates behind one <code>InferenceEngine</code> seam; MediaPipe tasks-vision</td><td>Face landmarks; a Diagnostics screen reads the delegated-ops count so "it loaded" is not mistaken for "it runs on the NPU"</td></tr>
+      <tr><td class="k">Native</td><td><code>lwbgt</code> C library through JNI (arm64 and armv7)</td><td>Liljegren WBGT</td></tr>
+      <tr><td class="k">Inference</td><td>LiteRT on the CPU; MediaPipe tasks-vision</td><td>Face landmarks and the small shadow models; no NPU or GPU needed, so it runs on budget phones</td></tr>
       <tr><td class="k">Speech out</td><td>Android TextToSpeech (five voices installed on the test phone)</td><td>Spoken alerts</td></tr>
       <tr><td class="k">Security</td><td>Android Keystore with StrongBox</td><td>Signed exposure log</td></tr>
       <tr><td class="k">Map</td><td>OpenStreetMap extract, own graph builder and shade precompute in Python</td><td>Offline routing and shade</td></tr>
@@ -567,7 +566,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
       <tr><td class="k">Speech-code check</td><td><span class="tag todo">Not built</span></td><td>No on-device recogniser yet</td></tr>
       <tr><td class="k">Recorded real ride for the replay</td><td><span class="tag todo">Not recorded</span></td><td>The replay works on a short desk recording</td></tr>
       <tr><td class="k">Supervisor console</td><td><span class="tag unit">Built, partly tested</span></td><td>Page, server and chain verifier exist; the full clipboard flow with the phone is not yet tested</td></tr>
-      <tr><td class="k">NPU delegation count</td><td><span class="tag todo">Not recorded</span></td><td>The seam and the Diagnostics read-out exist; the "N/N ops on NPU" figure for a real model is not recorded</td></tr>
+      <tr><td class="k">Budget-phone timing</td><td><span class="tag todo">Not recorded</span></td><td>Builds for Android 8.0+ on 32-bit and 64-bit ARM; not yet timed on a real budget phone</td></tr>
       <tr><td class="k">Crew mesh, Pyaau shop network</td><td><span class="tag todo">Not built</span></td><td>Roadmap</td></tr>
     </tbody>
   </table></div>
@@ -578,7 +577,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
   <div class="eq">Thakaan/
   app/src/main/java/com/thakaan/
     sensorhub/   foreground service, provenance stamping, recorder and replayer
-    inference/   InferenceEngine seam: QNN, GPU, CPU back ends
+    inference/   where pushed speech model files live on the phone
     ppg/         fingertip pulse: capture, DSP, quality gates, POS test, thermal guard
     face/        optional face pulse, fatigue, forehead thermal, front camera, tracker
     body/        ECTemp, heat-balance prior, hydration, HR context
@@ -592,7 +591,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
     coach/       cooling coach          settings/  profile, daily check-in
     ui/          Compose screens        core/      provenance
   app/src/main/assets/    road graph, ECTemp vectors, weather cache (large models are not in git)
-  app/src/main/cpp/       lwbgt native build (arm64)
+  app/src/main/cpp/       lwbgt native build (arm64 and armv7)
   console/                supervisor console page and chain verifier
   tools/                  chhaya graph and shade builders, console server, smoke test
   docs/                   bibles, build map, tickets, device results, limitations, pitch, this page</div>

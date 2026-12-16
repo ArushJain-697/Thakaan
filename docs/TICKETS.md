@@ -16,7 +16,7 @@ Owner: A = Body, B = Brain + World, C = Systems + Demo, all = shared. Priority: 
 | [ ] | 3 | Screen mirror and adb loop rehearsed | all | 🟥 CORE | ⚪ PRE-BUILD | CP-A | — |
 | [x] | 4 | Assets pre-fetched | all | 🟥 CORE | 🟢 GREEN | first Green window | — |
 | [~] | 5 | App skeleton, sensor hub and provenance (10-min run OK for IMU + light, all REAL; GNSS stream needs outdoor check; battery-saver lock settings by hand) | C | 🟥 CORE | 🔴 RED-OK | CP-A | #2 |
-| [x] | 6 | Inference seam and Diagnostics screen | C | 🟥 CORE | 🟢 GREEN | CP-A | #5 |
+| [x] | 6 | Diagnostics screen | C | 🟥 CORE | 🟢 GREEN | CP-A | #5 |
 | [~] | 7 | Stream recorder and replay harness (unit tests + phone replay verified; 5-min walking recording still to do) | C | 🟥 CORE | 🔴 RED-OK | CP-A | #5 |
 
 ## Phase 1: Fingertip PPG (the heart spine)
@@ -112,7 +112,7 @@ Owner: A = Body, B = Brain + World, C = Systems + Demo, all = shared. Priority: 
 
 | Done | # | Ticket | Owner | Priority | Light | Checkpoint | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [~] | 57 | Gemma coach and explainer | all | 🟨 SUPPORTING | 🟢 GREEN | Stretch | #4, #6, #39 |
+| [~] | 57 | Coach and explainer lines | all | 🟨 SUPPORTING | 🟢 GREEN | Stretch | #4, #6, #39 |
 | [~] | 58 | Breathing-dose card | all | ⬜ SEED / PITCH-ONLY | 🔴 RED-OK | Stretch | #11, #13, #18 |
 | [~] | 59 | Flood reports and crew mesh | all | ⬜ SEED / PITCH-ONLY | 🔴 RED-OK | Stretch | #48, #53 |
 

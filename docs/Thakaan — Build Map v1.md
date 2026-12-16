@@ -95,7 +95,7 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Priority:** 🟥 CORE · **Type:** Research · **Light:** 🟢 GREEN · **Checkpoint:** first Green window · **Blocked by:** —
 
-**Build:** Download and stage on the laptop: Bengaluru OSM extract; Open-Meteo hourly cache for the venue area (temperature, humidity, wind); the lwbgt C source; `ectemp_vectors.json`; Gemma 4 E2B `.litertlm`; OpenAQ key (stretch). Push the phone-side files by adb.
+**Build:** Download and stage on the laptop: Bengaluru OSM extract; Open-Meteo hourly cache for the venue area (temperature, humidity, wind); the lwbgt C source; `ectemp_vectors.json`; OpenAQ key (stretch). Push the phone-side files by adb.
 
 **Watch out:** never download at demo time. Venue Wi-Fi with 100+ teams is unreliable.
 
@@ -115,17 +115,17 @@ C also owns the held-out integrity of the metrics (#60).
 
 **Done when:** the hub streams all sensors with timestamps and provenance, on-device, no laptop.
 
-### #6: Inference seam and Diagnostics screen
+### #6: Diagnostics screen
 
 **Priority:** 🟥 CORE · **Type:** Prototype · **Light:** 🟢 GREEN · **Checkpoint:** CP-A · **Blocked by:** #5
 
-**Build:** One `InferenceEngine` interface with QNN, GPU and CPU back ends; manifest entries for `libcdsprpc.so`, legacy jniLibs packaging and `ADSP_LIBRARY_PATH`. A Diagnostics screen showing sensor health, thermal headroom, "N/N ops on NPU" and empty slots for "ECTemp vectors" and "Safety checks".
+**Build:** A Diagnostics screen showing sensor health, thermal headroom, whether each small model loads on the CPU, and empty slots for "ECTemp vectors" and "Safety checks". Every model runs on the CPU so the app behaves the same on any Android 8.0+ phone.
 
-**Watch out:** a session that creates without throwing may still be on the CPU; read the delegated-ops count.
+**Watch out:** budget phones have little memory; load a model only when its screen needs it and close it after.
 
-**Test:** load one tiny model; Diagnostics shows its NPU op count and back end.
+**Test:** Diagnostics loads each small model once and shows whether it ran.
 
-**Done when:** any model can be swapped behind the seam and its compute unit is visible.
+**Done when:** sensor health and model status are visible on the phone.
 
 ### #7: Stream recorder and replay harness
 
@@ -739,15 +739,15 @@ C also owns the held-out integrity of the metrics (#60).
 
 ## Phase 9: Optional and cut-first
 
-### #57: Gemma coach and explainer
+### #57: Coach and explainer lines
 
 **Priority:** 🟨 SUPPORTING · **Type:** Prototype · **Light:** 🟢 GREEN · **Checkpoint:** Stretch · **Blocked by:** #4, #6, #39
 
-**Build:** Gemma 4 E2B on the GPU (LiteRT-LM) phrases the level's top three drivers and the shift report in the worker's language, from a fixed action set.
+**Build:** Fixed template lines state the level's top driver and the action in the worker's language, from a fixed action set. No language model: it would not fit a budget phone.
 
-**Watch out:** the LLM never changes a level (Safety check 5). Fixed template lines are the fallback if it's slow or hot.
+**Watch out:** a wording guard (Safety check 5) rejects any line that changes the minutes, adds numbers or reassures.
 
-**Done when:** spoken explanations come from the LLM or the templates, never from neither.
+**Done when:** every alert is spoken with its reason line in the worker's language.
 
 ### #58: Breathing-dose card
 

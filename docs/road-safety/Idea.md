@@ -70,9 +70,10 @@ We have not shown that Thakaan reduces crashes. That needs the pilot in section 
 - In a 2025 survey of 1,000 Indian platform workers in 10 cities, 27% reported a traffic accident and 62% a near miss (self-reported, not peer-reviewed). https://trak.in/stories/27-gig-workers-encounter-accidents-25-work-more-than-70-hrs-week/
 
 **That the solution works as built:**
-- 572 automated tests pass, including the fail-safe property test, 6 tests for the pull-over guard, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
+- 558 automated tests pass, including the fail-safe property test, 6 tests for the pull-over guard, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
 - On an Android emulator: setup, sensing, a simulated fall with no answer (crew, supervisor, then SMS and 112 offered at about one minute), "I'm OK" without getting up (crew asked), and offline routing.
-- On a real phone (Snapdragon 8 Elite Gen 5, Android 16), earlier: the strain level, the core-temperature filter against its 7 published reference vectors, offline routing, the collapse countdown, and the safety checks.
+- On an Android 8.0 emulator with 2 GB of memory and 2 cores: setup, sensing, the fall check through to the alarm, the pickup check and a ride, with no crash.
+- On a real phone, earlier: the strain level, the core-temperature filter against its 7 published reference vectors, offline routing, the collapse countdown, and the safety checks.
 
 **Where it fails or is unproven (stated plainly):**
 - **No accuracy figure exists** for crash detection or drowsiness. The thresholds are design values, not tuned on real riders or real crashes.
@@ -84,7 +85,7 @@ We have not shown that Thakaan reduces crashes. That needs the pilot in section 
 ## 8. Feasibility
 
 - **Built and running:** the code is in the repository, with a README to build and run it. Everything shown in the demo video runs from the repository.
-- **Hardware:** any Android 13+ phone with front and rear cameras, an accelerometer and GPS. No wearable is needed; a Wear OS watch is optional.
+- **Hardware:** any Android 8.0+ phone, including budget 32-bit phones, with front and rear cameras, an accelerometer and GPS. Every model runs on the CPU; no special chip is needed. No wearable is needed; a Wear OS watch is optional.
 - **Cost to run:** no server and no data plan. Upkeep is the app itself and yearly map updates.
 - **Who deploys it:** a delivery platform or rider union, as an opt-in safety feature. Riders keep their data; the platform sees only levels.
 - **Pilot:** about 50 riders for 4 weeks in one city, comparing near misses and crashes with a matched group, and logging how often riders pulled over when told to. Before the pilot: staged drops of a mounted phone and logged rides over potholes and speed breakers, to set the crash thresholds; and drowsiness readings from riders at the end of long shifts.

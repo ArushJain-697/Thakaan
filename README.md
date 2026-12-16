@@ -45,7 +45,7 @@
 - **Phone placement.** Crash detection assumes the phone is mounted on the handlebar or carried on the rider. A phone falling off its mount at speed looks like a crash (one false countdown, cancelled with a tap). A crash below 15 km/h, or with no GPS fix just before it, is missed by this rule.
 - **Distraction.** While moving, the app speaks and vibrates; it never asks for a tap. The "I'm OK" answer comes after the bike has stopped.
 - **Heat to crash is evidence, not proof.** The studies above link heat and drowsiness to crashes; nobody has yet shown that Thakaan's prompts reduce crashes. That needs a pilot.
-- **Devices.** Built and tested on one Android phone (Snapdragon 8 Elite Gen 5, Android 16) and an emulator. The watch app has never run on a real watch.
+- **Devices.** It needs no special chip: every model runs on the CPU, and it installs on any Android 8.0 or newer phone, 32-bit or 64-bit. It was first built on one high-end phone and checked on emulators; it has not yet been timed on a real budget phone. The watch app has never run on a real watch.
 
 **After the pilot.** Delivery platforms or rider unions would deploy it; it runs on the rider's own phone with no server, so the running cost is the app's upkeep. A pilot needs about 50 riders for 4 weeks, logging crashes, near misses and how often riders pulled over when told to (the ride summary already counts prompts not followed).
 
@@ -87,7 +87,7 @@ The system answers seven questions, in order, before it says a word to the worke
 | Fail-safe invariant | Losing or degrading information can never lower the level; property-tested | Built, 6 live Safety checks seen on phone |
 | Provenance chips | Every value is REAL, REPLAY or SIMULATED; replay never shows as REAL | Built, seen on Home and Chhaya |
 | Hash-chained exposure log | Keystore-signed proof-of-exposure log, verified in the supervisor console | Built, tamper detection seen on phone |
-| Guarded LLM phrasing | Gemma 4 E2B phrases what the engine decided, from a fixed action set; template lines are the fallback | Built, loads on GPU |
+| Plain reasons | Each alert says why in the rider's language, from fixed template lines that a wording guard checks | Built |
 | Five languages | Spoken alerts in Hindi, Kannada, Tamil, Telugu and English with offline voices | Built; voices installed, wording needs native-speaker review |
 | Collapse detection | Fall or slump plus stillness, with a spoken "say haan" countdown first | Built, countdown seen on phone |
 | Supervisor console | Local web page; levels and coarse reasons only, never raw heart rate or voice | Built, verifier cross-checked |
@@ -119,7 +119,7 @@ Riding is light work (about 1.5 to 2.5 MET) and the wind keeps the body cool whi
 2. **We act before the estimate fails.** Core-temperature estimates miss almost every hot reading above about 39 °C, which is where heat stroke begins. So every action fires at **38.5 °C or below** (38.0 °C before acclimatisation), and an independent rest-heart-rate rule (sustained above 90 to 100 bpm) backs it up.
 3. **Missing information never lowers the level.** Stale heart rate holds its last anchor. Lost GNSS counts as sun. Missing weather counts as the hottest case. A blocked light sensor holds or raises the level. This is a property test, and each guard switched off makes the test fail.
 4. **Every number says where it came from.** REAL, REPLAY or SIMULATED is stamped at the sensor hub and inherited by anything computed from it. A strain score driven by replayed heart rate is shown as REPLAY.
-5. **The model never decides.** Gemma only phrases what the risk engine already decided. A model line is accepted only if it states the engine's own minute figure, adds no other numbers, quotes no temperature or pulse, and contains no reassurance. Otherwise the template line is shown. This guard was seen rejecting a Gemma line on the phone.
+5. **No model decides or words an alert.** Every alert line is a fixed template built from what the risk engine decided. A wording guard still checks any line against the engine's own minute figure, extra numbers, temperatures, pulse and reassurance, so no future phrasing model could change what a rider is told to do.
 
 A sixth property ties them together: **a check that cannot fail proves nothing.** Every safety check has a hidden guard switch that must turn it red. This caught a real defect: the "missing weather" guard turned nothing red when flipped, so check 6 was added.
 
@@ -279,7 +279,6 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 | Offline operation | No `INTERNET` permission (checked with `dumpsys package`); Chhaya re-routes instantly with **airplane mode on** |
 | Chhaya shade | 38% and 49% shade on two test routes; 9 to 35% of each route on guessed heights |
 | Hash-chain tamper detection | Hardware-backed key; a changed byte and a cut-off last entry both caught |
-| Gemma explainer | Loads on the GPU in well under 45 s; wording guard seen rejecting a line |
 | Chest-pocket pulse | Two real recordings read 70.6 and 73.2 against a counted pulse of 70 |
 | Provenance | Replay 20x shows the REPLAY chip on Home and Chhaya |
 
@@ -306,9 +305,8 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 | Area | Technology |
 |---|---|
 | Language and UI | Kotlin, Jetpack Compose (Material 3), coroutines and Flow |
-| Target | test phone, Android 16 (`compileSdk` 36, `minSdk` 33), arm64-v8a |
-| On-device models | LiteRT 1.4 with QNN delegate (Hexagon NPU), LiteRT GPU, MediaPipe Face Landmarker |
-| Language model | Gemma 4 E2B through LiteRT-LM on the Adreno GPU |
+| Target | Any Android 8.0+ phone (`minSdk` 26, `compileSdk` 36), 32-bit and 64-bit ARM; debug APK about 36 MB |
+| On-device models | LiteRT 1.4 on the CPU only, MediaPipe Face Landmarker; no NPU, GPU or language model needed |
 | Speech | Vosk offline digit grammar (en-IN, hi); Whisper-tiny as an advisory lab second opinion; Android offline TextToSpeech |
 | Native | `lwbgt` (Liljegren WBGT) through the NDK and JNI, built with CMake |
 | Routing and map data | Own Dijkstra over an OpenStreetMap-derived graph; shade tables precomputed on the laptop (H3 grid for the satellite-height layer) |
@@ -323,7 +321,7 @@ All of the following are recorded in [`docs/DEVICE_RESULTS.md`](docs/DEVICE_RESU
 ```
 app/src/main/java/com/thakaan/
   sensorhub/    foreground service, provenance stamping, recorder and replay
-  inference/    InferenceEngine seam: QNN, GPU and CPU back ends
+  inference/    where pushed speech model files live on the phone
   ppg/          fingertip PPG pipeline and quality gates
   body/         ECTemp, Gagge/PHS prior, hydration, excess HR, sit-to-stand
   brain/        tremor, Fitts, CUSUM, gait, brief PVT, symptoms
@@ -361,12 +359,12 @@ Set `JAVA_HOME` to Android Studio's bundled `jbr`, connect the test phone with U
 ./gradlew :app:installDebug
 ```
 
-The debug build also compiles the native WBGT library for arm64.
+The debug build also compiles the native WBGT library for 32-bit and 64-bit ARM.
 
 **Large assets are not committed.** Model files, OSM extracts and API keys are git-ignored. Stage them through adb or `adb`, and see [`docs/ASSETS.md`](docs/ASSETS.md):
 
 ```bash
-tools/push_models.sh                                     # push Gemma, Vosk and Whisper models to the phone
+tools/push_models.sh                                     # push the Vosk and Whisper speech models to the phone
 python tools/verify_assets.py --adb <path to adb>        # expect no PROBLEM lines
 ```
 
@@ -395,7 +393,7 @@ On the phone, open **Diagnostics**:
 
 - **ECTemp 7/7** vectors run on the device.
 - **Safety checks** run six live scenarios with PASS/FAIL; each has a hidden guard switch that must turn its row red.
-- **Models on this phone** shows each model's back end. A session that loads without throwing may still be on the CPU, so Diagnostics reads the delegated-ops count ("N/N ops on NPU") instead of trusting a successful load.
+- **Models on this phone** loads each small model on the CPU once and reports whether it ran.
 
 Device-only checks are tracked in [`docs/PHONE_CHECKLIST.md`](docs/PHONE_CHECKLIST.md).
 
