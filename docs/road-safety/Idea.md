@@ -1,0 +1,94 @@
+# Thakaan: keeping heat-tired delivery riders off the road
+
+**Road Safety Innovation Challenge and Hackathon 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians · Team Chole Bhature**
+
+## 1. Theme
+
+Theme 2, Protecting Two-Wheeler Riders and Pedestrians. Thakaan protects **two-wheeler riders**, specifically app-based delivery riders. It does not protect pedestrians, and we do not claim it does.
+
+## 2. Problem definition
+
+Two-wheeler occupants were 46.2% of India's road deaths in 2024, and people aged 18 to 45 were 66.1% (figures from the challenge brief). App-based delivery riders sit at the centre of both groups: young, on two-wheelers, and on the road 8 to 12 hours a day under delivery-time pressure.
+
+Their crash risk rises with two things nobody measures during their shift:
+
+- **Heat.** Riding at noon in an Indian summer, with a stop at every red light over hot tarmac, slowly raises body strain. Heat slows reactions and judgement before the rider feels ill.
+- **Tiredness.** Long hours and short sleep make riders drowsy, and a drowsy rider is the last to notice.
+
+The specific problem we address: **a rider who is too hot or too tired to ride safely gets no warning, keeps riding, and if they crash, help is slow to reach them.**
+
+## 3. Road users and place
+
+- **Users:** app-based food, grocery and parcel delivery riders on two-wheelers in Indian cities.
+- **Place:** hot Indian cities. The working build carries an offline map of central Bengaluru; any city's OpenStreetMap extract can be added.
+- **Deployer:** a delivery platform or a rider union, offering the app to its riders. It runs on the rider's own Android phone.
+
+## 4. Proposed solution
+
+Thakaan is an Android app that runs entirely on the rider's phone, offline, with no internet permission. It acts at three moments.
+
+**Before a ride: a 2-minute pickup check.** The front camera reads the rider's eyes for drowsiness, the rear camera and torch read the fingertip pulse, a short tapping game checks coordination, and the rider says how they feel. These combine with the day's heat exposure into one strain level: Cool, Warming, Strained or Danger.
+- Danger: **do not ride**. No "ride anyway" button.
+- Strained, drowsy eyes, or a reported symptom: rest first, with a timer.
+- Fit needs positive evidence. If the camera cannot see the eyes, the answer is "look again", never "fit".
+
+**While riding: a spoken pull-over guard.** The front camera reads the eyes in short windows (not at stops, not near the drop point, not when the phone is hot). If it sees drowsy signs, or the strain level reaches Strained or Danger, the phone **says** "pull over in shade and drink water, it takes 5 minutes" in the rider's language (Hindi, Kannada, Tamil, Telugu or English). It never asks for a tap while the bike is moving. It repeats every minute until the rider stops, then thanks them. The ride summary counts prompts that were not followed.
+
+**After a crash: detection and a help ladder.** If the rider was moving at 15 km/h or more, the phone feels a hard impact (3 g), and the rider is still stopped 8 seconds later, the phone asks aloud "are you OK?".
+- "I'm OK", followed by standing up and walking: nothing more happens.
+- No answer: it asks the rider's crew nearby over Bluetooth (no internet needed) and the supervisor at once, then, about a minute later, offers an SMS to the emergency contact with the location, and shows 112.
+- "I'm OK" but not getting up: it asks the crew first, then the supervisor and the SMS if nobody comes.
+
+**Between rides:** routes at Strained or Danger favour shaded roads and add a water stop, with the extra minutes shown. Drink and rest reminders are spoken.
+
+## 5. Novelty
+
+1. **Crash risk is judged from the rider's body, not from the road.** Existing rider safety tools (helmets, ABS, speed alerts) protect against the road. Thakaan watches whether the rider is fit to be on it, using only the phone they already carry.
+2. **A fit-to-ride gate with positive evidence.** The app has to see the rider's eyes and a non-strained level before it says "fit".
+3. **Voice-only while moving.** Every in-ride prompt is spoken, with its time cost, in the rider's language. The screen is never the channel at speed.
+4. **Crash detection that does not need the rider to lie still.** Fall detectors on phones and watches usually wait for stillness. A hurt rider who is conscious moves, and needs the question most; Thakaan uses the bike's speed instead.
+5. **Fail-safe by design.** Losing information (no GPS, no face, no pulse) can never lower a warning. This rule is checked by a property test that runs 1,500 randomly generated shifts with information removed or corrupted.
+6. **Offline and private.** No internet permission. Pulse, face and voice never leave the phone; a supervisor sees only the level.
+
+## 6. Road safety impact
+
+The mechanism is simple: fewer heat-tired and drowsy riders on the road at the worst moments, and faster help after a crash.
+
+- **Fewer impaired-riding minutes.** Riders at Danger are stopped before they start; riders who become drowsy or strained mid-ride are told to stop.
+- **Faster help after a crash.** A crash that leaves the rider unable to call is turned into a crew, supervisor and SMS alert within about a minute.
+- **A measurable behaviour change.** The app records how often riders pulled over when told to, which a platform can act on (for example, not penalising a rider for a rest the app asked for).
+
+We have not shown that Thakaan reduces crashes. That needs the pilot in section 8.
+
+## 7. Evidence
+
+**That heat and drowsiness cause crashes:**
+- Motorcycle crash attendances in Sabzevar, Iran (2011 to 2017) rose on hot and extremely hot days, with heat giving the largest risk estimates; about 11% of attendances were attributed to non-optimal temperatures. *Environmental Science and Pollution Research*, 2022. https://link.springer.com/10.1007/s11356-022-21151-8
+- Across 272 Latin American cities (2000 to 2019), road deaths were 1.16 times as likely on very hot days and 1.18 times on extremely hot days. SALURBAL, Drexel University, 2025. https://drexel.edu/lac/media/news/2025/October/heat-road-mortality/
+- In Jinan, China, high temperatures were associated with road deaths over the following days, most strongly for motorcycle occupants. https://pmc.ncbi.nlm.nih.gov/articles/PMC11074458
+- The driver was drowsy, measured by eye closure, in 9.5% of crashes in a large US naturalistic driving study (car drivers; no rider-specific figure found). AAA Foundation for Traffic Safety. https://aaafoundation.org/prevalence-drowsy-driving-crashes-estimates-large-scale-naturalistic-driving-study/
+- In a 2025 survey of 1,000 Indian platform workers in 10 cities, 27% reported a traffic accident and 62% a near miss (self-reported, not peer-reviewed). https://trak.in/stories/27-gig-workers-encounter-accidents-25-work-more-than-70-hrs-week/
+
+**That the solution works as built:**
+- 572 automated tests pass, including the fail-safe property test, 6 tests for the pull-over guard, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
+- On an Android emulator: setup, sensing, a simulated fall with no answer (crew, supervisor, then SMS and 112 offered at about one minute), "I'm OK" without getting up (crew asked), and offline routing.
+- On a real phone (Snapdragon 8 Elite Gen 5, Android 16), earlier: the strain level, the core-temperature filter against its 7 published reference vectors, offline routing, the collapse countdown, and the safety checks.
+
+**Where it fails or is unproven (stated plainly):**
+- **No accuracy figure exists** for crash detection or drowsiness. The thresholds are design values, not tuned on real riders or real crashes.
+- **Night, rain and helmets:** the eye reading needs a visible face in usable light. At night, behind a tinted or fogged visor, or in rain, it often cannot read the eyes, which gives no drowsiness warning (it never wrongly says "fit").
+- **Phone placement:** a phone falling off its mount at speed looks like a crash (one false prompt, cancelled with a tap). A crash under 15 km/h, or with no GPS fix just before it, is missed by the crash rule.
+- **Rural roads:** the offline map is city-only, and GPS speed is less reliable with poor sky view.
+- **Translations:** the Hindi, Kannada, Tamil and Telugu lines need review by native speakers.
+
+## 8. Feasibility
+
+- **Built and running:** the code is in the repository, with a README to build and run it. Everything shown in the demo video runs from the repository.
+- **Hardware:** any Android 13+ phone with front and rear cameras, an accelerometer and GPS. No wearable is needed; a Wear OS watch is optional.
+- **Cost to run:** no server and no data plan. Upkeep is the app itself and yearly map updates.
+- **Who deploys it:** a delivery platform or rider union, as an opt-in safety feature. Riders keep their data; the platform sees only levels.
+- **Pilot:** about 50 riders for 4 weeks in one city, comparing near misses and crashes with a matched group, and logging how often riders pulled over when told to. Before the pilot: staged drops of a mounted phone and logged rides over potholes and speed breakers, to set the crash thresholds; and drowsiness readings from riders at the end of long shifts.
+
+## 9. Team
+
+Team Chole Bhature. The heat-strain engine, sensing and routing were first built in October 2026. The road-safety features listed in the README ("What is new for this challenge") were added for this challenge. Every dataset, model and library used is credited in the repository's README and `docs/`.
