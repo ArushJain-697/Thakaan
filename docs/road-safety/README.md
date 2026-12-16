@@ -9,7 +9,7 @@ Theme 2, Protecting Two-Wheeler Riders and Pedestrians. Submissions close 20 Dec
 | Proof of concept | This repository as a ZIP on Google Drive, with the top-level README. It installs on any Android 8.0+ phone (32-bit or 64-bit) | Zip and upload |
 | Demo video (2 min max) | Record on a phone, script below | Not recorded |
 
-To rebuild the deck after editing `deck.html`, print it from Edge or Chrome: `msedge --headless --no-pdf-header-footer --print-to-pdf="Thakaan Pitch Deck.pdf" deck.html`. It uses the Kohinoor Devanagari font that ships with macOS.
+To rebuild the deck after editing `deck.html`, print it from Edge or Chrome: `msedge --headless --no-pdf-header-footer --print-to-pdf="Thakaan Pitch Deck.pdf" deck.html`. The fonts (Overpass and Noto Sans Devanagari, SIL Open Font License) and the street photos (Unsplash License; photographers Zoshua Colah, Adhitya Sibikumar and Atharva Tulsi) are in [`assets/`](assets/), so it prints the same on any machine.
 
 ## Demo video script (about 2 minutes)
 

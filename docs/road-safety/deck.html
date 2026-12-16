@@ -62,6 +62,7 @@
         font-weight: 800; font-size: 19px; line-height: 1; box-shadow: inset 0 0 0 1.5px rgba(25,25,23,.18); }
   .foot { position: absolute; left: 64px; bottom: 40px; font-size: 14px; color: var(--sub); max-width: 900px; }
   .dark .foot { color: var(--sub-d); }
+  .sep { margin: 0 12px; color: var(--yellow); }
   .credit { position: absolute; font-size: 11px; color: rgba(244,240,230,.8); }
 
   /* App screens: the only lifted objects; the shadow says "this is a phone, held above the page" */
@@ -82,11 +83,11 @@
   .s1 .scale { display: flex; gap: 30px; margin-top: 40px; font-size: 22px; }
 
   /* 2 problem */
-  .s2 .big { position: absolute; left: 52px; top: 18px; font-size: 290px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
-  .s2 .big-cap { position: absolute; left: 64px; top: 330px; width: 600px; font-size: 25px; line-height: 1.38; }
+  .s2 .big { position: absolute; left: 50px; top: 30px; font-size: 232px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .s2 .big-cap { position: absolute; left: 64px; top: 296px; width: 600px; font-size: 25px; line-height: 1.38; }
   .s2 .big-cap b { font-weight: 800; }
-  .s2 .src { position: absolute; left: 64px; top: 480px; font-size: 14px; }
-  .s2 .facts { position: absolute; right: 64px; top: 64px; width: 420px; }
+  .s2 .src { position: absolute; left: 64px; top: 446px; font-size: 14px; }
+  .s2 .facts { position: absolute; right: 64px; top: 60px; width: 430px; }
   .s2 .facts h2 { font-size: 30px; line-height: 1.12; margin-bottom: 18px; }
   .s2 .fact { padding: 16px 0 18px; }
   .s2 .fact + .fact { border-top: 2px dashed rgba(25,25,23,.28); }
@@ -114,17 +115,17 @@
   .s4 .ladder .lv, .s4 .ladder .k { font-size: 22px; white-space: normal; line-height: 1.2; }
   .s4 .ladder .k { font-weight: 700; }
   .s4 .ladder p { font-size: 19px; line-height: 1.3; }
-  .s4 .ph1 { position: absolute; left: 760px; top: 60px; width: 220px; height: 420px; }
-  .s4 .ph2 { position: absolute; left: 1000px; top: 150px; width: 220px; height: 420px; }
-  .s4 .c1 { position: absolute; left: 760px; top: 494px; width: 220px; }
-  .s4 .c2 { position: absolute; left: 1000px; top: 584px; width: 200px; }
+  .s4 .ph1 { position: absolute; left: 760px; top: 70px; width: 220px; height: 300px; }
+  .s4 .ph2 { position: absolute; left: 1000px; top: 190px; width: 220px; height: 300px; }
+  .s4 .c1 { position: absolute; left: 760px; top: 384px; width: 220px; }
+  .s4 .c2 { position: absolute; left: 1000px; top: 504px; width: 210px; }
 
   /* 5 pull-over guard */
   .s5 .ph { position: absolute; left: 64px; top: 64px; width: 300px; height: 720px; border-radius: 26px 26px 0 0; }
   .s5 .txt { position: absolute; left: 450px; top: 62px; width: 770px; }
   .s5 .kicker { font-size: 22px; font-weight: 700; color: var(--sub-d); }
   .s5 .spoken { position: relative; margin-top: 26px; font-size: 46px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
-  .s5 .spoken::before { content: "\201C"; position: absolute; left: -44px; top: -10px; font-size: 110px; line-height: 1; color: var(--yellow); }
+  .s5 .spoken::before { content: "\201C"; position: absolute; left: -58px; top: -10px; font-size: 110px; line-height: 1; color: var(--yellow); }
   .s5 .hi { margin-top: 16px; font-size: 22px; line-height: 1.55; color: var(--sub-d); }
   .s5 .road { margin-top: 36px; }
   .s5 .stops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 18px; }
@@ -136,10 +137,10 @@
   .s6 .txt { position: absolute; left: 64px; top: 58px; width: 640px; }
   .s6 h2 { font-size: 46px; line-height: 1.02; }
   .s6 .lede { margin-top: 18px; font-size: 19px; color: var(--sub); max-width: 560px; }
-  .s6 .ph1 { position: absolute; left: 786px; top: 34px; width: 200px; height: 360px; }
-  .s6 .ph2 { position: absolute; left: 1016px; top: 34px; width: 200px; height: 360px; }
-  .s6 .c1 { position: absolute; left: 786px; top: 402px; width: 215px; }
-  .s6 .c2 { position: absolute; left: 1016px; top: 402px; width: 200px; }
+  .s6 .ph1 { position: absolute; left: 786px; top: 34px; width: 200px; height: 330px; }
+  .s6 .ph2 { position: absolute; left: 1016px; top: 34px; width: 200px; height: 330px; }
+  .s6 .c1 { position: absolute; left: 786px; top: 374px; width: 215px; }
+  .s6 .c2 { position: absolute; left: 1016px; top: 374px; width: 200px; }
   .s6 .road { position: absolute; left: 0; right: 0; top: 486px; bottom: 0; background: var(--asphalt); color: var(--paint); }
   .s6 .road .edge { position: absolute; left: 0; right: 0; top: 10px; height: 3px; background: var(--paint); opacity: .85; }
   .s6 .stones { position: absolute; left: 64px; right: 150px; top: -46px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
@@ -149,15 +150,15 @@
   .s6 .stone.alarm p { color: #FFB3AE; font-weight: 600; }
 
   /* 7 architecture: three roads merge into one level and leave by four exits */
-  .s7 h2 { position: absolute; left: 64px; top: 52px; font-size: 38px; width: 1100px; }
-  .s7 svg { position: absolute; left: 0; top: 120px; }
+  .s7 h2 { position: absolute; left: 64px; top: 46px; font-size: 36px; width: 1150px; line-height: 1.08; }
+  .s7 svg { position: absolute; left: 0; top: 160px; }
   .s7 .in, .s7 .out { position: absolute; width: 260px; }
   .s7 .in b, .s7 .out b { display: block; font-size: 20px; font-weight: 800; }
   .s7 .in p, .s7 .out p { font-size: 15px; line-height: 1.35; color: var(--sub-d); }
-  .s7 .core { position: absolute; left: 520px; top: 238px; width: 240px; text-align: center; }
+  .s7 .core { position: absolute; left: 520px; top: 278px; width: 240px; text-align: center; }
   .s7 .core b { font-size: 22px; font-weight: 800; color: var(--yellow); }
   .s7 .core .lv { display: inline-block; font-size: 16px; margin: 6px 6px 0; }
-  .s7 .rules { position: absolute; left: 64px; right: 150px; top: 568px; display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: 40px; }
+  .s7 .rules { position: absolute; left: 64px; right: 150px; top: 596px; display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: 40px; }
   .s7 .rules b { display: block; font-size: 18px; color: var(--yellow); margin-bottom: 4px; }
   .s7 .rules p { font-size: 15px; line-height: 1.4; color: #E6E1D5; }
 
@@ -168,7 +169,8 @@
   .s8 .num { font-size: 150px; font-weight: 900; line-height: .9; letter-spacing: -0.04em; color: var(--yellow); margin-top: 26px; }
   .s8 .l .after { font-size: 18px; color: var(--sub-d); margin: 10px 0 14px; }
   .s8 ul { list-style: none; }
-  .s8 li { font-size: 17px; line-height: 1.38; padding: 5px 0; }
+  .s8 li { font-size: 17px; line-height: 1.38; padding: 6px 0; }
+  .s8 .l li + li { border-top: 2px dashed rgba(244,240,230,.16); }
   .s8 .l li { color: #E6E1D5; }
   .s8 .r ul { margin-top: 34px; }
   .s8 .r li { font-size: 20px; padding: 12px 0; }
@@ -207,7 +209,7 @@
       <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span>
     </div>
   </div>
-  <p class="foot" style="color:#E6E1D5">Team Chole Bhature · Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders</p>
+  <p class="foot" style="color:#E6E1D5">Team Bhole Chature<span class="sep">/</span>Road Safety Innovation Challenge 2027<span class="sep">/</span>Theme 2: Protecting Two-Wheeler Riders</p>
   <p class="credit" style="right:56px;top:22px">Photo: Zoshua Colah, Unsplash</p>
   <div class="km" aria-label="Slide 1">1</div>
 </section>
@@ -301,7 +303,7 @@
     <div class="edge"></div>
     <div class="stones">
       <div class="stone"><div class="km">0 s</div><p>Riding at 15 km/h or more.</p></div>
-      <div class="stone"><div class="km">hit</div><p>Over 3 g, then the speed drops to a stop.</p></div>
+      <div class="stone"><div class="km">Hit</div><p>Over 3 g, then the speed drops to a stop.</p></div>
       <div class="stone"><div class="km">+8 s</div><p>Still stopped: <q>Are you OK? Say haan or tap.</q> It does not wait for the body to lie still.</p></div>
       <div class="stone alarm"><div class="km">+23 s</div><p>No answer in 15 s: nearby crew (Bluetooth, no internet) and the supervisor are asked at once.</p></div>
       <div class="stone alarm"><div class="km">+83 s</div><p>SMS with location to the emergency contact. 112 on screen.</p></div>
@@ -326,16 +328,16 @@
     </g>
     <rect x="520" y="100" width="240" height="140" rx="70" fill="#262622" stroke="#F2B705" stroke-width="3"/>
   </svg>
-  <div class="in" style="left:64px;top:146px"><b>Body</b><p>Fingertip pulse, a core-temperature trend filter.</p></div>
-  <div class="in" style="left:64px;top:266px"><b>Brain</b><p>Eye closure and yawns, tapping speed, tremor.</p></div>
-  <div class="in" style="left:64px;top:386px"><b>Exposure</b><p>Sun and shade, wet-bulb heat, time since last rest.</p></div>
+  <div class="in" style="left:64px;top:186px"><b>Body</b><p>Fingertip pulse, a core-temperature trend filter.</p></div>
+  <div class="in" style="left:64px;top:306px"><b>Brain</b><p>Eye closure and yawns, tapping speed, tremor.</p></div>
+  <div class="in" style="left:64px;top:426px"><b>Exposure</b><p>Sun and shade, wet-bulb heat, time since last rest.</p></div>
   <div class="core"><b>Strain level</b><br>
     <span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><br>
     <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span></div>
-  <div class="out" style="left:972px;top:128px"><b>Pickup verdict</b><p>Ride, rest or look again.</p></div>
-  <div class="out" style="left:972px;top:228px"><b>Spoken pull-over</b><p>In five languages, with the minutes it takes.</p></div>
-  <div class="out" style="left:972px;top:328px"><b>Shade-aware route</b><p>At Strained or Danger, favours shade and adds a water stop.</p></div>
-  <div class="out" style="left:972px;top:428px"><b>Help ladder</b><p>Crew, supervisor, SMS, 112.</p></div>
+  <div class="out" style="left:972px;top:168px"><b>Pickup verdict</b><p>Ride, rest or look again.</p></div>
+  <div class="out" style="left:972px;top:268px"><b>Spoken pull-over</b><p>In five languages, with the minutes it takes.</p></div>
+  <div class="out" style="left:972px;top:368px"><b>Shade-aware route</b><p>At Strained or Danger, favours shade and adds a water stop.</p></div>
+  <div class="out" style="left:972px;top:468px"><b>Help ladder</b><p>Crew, supervisor, SMS, 112.</p></div>
   <div class="rules">
     <div><b>Offline</b><p>Kotlin and Jetpack Compose. The app has no internet permission.</p></div>
     <div><b>Fail-safe</b><p>Losing GPS, face or pulse can never lower a warning. A property test checks it over 1,500 random degraded shifts.</p></div>
@@ -375,7 +377,7 @@
 <section class="slide dark s9" aria-label="Pilot">
   <img class="photo" src="assets/night-road.jpg" width="1200" height="1798" alt="Riders on a city road at night, lit orange by street lights">
   <div class="txt">
-    <h1>Next: <span class="y">50 riders</span>, 4 weeks, one city.</h1>
+    <h1>Next: <span class="y">50 riders</span>, 4&nbsp;weeks, one&nbsp;city.</h1>
     <p class="lede">Against a matched group: crashes, near misses, and how often riders pulled over when told to.</p>
     <div class="rows">
       <div><b>Before the pilot</b><p>Staged drops of a mounted phone, and logged rides over potholes and speed breakers, to set the crash thresholds.</p></div>
