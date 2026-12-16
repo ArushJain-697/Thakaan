@@ -106,19 +106,26 @@
   .s3 dd { font-size: 19px; line-height: 1.42; margin: 4px 0 20px; }
   .s3 .not { font-size: 17px; color: var(--sub); }
 
-  /* 4 pickup check */
-  .s4 .txt { position: absolute; left: 64px; top: 60px; width: 640px; }
-  .s4 h2 { font-size: 46px; line-height: 1.02; }
-  .s4 .how { margin-top: 16px; font-size: 17px; color: var(--sub); max-width: 580px; }
-  .s4 .ladder { margin-top: 26px; }
-  .s4 .ladder > div { display: grid; grid-template-columns: 270px 1fr; gap: 20px; padding: 9px 0; align-items: baseline; }
-  .s4 .ladder .lv, .s4 .ladder .k { font-size: 22px; white-space: normal; line-height: 1.2; }
-  .s4 .ladder .k { font-weight: 700; }
-  .s4 .ladder p { font-size: 19px; line-height: 1.3; }
-  .s4 .ph1 { position: absolute; left: 760px; top: 70px; width: 220px; height: 300px; }
-  .s4 .ph2 { position: absolute; left: 1000px; top: 190px; width: 220px; height: 300px; }
-  .s4 .c1 { position: absolute; left: 760px; top: 384px; width: 220px; }
-  .s4 .c2 { position: absolute; left: 1000px; top: 504px; width: 210px; }
+  /* 4 pickup check: a verdict board. The verdict is the big type; Danger sits on an asphalt band because it is
+     the one answer that stops the ride. Real app screens on the right show the same verdicts. */
+  .s4 h2 { position: absolute; left: 64px; top: 52px; font-size: 44px; line-height: 1.02; width: 1150px; }
+  .s4 .how { position: absolute; left: 64px; top: 112px; width: 740px; font-size: 17px; color: var(--sub); }
+  .s4 .board { position: absolute; left: 0; width: 860px; top: 196px; }
+  .s4 .row { display: grid; grid-template-columns: 240px 1fr; align-items: baseline; padding: 15px 40px 15px 64px; }
+  .s4 .row + .row { border-top: 2px dashed rgba(25,25,23,.22); }
+  .s4 .row .lv, .s4 .row .k { font-size: 18px; white-space: normal; line-height: 1.25; }
+  .s4 .row .k { font-weight: 700; color: var(--sub); }
+  .s4 .row .v { font-size: 27px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  .s4 .row .v small { display: block; font-size: 16px; font-weight: 500; color: var(--sub); margin-top: 4px; letter-spacing: 0; }
+  .s4 .row.stop { background: var(--asphalt); color: var(--paint); border-top: 0; padding-top: 20px; padding-bottom: 20px; }
+  .s4 .row.stop + .row { border-top: 0; }
+  .s4 .row.stop .lv { color: var(--danger-d); }
+  .s4 .row.stop .v { font-size: 34px; }
+  .s4 .row.stop .v small { color: var(--sub-d); }
+  .s4 .clips { position: absolute; left: 904px; top: 150px; width: 312px; }
+  .s4 .clip { border-radius: 14px; overflow: hidden; box-shadow: 0 24px 44px -26px rgba(0,0,0,.5); }
+  .s4 .clip img { width: 100%; height: auto; }
+  .s4 .clips .cap { margin: 10px 0 26px; }
 
   /* 5 pull-over guard */
   .s5 .ph { position: absolute; left: 64px; top: 64px; width: 300px; height: 720px; border-radius: 26px 26px 0 0; }
@@ -163,17 +170,18 @@
   .s7 .rules p { font-size: 15px; line-height: 1.4; color: #E6E1D5; }
 
 
-  /* 7b the rest of the shift: a list on paint, the watch first because it is new */
-  .s7b h2 { position: absolute; left: 64px; top: 56px; width: 380px; font-size: 46px; line-height: 1.02; }
-  .s7b .lede { position: absolute; left: 64px; top: 228px; width: 360px; font-size: 18px; color: var(--sub); }
-  .s7b .list { position: absolute; left: 500px; right: 64px; top: 56px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; }
-  .s7b .item { padding: 14px 0 16px; border-top: 2px dashed rgba(25,25,23,.26); }
-  .s7b .item b { display: block; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  /* 7b the rest of the shift: the watch photo carries the slide because the watch is the new part */
+  .s7b .photo { position: absolute; left: 0; top: 0; width: 430px; height: 720px; object-fit: cover; object-position: 40% 50%; }
+  .s7b .txt { position: absolute; left: 486px; right: 64px; top: 52px; }
+  .s7b h2 { font-size: 40px; line-height: 1.04; }
+  .s7b .watch { margin-top: 22px; padding-bottom: 18px; }
+  .s7b .watch b { font-size: 24px; font-weight: 800; }
+  .s7b .watch b span { background: var(--yellow); padding: 1px 8px 0; margin-right: 10px; font-size: 15px; vertical-align: 3px; }
+  .s7b .watch p { font-size: 17px; line-height: 1.42; margin-top: 6px; }
+  .s7b .list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
+  .s7b .item { padding: 14px 0 18px; border-top: 2px dashed rgba(25,25,23,.26); }
+  .s7b .item b { display: block; font-size: 18px; font-weight: 800; margin-bottom: 3px; }
   .s7b .item p { font-size: 15.5px; line-height: 1.4; color: var(--sub); }
-  .s7b .item.lead { grid-column: 1 / -1; border-top: 0; padding-top: 0; }
-  .s7b .item.lead b { font-size: 26px; }
-  .s7b .item.lead b span { color: var(--ink); background: var(--yellow); padding: 0 8px; margin-right: 8px; }
-  .s7b .item.lead p { font-size: 17px; color: var(--ink); }
 
   /* 8 evidence: what is shown on asphalt, what is not on paint */
   .s8 .l { position: absolute; left: 0; top: 0; bottom: 0; width: 600px; background: var(--asphalt); color: var(--paint); padding: 58px 56px 0 64px; }
@@ -216,7 +224,7 @@
   <div class="veil"></div>
   <div class="txt">
     <h1>Pull over before the crash. <span class="y">Get help after it.</span></h1>
-    <p class="lead">Thakaan is an offline Android app for delivery riders on two-wheelers. It reads the rider, not the road: heat strain and sleepy eyes, then a spoken order to stop.</p>
+    <p class="lead">Thakaan is an offline Android app for delivery riders on two-wheelers. It watches the rider for heat strain and sleepy eyes, and tells them out loud when to stop.</p>
     <div class="scale" aria-label="The four strain levels">
       <span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span>
       <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span>
@@ -255,7 +263,7 @@
       <dt>WHERE</dt><dd>Any Android 8.0 or newer phone, budget ones included. This build carries an offline map of central Bengaluru; any city's OpenStreetMap extract can be added.</dd>
       <dt>WHO OFFERS IT</dt><dd>A delivery platform or rider union. The rider keeps the data; the platform sees only a level.</dd>
     </dl>
-    <p class="not">It does not protect pedestrians, and we do not claim it does.</p>
+    <p class="not">Pedestrians are not covered.</p>
   </div>
   <p class="credit" style="right:20px;bottom:12px">Photo: Adhitya Sibikumar, Unsplash</p>
   <div class="km" aria-label="Slide 3" style="right:auto;left:640px">3</div>
@@ -263,21 +271,21 @@
 
 <!-- 4 -->
 <section class="slide s4" aria-label="Pickup check">
-  <div class="txt">
-    <h2>Before each pickup: ride, rest, or look again</h2>
-    <p class="how">About 2 minutes: eyes and yawns on the front camera, pulse from a fingertip on the rear camera, a tapping game, how they feel, and the day's heat.</p>
-    <div class="ladder">
-      <div><span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><p>Fit to ride.</p></div>
-      <div><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><p>Fit to ride. Drink water first.</p></div>
-      <div><span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained, a symptom, or sleepy eyes</span><p>Rest 5 minutes, then check again.</p></div>
-      <div><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span><p>Do not ride now. Rest 10 minutes. There is no ride-anyway button.</p></div>
-      <div><span class="k">Eyes not seen</span><p>Look at the screen again. Never "fit" by default.</p></div>
-    </div>
+  <h2>Before each pickup: ride, rest, or look again</h2>
+  <p class="how">A check of about 2 minutes: eyes and yawns on the front camera, pulse from a fingertip on the rear camera, a tapping game, how the rider feels, and the day's heat.</p>
+  <div class="board">
+    <div class="row"><span class="lv cool"><i class="g cool" aria-hidden="true"></i>Cool</span><p class="v">Fit to ride.</p></div>
+    <div class="row"><span class="lv warming"><i class="g warming" aria-hidden="true"></i>Warming</span><p class="v">Fit to ride. Drink water first.</p></div>
+    <div class="row"><span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained, a symptom, or sleepy eyes</span><p class="v">Rest 5 minutes, then check again.</p></div>
+    <div class="row stop"><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span><p class="v">Do not ride now.<small>A 10 minute rest. This screen has no ride-anyway button.</small></p></div>
+    <div class="row"><span class="k">Eyes not seen</span><p class="v">Look at the camera again.<small>The app never says "fit" without seeing the eyes.</small></p></div>
   </div>
-  <div class="screen ph1"><img src="shots/verdict.png" width="540" height="1032" alt="Verdict screen: Do not ride now. Rest in shade and drink water. Start 10 minute rest."></div>
-  <p class="cap c1">At Danger.</p>
-  <div class="screen ph2"><img src="shots/rest.png" width="540" height="1032" alt="Verdict screen: Take 5 minutes to rest, with Start 5 minute rest and Ride anyway"></div>
-  <p class="cap c2">At Strained, after the rider reported thirst.</p>
+  <div class="clips">
+    <div class="clip"><img src="shots/rest-clip.png" width="540" height="312" alt="App screen: Take 5 minutes to rest. Sit in shade and drink water, then check again. Buttons: Start 5 minute rest, Ride anyway."></div>
+    <p class="cap">Strained, after the rider said they were thirsty.</p>
+    <div class="clip"><img src="shots/verdict-clip.png" width="540" height="258" alt="App screen: Do not ride now. Rest in shade and drink water. Tell someone how you feel. Button: Start 10 minute rest."></div>
+    <p class="cap">Danger. Only the rest button.</p>
+  </div>
   <p class="foot">Screens from the app on an Android emulator.</p>
   <div class="km" aria-label="Slide 4">4</div>
 </section>
@@ -286,7 +294,7 @@
 <section class="slide dark s5" aria-label="Pull-over guard">
   <div class="screen ph"><img src="shots/riding.png" width="540" height="1136" alt="Riding screen at Strained with a red banner: stop, rest in shade and drink water now"></div>
   <div class="txt">
-    <p class="kicker">While riding, the phone speaks. The screen is never the channel at speed.</p>
+    <p class="kicker">On the bike, the phone talks, so the rider does not need to look at the screen.</p>
     <p class="spoken">The heat is getting to you. Pull over in shade and drink water. It takes 5 minutes.</p>
     <p class="hi" lang="hi">गर्मी आप पर असर कर रही है। छाँव में रुककर पानी पिएँ। इसमें 5 मिनट लगेंगे।</p>
     <div class="road">
@@ -297,7 +305,7 @@
         <div><b>Stopped for 10 s</b><p><q>Good. Rest and drink water. Check again before you ride.</q></p></div>
       </div>
     </div>
-    <p class="note">With no GPS fix the rider counts as moving, so the warning never goes quiet.</p>
+    <p class="note">If GPS drops out, the app assumes the rider is still moving and keeps warning.</p>
   </div>
   <div class="km" aria-label="Slide 5">5</div>
 </section>
@@ -305,7 +313,7 @@
 <!-- 6 -->
 <section class="slide s6" aria-label="Crash help">
   <div class="txt">
-    <h2>A crash is found from speed and impact, then help is called on a clock</h2>
+    <h2>A crash is caught from speed and impact. Then help is called in a fixed order.</h2>
     <p class="lede">Riding on after a jolt (a pothole) cancels it. A fall off the bike takes the same path. A spoken "I'm OK" is believed only if the rider then stands and walks: the Get-Up Vote. Nothing is sent or dialled without a tap, and 112 is always on screen.</p>
   </div>
   <div class="screen ph1"><img src="shots/countdown.png" width="540" height="1032" alt="Red card: Are you OK? Say haan or tap, with an I'm OK button"></div>
@@ -327,7 +335,7 @@
 
 <!-- 7 -->
 <section class="slide dark s7" aria-label="How it works">
-  <h2>One phone, offline: three signals merge into one level, which leaves by four exits</h2>
+  <h2>Three kinds of signal, one strain level, four things the app does with it. All offline.</h2>
   <svg width="1280" height="420" viewBox="0 0 1280 420" aria-hidden="true">
     <g fill="none" stroke="#34342F" stroke-width="30">
       <path d="M330 50 C 430 50, 440 170, 520 170"/><path d="M330 170 L 520 170"/><path d="M330 290 C 430 290, 440 170, 520 170"/>
@@ -341,7 +349,7 @@
     </g>
     <rect x="520" y="100" width="240" height="140" rx="70" fill="#262622" stroke="#F2B705" stroke-width="3"/>
   </svg>
-  <div class="in" style="left:64px;top:186px"><b>Body</b><p>Fingertip pulse, a core-temperature trend filter.</p></div>
+  <div class="in" style="left:64px;top:186px"><b>Body</b><p>Fingertip pulse, and core temperature estimated from heart rate.</p></div>
   <div class="in" style="left:64px;top:306px"><b>Brain</b><p>Eye closure and yawns, tapping speed, tremor.</p></div>
   <div class="in" style="left:64px;top:426px"><b>Exposure</b><p>Sun and shade, wet-bulb heat, time since last rest.</p></div>
   <div class="core"><b>Strain level</b><br>
@@ -354,24 +362,27 @@
   <div class="rules">
     <div><b>Offline</b><p>Kotlin and Jetpack Compose. The app has no internet permission.</p></div>
     <div><b>Fail-safe</b><p>Losing GPS, face or pulse can never lower a warning. A property test checks it over 1,500 random degraded shifts.</p></div>
-    <div><b>Private</b><p>Pulse, face and voice stay on the phone. A supervisor sees the level and coarse reasons only.</p></div>
+    <div><b>Private</b><p>Pulse, face and voice stay on the phone. A supervisor sees the level and the main reasons, nothing more.</p></div>
   </div>
   <div class="km" aria-label="Slide 7">7</div>
 </section>
 
 <!-- 8 -->
 <section class="slide s7b" aria-label="The rest of the shift">
-  <h2>Also on the phone, for the whole shift</h2>
-  <p class="lede">The heat engine came first; riding safety was built on top of it. These parts keep working when the rider is off the bike.</p>
-  <div class="list">
-    <div class="item lead"><b><span>New</span>Optional watch</b><p>Any Wear OS 3+ watch adds a wrist pulse every 30 s and a second fall signal. It can only raise concern; a low wrist reading never clears anything. Off until the rider turns on "Use a watch".</p></div>
-    <div class="item"><b>Strain forecast</b><p>"Strained in about N min", from the last 20 minutes of strain, so a rest can be planned before it is needed.</p></div>
-    <div class="item"><b>Drink, rest, check-in reminders</b><p>Rest after 120, 75 or 40 minutes at Cool, Warming or Strained. Never while riding, during an alarm or at Danger. They never change a level.</p></div>
-    <div class="item"><b>Sharing rules in the rider's words</b><p>Who sees the level, the reasons or the location. Rules can only take sharing away; an alarm still sends level and location.</p></div>
-    <div class="item"><b>Crew mesh and supervisor console</b><p>Nearby phones pass levels over Bluetooth with no internet. The console checks a signed record of the shift.</p></div>
-    <div class="item"><b>Budget phones</b><p>Android 8.0 and newer, 32 or 64-bit, every model on the CPU. The build shrank from 144 MB to about 36 MB.</p></div>
-    <div class="item"><b>Collapse at work</b><p>A hard fall, then lying still for 8 s, starts the same 15 s spoken check as a crash.</p></div>
+  <img class="photo" src="assets/watch-pulse.jpg" width="1400" height="933" alt="A person checks a heart-rate reading on a round smartwatch">
+  <div class="txt">
+    <h2>The rest of the shift</h2>
+    <div class="watch"><b><span>New</span>An optional watch</b><p>A Wear OS 3 or newer watch sends a wrist pulse every 30 s and can report a fall. A high pulse raises concern; a low one never clears it. It stays off until the rider turns on "Use a watch".</p></div>
+    <div class="list">
+      <div class="item"><b>Strain forecast</b><p>"Strained in about N min", worked out from the last 20 minutes, so the rider can plan a rest.</p></div>
+      <div class="item"><b>Reminders</b><p>Drink, rest and check in. Rest comes after 120, 75 or 40 minutes at Cool, Warming or Strained. None while riding or at Danger.</p></div>
+      <div class="item"><b>Sharing rules</b><p>The rider picks who sees the level, the reasons and the location. If an alarm goes off, level and location are sent anyway.</p></div>
+      <div class="item"><b>Crew and supervisor</b><p>Nearby phones swap levels over Bluetooth. The supervisor's page checks a signed record of the shift.</p></div>
+      <div class="item"><b>Collapse at work</b><p>A hard fall followed by 8 s of lying still starts the same spoken check as a crash.</p></div>
+      <div class="item"><b>Cheap phones</b><p>Android 8.0 and up, all models on the CPU. The app went from 144 MB to about 36 MB.</p></div>
+    </div>
   </div>
+  <p class="credit" style="left:486px;bottom:44px;color:var(--sub)">Photo: Nik, Unsplash</p>
   <div class="km" aria-label="Slide 8">8</div>
 </section>
 
@@ -415,7 +426,7 @@
       <div><b>Running cost</b><p>App upkeep and yearly map updates. No server, no data plan.</p></div>
     </div>
   </div>
-  <p class="credits">Everything in this deck runs from the repository. Photos (Unsplash License): Zoshua Colah, Adhitya Sibikumar, Atharva Tulsi. Type: Overpass and Noto Sans Devanagari (SIL Open Font License).</p>
+  <p class="credits">Every app screen in this deck comes from the code in the repository. Photos (Unsplash License): Zoshua Colah, Adhitya Sibikumar, Nik, Atharva Tulsi. Type: Overpass and Noto Sans Devanagari (SIL Open Font License).</p>
   <div class="km" aria-label="Slide 10">10</div>
 </section>
 
