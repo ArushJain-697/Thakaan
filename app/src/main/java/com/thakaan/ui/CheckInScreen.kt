@@ -26,24 +26,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The daily 3-tap check-in (#28): slept, ate, unwell. Three questions, one tap each, nothing typed, every answer optional.
- * A skip stores all-unknown, and unknown never counts as a benign cause. Never blocks the job: Skip is always there.
+ * The daily check-in (#28): slept, ate, unwell, hours of sleep and wake time. One tap each, nothing typed, every answer optional.
+ * A skip stores all-unknown, and unknown never counts as a benign cause. Never blocks the job: Skip is always there. The two sleep
+ * answers start the sleep clock ([com.thakaan.body.SleepClock]).
  */
 @Composable
-fun CheckInScreen(onAnswer: (sleptWell: Boolean?, ate: Boolean?, unwell: Boolean?) -> Unit) {
+fun CheckInScreen(onAnswer: (sleptWell: Boolean?, ate: Boolean?, unwell: Boolean?, sleptHours: Int?, wokeAtMin: Int?) -> Unit) {
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             var slept by remember { mutableStateOf<Boolean?>(null) }
             var ate by remember { mutableStateOf<Boolean?>(null) }
             var unwell by remember { mutableStateOf<Boolean?>(null) }
+            var hours by remember { mutableStateOf<Int?>(null) }
+            var woke by remember { mutableStateOf<Int?>(null) }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("Today's check-in", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Three taps. It stays on this phone.", fontSize = 16.sp, color = Color.DarkGray)
+                Text("A few taps. It stays on this phone.", fontSize = 16.sp, color = Color.DarkGray)
                 Question("Did you sleep well last night?", slept) { slept = it }
                 Question("Have you eaten today?", ate) { ate = it }
                 Question("Do you feel unwell right now?", unwell) { unwell = it }
-                Button(onClick = { onAnswer(slept, ate, unwell) }, Modifier.fillMaxWidth().height(64.dp)) { Text("Done", fontSize = 22.sp) }
-                OutlinedButton(onClick = { onAnswer(null, null, null) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Skip", fontSize = 18.sp) }
+                Choice("How many hours did you sleep?", listOf(3, 4, 5, 6, 7, 8).map { (if (it == 8) "8+" else "$it") to it }, hours) { hours = it }
+                Choice("When did you wake up?", listOf(4, 5, 6, 7, 8, 9, 10, 11).map { "%d am".format(it) to it * 60 } + listOf("12 pm" to 12 * 60, "2 pm" to 14 * 60, "4 pm" to 16 * 60, "6 pm" to 18 * 60), woke) { woke = it }
+                Text("Your sleep and wake time tell the sleep clock when tiredness will catch up with you, even at night when the camera cannot see your eyes.", fontSize = 14.sp, color = Color.DarkGray)
+                Button(onClick = { onAnswer(slept, ate, unwell, hours, woke) }, Modifier.fillMaxWidth().height(64.dp)) { Text("Done", fontSize = 22.sp) }
+                OutlinedButton(onClick = { onAnswer(null, null, null, null, null) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Skip", fontSize = 18.sp) }
             }
         }
     }
@@ -60,6 +66,24 @@ private fun Question(text: String, value: Boolean?, set: (Boolean?) -> Unit) {
                 // Tapping the chosen answer again clears it, so "unknown" is always reachable.
                 if (on) Button(onClick = { set(null) }, mod) { Text("✓ $label", fontSize = 20.sp) }
                 else OutlinedButton(onClick = { set(v) }, mod) { Text(label, fontSize = 20.sp) }
+            }
+        }
+    }
+}
+
+/** A row of one-tap answers, wrapped four to a line. Tapping the chosen answer again clears it. */
+@Composable
+private fun <T> Choice(text: String, options: List<Pair<String, T>>, value: T?, set: (T?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text, fontSize = 20.sp)
+        options.chunked(4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, v) ->
+                    val mod = Modifier.weight(1f).height(52.dp)
+                    if (value == v) Button(onClick = { set(null) }, mod) { Text("\u2713 $label", fontSize = 16.sp) }
+                    else OutlinedButton(onClick = { set(v) }, mod) { Text(label, fontSize = 16.sp) }
+                }
+                repeat(4 - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
             }
         }
     }

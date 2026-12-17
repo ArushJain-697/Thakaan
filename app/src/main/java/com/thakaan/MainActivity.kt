@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
             }
             var checkInShown by remember { mutableStateOf(checkInDue(checkIns, today())) }
             if (checkInShown) {
-                CheckInScreen(onAnswer = { slept, ate, unwell -> checkIns.save(DailyCheckIn(today(), slept, ate, unwell)); checkInShown = false })
+                CheckInScreen(onAnswer = { slept, ate, unwell, hours, woke -> checkIns.save(DailyCheckIn(today(), slept, ate, unwell, hours, woke)); checkInShown = false })
                 return@setContent
             }
             var running by remember { mutableStateOf(ShiftRuntime.isRunning) }

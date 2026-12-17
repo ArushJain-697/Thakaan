@@ -63,7 +63,12 @@ import com.thakaan.chhaya.RoadGraph
 import com.thakaan.chhaya.RoadGraphStore
 import com.thakaan.chhaya.ShadeLayer
 import com.thakaan.chhaya.TrafficEstimate
+import com.thakaan.body.SleepState
+import com.thakaan.exposure.SolarPosition
 import com.thakaan.ride.Alertness
+import com.thakaan.ride.GlareLines
+import com.thakaan.ride.GlareWarner
+import com.thakaan.settings.PrefsCheckInStore
 import com.thakaan.ride.CameraDecision
 import com.thakaan.ride.Fitness
 import com.thakaan.ride.RideCameraPolicy
@@ -188,15 +193,23 @@ fun RideTab(
                         AppCard {
                             Text("Before you ride", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Text("Check your face, pulse, a quick tapping game and how you feel. About 2 minutes. If you are fit to ride, the map starts. If not, you rest first.", fontSize = 15.sp, color = Ink.sub)
+                            val sleepCtx = LocalContext.current
+                            val sleep = remember { todaysSleep(sleepCtx) }
+                            if (sleep != null) {
+                                val atRisk = sleep.atRisk(nowMinOfDay())
+                                Text(sleep.line(nowMinOfDay()), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = if (atRisk) Ink.alertInk else Ink.ink)
+                            }
                             PrimaryAction("Start pickup check", onClick = onStartCheck, enabled = running)
                         }
                     }
                     RideSession.Stage.ASSESSING -> {
                         val o = ride.pending
+                        val assessCtx = LocalContext.current
                         LaunchedEffect(o) {
                             delay(1500) // let the engine take the new pulse and answers into the level
                             val level = ShiftRuntime.snapshot.value?.level ?: Level.WARMING
-                            ride.fitness = RideFitness.assess(level, o?.fatigue, o?.symptoms)
+                            val sleep = todaysSleep(assessCtx)?.takeIf { it.atRisk(nowMinOfDay()) }
+                            ride.fitness = RideFitness.assess(level, o?.fatigue, o?.symptoms, sleep?.line(nowMinOfDay()))
                             ride.stage = RideSession.Stage.VERDICT
                         }
                         AppCard { Text("Reading your check...", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
@@ -215,7 +228,7 @@ fun RideTab(
                             }
                             Verdict.REST -> {
                                 PrimaryAction("Start ${f.restMinutes} minute rest", onClick = { ride.startRest(f.restMinutes) })
-                                if (f.restMinutes < RideFitness.REST_DANGER_MIN) SecondaryAction("Ride anyway", onClick = onStartRide)
+                                if (!f.hardStop) SecondaryAction("Ride anyway", onClick = onStartRide)
                             }
                             Verdict.RETRY -> PrimaryAction("Check again", onClick = onStartCheck)
                         }
@@ -283,6 +296,10 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
             val monitor = remember { RideMonitor(ctx) }
             // Spoken pull-over prompts: a rider at speed cannot read the banners below.
             val guard = remember { com.thakaan.ride.RideGuard() }
+            // The sleep clock (works with no face in view) and low-sun glare, both spoken.
+            val sleep = remember { todaysSleep(ctx) }
+            val glare = remember { GlareWarner() }
+            var headingKnown by remember { mutableStateOf(false) }
             val voice = remember { AlertDelivery(ctx.applicationContext) }
             val lang = remember { com.thakaan.settings.PrefsProfileStore(ctx).load()?.language ?: com.thakaan.risk.Lang.HI }
             DisposableEffect(Unit) { onDispose { monitor.stop(); voice.shutdown() } }
@@ -304,7 +321,7 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                         gpsFresh = engine.gnssTNanos != 0L && nowNs - engine.gnssTNanos < 10_000_000_000L
                         if (gpsFresh) { rider = engine.position; speed = engine.gnssSpeedMs } else speed = null
                     }
-                    if (NavRoute.metres(last, rider) > 3.0) { heading = NavRoute.bearing(last, rider); last = rider }
+                    if (NavRoute.metres(last, rider) > 3.0) { heading = NavRoute.bearing(last, rider); last = rider; headingKnown = true }
                     val pr = p.nav.project(rider.first, rider.second)
                     progress = pr.progressM
                     if (sim == null && gpsFresh && pr.lateralM > 40.0) {
@@ -322,10 +339,14 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                         if (alertness == Alertness.DROWSY) { drowsyBanner = true; drowsyNow = true; buzz(ctx) }
                     }
                     val level = ShiftRuntime.snapshot.value?.level ?: Level.COOL
-                    guard.onTick(t, speed, level, drowsyNow)?.let { say ->
+                    val sleepRisk = sleep?.atRisk(nowMinOfDay()) == true
+                    val guardSaid = guard.onTick(t, speed, level, drowsyNow, sleepRisk)?.let { say ->
                         if (say.kind != com.thakaan.ride.GuardSayKind.STOPPED) buzz(ctx)
                         voice.speak(com.thakaan.ride.RideLines.line(say, lang), lang)
-                    }
+                    } != null
+                    val sun = if (gpsFresh) SolarPosition.at(System.currentTimeMillis() / 1000, rider.first, rider.second) else null
+                    val side = glare.onTick(t, speed, sun, if (headingKnown) heading else null)
+                    if (side != null && !guardSaid) voice.speak(GlareLines.line(side, lang), lang)
                     if (monitor.alertness == Alertness.NO_FACE) alertness = Alertness.NO_FACE
                     note = monitor.note
 
@@ -519,4 +540,13 @@ private fun RideMap(
             }
         } else { drawCircle(Color.White, 20f, me); drawCircle(Color.Black, 14f, me) }
     }
+}
+
+private fun nowMinOfDay(): Int = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+
+/** Today's sleep clock from the check-in, or null when the rider did not give both sleep answers today. */
+private fun todaysSleep(ctx: Context): SleepState? {
+    val c = PrefsCheckInStore(ctx).load() ?: return null
+    val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
+    return if (c.date == today) c.sleep else null
 }

@@ -1,20 +1,32 @@
 package com.thakaan.settings
 
 import android.content.Context
+import com.thakaan.body.SleepState
 import org.json.JSONObject
 
 /**
- * The daily 3-tap check-in (#28): slept, ate, unwell. Each answer may be left unknown, and unknown is never read as a
- * benign cause. It stays on the phone (invariant 7). Only "slept poorly" feeds the brain-battery context today; "ate" and
- * "unwell" are recorded for later use and do not change any level (they can never lower one).
+ * The daily check-in (#28): slept, ate, unwell, plus how many hours of sleep and when the rider woke. Each answer may be left
+ * unknown, and unknown is never read as a benign cause. It stays on the phone (invariant 7). "Slept poorly" feeds the
+ * brain-battery context; hours slept and wake time drive the sleep clock ([sleep]); "ate" and "unwell" are recorded for later
+ * use and do not change any level (they can never lower one).
  */
-class DailyCheckIn(val date: String, val sleptWell: Boolean?, val ate: Boolean?, val unwell: Boolean?) {
+class DailyCheckIn(
+    val date: String, val sleptWell: Boolean?, val ate: Boolean?, val unwell: Boolean?,
+    /** Hours slept last night, or null. */
+    val sleptHours: Int? = null,
+    /** Wake time in minutes after midnight, or null. */
+    val wokeAtMin: Int? = null,
+) {
+    /** The sleep clock for today, only when both sleep answers were given. */
+    val sleep: SleepState? get() = if (sleptHours != null && wokeAtMin != null) SleepState(sleptHours.toDouble(), wokeAtMin) else null
+
     /** The value the engine expects: true only when the worker said they slept badly; unknown stays unknown. */
     val sleptPoorly: Boolean? get() = sleptWell?.not()
 
     fun toJson(): String {
         val o = JSONObject().put("date", date)
         sleptWell?.let { o.put("slept", it) }; ate?.let { o.put("ate", it) }; unwell?.let { o.put("unwell", it) }
+        sleptHours?.let { o.put("hours", it) }; wokeAtMin?.let { o.put("woke", it) }
         return o.toString()
     }
 
@@ -23,7 +35,10 @@ class DailyCheckIn(val date: String, val sleptWell: Boolean?, val ate: Boolean?,
             val o = JSONObject(s)
             val d = o.getString("date")
             if (!Regex("""\d{4}-\d{2}-\d{2}""").matches(d)) null
-            else DailyCheckIn(d, o.opt("slept") as? Boolean, o.opt("ate") as? Boolean, o.opt("unwell") as? Boolean)
+            else DailyCheckIn(
+                d, o.opt("slept") as? Boolean, o.opt("ate") as? Boolean, o.opt("unwell") as? Boolean,
+                (o.opt("hours") as? Int)?.takeIf { it in 0..16 }, (o.opt("woke") as? Int)?.takeIf { it in 0 until 24 * 60 },
+            )
         } catch (_: Exception) { null }
     }
 }

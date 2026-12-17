@@ -66,7 +66,7 @@ class RideCameraPolicy {
 enum class Verdict { FIT, REST, RETRY }
 
 /** What the pickup check decided. [restMinutes] is how long to rest when the verdict is REST. */
-class Fitness(val verdict: Verdict, val headline: String, val detail: String, val restMinutes: Int = 0)
+class Fitness(val verdict: Verdict, val headline: String, val detail: String, val restMinutes: Int = 0, val hardStop: Boolean = false)
 
 /**
  * The pickup check's decision: fit to ride, rest first, or look again. Fit needs POSITIVE evidence: a face that was read and a
@@ -80,13 +80,24 @@ object RideFitness {
     const val YAWNS_LIMIT = 2
     const val REST_MIN = 5
     const val REST_DANGER_MIN = 10
+    /**
+     * A short nap for a rider the sleep clock puts in the sleepy zone. In NASA's long-haul cockpit rest study (Rosekind et al.,
+     * NASA TM-108839, 1994) pilots given a 40-minute rest slept about 26 minutes and stayed more alert through descent and landing
+     * than pilots who did not rest. 20 minutes keeps the nap short of deep sleep.
+     */
+    const val NAP_MIN = 20
 
     fun drowsy(f: FatigueSummary): Boolean = f.valid && (f.perclos >= PERCLOS_LIMIT || f.longClosures >= LONG_CLOSURES_LIMIT || f.yawns >= YAWNS_LIMIT)
 
-    fun assess(level: Level, fatigue: FatigueSummary?, symptoms: Set<Symptom>?): Fitness {
-        if (level == Level.DANGER) return Fitness(Verdict.REST, "Do not ride now", "Rest in shade and drink water. Tell someone how you feel.", REST_DANGER_MIN)
+    /**
+     * [sleepClockLine] is non-null only when the sleep clock puts the rider in the sleepy zone now (see [com.thakaan.body.SleepClock]);
+     * it can send a rider to nap, never make one fit.
+     */
+    fun assess(level: Level, fatigue: FatigueSummary?, symptoms: Set<Symptom>?, sleepClockLine: String? = null): Fitness {
+        if (level == Level.DANGER) return Fitness(Verdict.REST, "Do not ride now", "Rest in shade and drink water. Tell someone how you feel.", REST_DANGER_MIN, hardStop = true)
         if (level == Level.STRAINED) return Fitness(Verdict.REST, "Take $REST_MIN minutes to rest", "Sit in shade and drink water, then check again.", REST_MIN)
         if (!symptoms.isNullOrEmpty()) return Fitness(Verdict.REST, "Take $REST_MIN minutes to rest", "You reported how you feel. Drink water and rest, then check again.", REST_MIN)
+        if (sleepClockLine != null) return Fitness(Verdict.REST, "Take a $NAP_MIN minute nap", "$sleepClockLine. Your hours awake and the time of day put you where tired riders crash. A short nap helps more than pushing on.", NAP_MIN)
         if (fatigue == null || !fatigue.valid) return Fitness(Verdict.RETRY, "Look at the screen again", "The camera could not see your eyes. Hold the phone at arm's length in good light and try again.")
         if (drowsy(fatigue)) return Fitness(Verdict.REST, "Take $REST_MIN minutes to rest", "You look tired. Drink water and rest, then check again.", REST_MIN)
         return if (level == Level.WARMING) Fitness(Verdict.FIT, "Fit to ride", "Drink some water before you go.")

@@ -47,10 +47,36 @@ class RideGuardTest {
     @Test fun everyLineInEveryLanguageExistsAndPullOverLinesStateTheirTimeCost() {
         for (lang in Lang.entries) for (r in PullOverReason.entries) {
             val line = RideLines.line(GuardSay(GuardSayKind.PULL_OVER, r), lang)
-            val minutes = if (r == PullOverReason.DANGER) RideFitness.REST_DANGER_MIN else RideFitness.REST_MIN
+            val minutes = when (r) { PullOverReason.DANGER -> RideFitness.REST_DANGER_MIN; PullOverReason.SLEEP_CLOCK -> RideFitness.NAP_MIN; else -> RideFitness.REST_MIN }
             assertTrue("$lang $r states its minutes", line.contains(minutes.toString()))
             assertTrue(RideLines.line(GuardSay(GuardSayKind.PULL_OVER_AGAIN, r), lang).length > line.length)
         }
         for (lang in Lang.entries) assertTrue(RideLines.line(GuardSay(GuardSayKind.STOPPED, null), lang).isNotBlank())
+    }
+
+    @Test fun sleepClockAsksForANapAndRepeatsOnlyEveryFifteenMinutes() {
+        val g = RideGuard()
+        val said = (0..1000).mapNotNull { t -> g.onTick(t.toDouble(), moving, Level.COOL, false, sleepClockRisk = true)?.let { t to it.kind } }
+        assertEquals(listOf(0 to GuardSayKind.PULL_OVER, 900 to GuardSayKind.PULL_OVER_AGAIN), said)
+        assertEquals(1, g.ignored)
+        assertTrue(RideLines.line(GuardSay(GuardSayKind.PULL_OVER, PullOverReason.SLEEP_CLOCK), Lang.EN).contains("${RideFitness.NAP_MIN} minutes"))
+    }
+
+    @Test fun sleepClockDoesNotNagAfterEveryStop() {
+        val g = RideGuard()
+        assertEquals(PullOverReason.SLEEP_CLOCK, g.onTick(0.0, moving, Level.COOL, false, true)!!.reason)
+        (1..20).forEach { g.onTick(it.toDouble(), still, Level.COOL, false, true) }
+        repeat(100) { assertNull(g.onTick(30.0 + it, moving, Level.COOL, false, true)) }
+    }
+
+    @Test fun cameraDrowsinessOutranksTheSleepClock() {
+        val g = RideGuard()
+        g.onTick(0.0, moving, Level.COOL, false, true)
+        val s = g.onTick(5.0, moving, Level.COOL, true, true)!!
+        assertEquals(GuardSayKind.PULL_OVER, s.kind); assertEquals(PullOverReason.DROWSY, s.reason)
+    }
+
+    @Test fun everyLanguageHasASleepClockLine() {
+        for (l in Lang.values()) assertTrue(RideLines.line(GuardSay(GuardSayKind.PULL_OVER, PullOverReason.SLEEP_CLOCK), l).isNotBlank())
     }
 }

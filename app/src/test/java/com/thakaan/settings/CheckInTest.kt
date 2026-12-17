@@ -38,4 +38,16 @@ class CheckInTest {
         assertNull(DailyCheckIn.fromJson("{\"date\":\"yesterday\"}"))
         assertNull(DailyCheckIn.fromJson("{\"slept\":true}"))
     }
+
+    @Test fun sleepAnswersRoundTripAndStartTheSleepClock() {
+        val back = DailyCheckIn.fromJson(DailyCheckIn("2026-12-17", false, null, null, sleptHours = 5, wokeAtMin = 6 * 60).toJson())!!
+        assertEquals(5, back.sleptHours); assertEquals(360, back.wokeAtMin)
+        assertEquals(5.0, back.sleep!!.sleptHours, 0.0)
+    }
+
+    @Test fun olderEntriesAndHalfAnswersHaveNoSleepClock() {
+        assertNull(DailyCheckIn.fromJson("{\"date\":\"2026-12-17\",\"slept\":true}")!!.sleep)
+        assertNull(DailyCheckIn("2026-12-17", null, null, null, sleptHours = 6).sleep)
+        assertNull(DailyCheckIn.fromJson("{\"date\":\"2026-12-17\",\"hours\":40,\"woke\":9999}")!!.sleptHours)
+    }
 }

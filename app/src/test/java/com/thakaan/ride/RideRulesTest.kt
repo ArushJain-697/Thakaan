@@ -115,4 +115,23 @@ class RideRulesTest {
         assertFalse(RideFitness.drowsy(unreadable))
         assertTrue(RideFitness.drowsy(fatigue(perclos = 0.5)))
     }
+
+    // ---------------------------------------------------------------- sleep clock
+    @Test fun sleepClockSendsAnAlertLookingRiderToNapButNeverBlocksRideAnyway() {
+        val f = RideFitness.assess(Level.COOL, fatigue(), emptySet(), "Sleep clock: in the sleepy zone now")
+        assertEquals(Verdict.REST, f.verdict); assertEquals(RideFitness.NAP_MIN, f.restMinutes); assertFalse(f.hardStop)
+    }
+
+    @Test fun sleepClockStillWarnsWhenTheCameraCannotSeeTheEyes() {
+        assertEquals(Verdict.REST, RideFitness.assess(Level.COOL, unreadable, emptySet(), "Sleep clock: in the sleepy zone now").verdict)
+    }
+
+    @Test fun dangerOutranksTheSleepClockAndHasNoRideAnyway() {
+        val f = RideFitness.assess(Level.DANGER, fatigue(), emptySet(), "Sleep clock: in the sleepy zone now")
+        assertEquals(RideFitness.REST_DANGER_MIN, f.restMinutes); assertTrue(f.hardStop)
+    }
+
+    @Test fun noSleepAnswersChangeNothing() {
+        assertEquals(Verdict.FIT, RideFitness.assess(Level.COOL, fatigue(), emptySet(), null).verdict)
+    }
 }
