@@ -10,6 +10,9 @@ import java.util.UUID
 /** [ask] is set when the buddy is asking for help ([MeshCodec.ASK_CHECK] or [MeshCodec.ASK_ALARM]) or answering one. */
 class BuddyEvent(val tag: String, val level: Level, val atSec: Long, val ask: Int? = null)
 
+/** Someone reported hurt on the road by a nearby Thakaan phone. [distanceM] is null when this phone has no position. */
+class HurtNearby(val lat: Double, val lon: Double, val atSec: Long, val distanceM: Double?)
+
 class CrewMeshState(
     val enabled: Boolean = false,
     val status: String = "Off",
@@ -19,6 +22,8 @@ class CrewMeshState(
     val buddy: List<BuddyEvent> = emptyList(),
     /** Goes up each time a flood report arrives, so the map knows to look in [CrewMesh.drainFloods]. */
     val floodVersion: Int = 0,
+    /** Hurt reports within [CrewMesh.HURT_SHOW_M] heard in the last half hour, newest first. */
+    val hurt: List<HurtNearby> = emptyList(),
 )
 
 /**
@@ -36,6 +41,8 @@ object CrewMesh {
     private var key: ByteArray? = null
     private var memberId: String = ""
     private val floodInbox = ArrayList<FloodNotice>()
+    /** Lay responders are dispatched within 500 m in the Stockholm trial (Ringh et al., NEJM 2015); a rider covers 2 km in minutes. */
+    const val HURT_SHOW_M = 2_000.0
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("thakaan_crew", Context.MODE_PRIVATE)
 
@@ -108,6 +115,13 @@ object CrewMesh {
         node?.originateBuddy(if (coming) MeshCodec.ASK_COMING else MeshCodec.ASK_CANNOT, System.currentTimeMillis() / 1000)
     }
 
+    /** Tell nearby Thakaan phones someone is hurt here. False while the mesh is off (nothing is sent). */
+    fun reportHurt(lat: Double, lon: Double): Boolean {
+        val n = node ?: return false
+        n.originateHurt(lat, lon, System.currentTimeMillis() / 1000)
+        return true
+    }
+
     /** Flood reports heard since the last call; the map applies them to its road graph. */
     @Synchronized fun drainFloods(): List<FloodNotice> = floodInbox.toList().also { floodInbox.clear() }
 
@@ -129,6 +143,13 @@ object CrewMesh {
                 val ev = BuddyEvent("%04X".format(r.alert.memberTag and 0xFFFF), level, r.alert.atSec, ask)
                 _state.value = copy(heard = _state.value.heard + 1, lastHeardSec = now, buddy = (listOf(ev) + _state.value.buddy).take(8))
             }
+            is Received.Hurt -> {
+                val d = r.distanceM
+                val list = if (d != null && d > HURT_SHOW_M) _state.value.hurt
+                else (listOf(HurtNearby(r.notice.lat, r.notice.lon, r.notice.reportedAtSec, d)) + _state.value.hurt)
+                    .filter { now - it.atSec < MeshCodec.HURT_TTL_MIN * 60L }.take(5)
+                _state.value = copy(heard = _state.value.heard + 1, lastHeardSec = now, hurt = list)
+            }
             is Received.Ignored -> Unit
         }
     }
@@ -136,6 +157,6 @@ object CrewMesh {
     private fun copy(
         enabled: Boolean = _state.value.enabled, status: String = _state.value.status, paired: Boolean = _state.value.paired,
         heard: Int = _state.value.heard, lastHeardSec: Long? = _state.value.lastHeardSec, buddy: List<BuddyEvent> = _state.value.buddy,
-        floodVersion: Int = _state.value.floodVersion,
-    ) = CrewMeshState(enabled, status, paired, heard, lastHeardSec, buddy, floodVersion)
+        floodVersion: Int = _state.value.floodVersion, hurt: List<HurtNearby> = _state.value.hurt,
+    ) = CrewMeshState(enabled, status, paired, heard, lastHeardSec, buddy, floodVersion, hurt)
 }

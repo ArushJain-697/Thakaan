@@ -149,6 +149,61 @@ class RoadGraph(json: String) {
         return if (sqrt(bd) * 111_320.0 <= maxM) best else null
     }
 
+    /** The nearest edge within [maxM] metres, with the compass bearing of its nearest straight piece walked from u to v. */
+    class EdgeHit(val edge: Int, val bearingUv: Double, val distM: Double)
+
+    /** Every edge within [maxM] metres, each with the bearing of its nearest straight piece walked from u to v. */
+    fun edgeHitsWithin(lat: Double, lon: Double, maxM: Double): List<EdgeHit> {
+        val k = cos(Math.toRadians(lat))
+        val out = ArrayList<EdgeHit>()
+        for (e in 0 until edgeCount) {
+            val g = edgeGeom[e]
+            var bd = Double.MAX_VALUE; var brg = 0.0
+            var i = 0
+            while (i + 3 < g.size) {
+                val ay = g[i] / 1e6; val ax = g[i + 1] / 1e6; val by = g[i + 2] / 1e6; val bx = g[i + 3] / 1e6
+                val px = (lon - ax) * k; val py = lat - ay
+                val sx = (bx - ax) * k; val sy = by - ay
+                val len2 = sx * sx + sy * sy
+                if (len2 >= 1e-18) {
+                    val t = ((px * sx + py * sy) / len2).coerceIn(0.0, 1.0)
+                    val dx = px - t * sx; val dy = py - t * sy
+                    val d = dx * dx + dy * dy
+                    if (d < bd) { bd = d; brg = (Math.toDegrees(kotlin.math.atan2(sx, sy)) + 360.0) % 360.0 }
+                }
+                i += 2
+            }
+            val dist = sqrt(bd) * 111_320.0
+            if (dist <= maxM) out += EdgeHit(e, brg, dist)
+        }
+        return out
+    }
+
+    fun nearestEdgeHit(lat: Double, lon: Double, maxM: Double): EdgeHit? {
+        val k = cos(Math.toRadians(lat))
+        var best = -1; var bd = Double.MAX_VALUE; var bx0 = 0.0; var by0 = 0.0; var bx1 = 0.0; var by1 = 0.0
+        for (e in 0 until edgeCount) {
+            val g = edgeGeom[e]
+            var i = 0
+            while (i + 3 < g.size) {
+                val ay = g[i] / 1e6; val ax = g[i + 1] / 1e6; val by = g[i + 2] / 1e6; val bx = g[i + 3] / 1e6
+                val px = (lon - ax) * k; val py = lat - ay
+                val sx = (bx - ax) * k; val sy = by - ay
+                val len2 = sx * sx + sy * sy
+                val t = if (len2 < 1e-18) 0.0 else ((px * sx + py * sy) / len2).coerceIn(0.0, 1.0)
+                val dx = px - t * sx; val dy = py - t * sy
+                val d = dx * dx + dy * dy
+                if (d < bd && len2 >= 1e-18) { bd = d; best = e; bx0 = ax; by0 = ay; bx1 = bx; by1 = by }
+                i += 2
+            }
+        }
+        if (best < 0) return null
+        val dist = sqrt(bd) * 111_320.0
+        if (dist > maxM) return null
+        val brg = (Math.toDegrees(kotlin.math.atan2((bx1 - bx0) * k, by1 - by0)) + 360.0) % 360.0
+        return EdgeHit(best, brg, dist)
+    }
+
     fun metresBetween(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
         val dy = (bLat - aLat) * 111_320.0
         val dx = (bLon - aLon) * 111_320.0 * cos(Math.toRadians((aLat + bLat) / 2))

@@ -63,6 +63,13 @@ import com.thakaan.chhaya.RoadGraph
 import com.thakaan.chhaya.RoadGraphStore
 import com.thakaan.chhaya.ShadeLayer
 import com.thakaan.chhaya.TrafficEstimate
+import com.thakaan.chhaya.LegalWay
+import com.thakaan.chhaya.PedLines
+import com.thakaan.chhaya.PedZoneCoach
+import com.thakaan.chhaya.PedZones
+import com.thakaan.chhaya.Zone
+import com.thakaan.chhaya.WrongWayDetector
+import com.thakaan.chhaya.WrongWayLines
 import com.thakaan.body.SleepState
 import com.thakaan.exposure.SolarPosition
 import com.thakaan.ride.Alertness
@@ -113,7 +120,7 @@ class RideSession {
 
 /** The road graph, its router and the route plan for a ride. The router is the same one the Route tab uses, asked for the fastest way. */
 internal object RideNav {
-    class Ctx(val graph: RoadGraph, val router: ChhayaRouter)
+    class Ctx(val graph: RoadGraph, val router: ChhayaRouter, val zones: PedZones?)
     class Plan(val nav: NavRoute, val route: Route, val etaMin: Double)
 
     @Volatile private var cached: Ctx? = null
@@ -121,7 +128,8 @@ internal object RideNav {
     fun get(ctx: Context): Ctx? = cached ?: try {
         val g = RoadGraphStore.get(ctx) ?: return null
         val shade = ctx.assets.open("chhaya/shade.json").bufferedReader().use { ShadeLayer(it.readText()) }
-        Ctx(g, ChhayaRouter(g, shade, FloodStore.get(ctx))).also { cached = it }
+        val zones = try { ctx.assets.open("chhaya/zones.json").bufferedReader().use { PedZones(it.readText()) } } catch (_: Exception) { null }
+        Ctx(g, ChhayaRouter(g, shade, FloodStore.get(ctx)), zones).also { cached = it }
     } catch (_: Exception) { null }
 
     /** The fastest route to the drop point, with an arrival time that allows for the typical traffic of this hour on each road. */
@@ -149,7 +157,7 @@ internal object RideNav {
 @Composable
 fun RideTab(
     ride: RideSession, running: Boolean, onToggleHub: () -> Unit,
-    onStartCheck: () -> Unit, onStartRide: () -> Unit, onOpenSettings: () -> Unit,
+    onStartCheck: () -> Unit, onStartRide: () -> Unit, onOpenSettings: () -> Unit, onHurt: () -> Unit,
 ) {
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -168,6 +176,8 @@ fun RideTab(
                     IconAction(Glyph.GEAR, "Settings", onOpenSettings)
                 }
                 snapNow?.let { CollapseBanner(it) }
+                HurtNearbyBanner(onGo = if (ride.stage == RideSession.Stage.WAITING) { p -> ride.dest = p } else null)
+                SecondaryAction("Someone is hurt", onClick = onHurt)
                 when (ride.stage) {
                     RideSession.Stage.WAITING -> {
                         if (!running) AppCard(tint = Ink.warnBg, border = Ink.warnInk) {
@@ -306,6 +316,12 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
             val glare = remember { GlareWarner() }
             // What speeding saves and costs, and a be-seen reminder when the light goes.
             val speedCoach = remember { SpeedCoach() }
+            // Riding against a one-way street: people crossing look the other way.
+            val wrongWay = remember { WrongWayDetector(cn.graph) }
+            val legalWay = remember { LegalWay(cn.graph) }
+            // 30 km/h where people walk: schools at school-run times, crossings, bus stops, markets.
+            val pedCoach = remember { PedZoneCoach() }
+            var zoneNow by remember { mutableStateOf<Zone?>(null) }
             val beSeen = remember { BeSeenAdvisor() }
             var headingKnown by remember { mutableStateOf(false) }
             val voice = remember { AlertDelivery(ctx.applicationContext) }
@@ -354,11 +370,20 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                     } != null
                     val sun = if (gpsFresh) SolarPosition.at(System.currentTimeMillis() / 1000, rider.first, rider.second) else null
                     val side = glare.onTick(t, speed, sun, if (headingKnown) heading else null)
-                    // One spoken line per second at most, in order of urgency: pull over, speed, glare, be seen.
+                    // One spoken line per second at most, in order of urgency: pull over, wrong way, speed, glare, be seen.
+                    val against = gpsFresh && wrongWay.onTick(t, rider.first, rider.second, if (headingKnown) heading else null, speed)
+                    val nowMin = nowMinOfDay()
+                    zoneNow = if (gpsFresh) cn.zones?.at(rider.first, rider.second, nowMin, dow) else null
+                    val zoneSpeed = if (gpsFresh) speed else null
+                    val ahead = if (zoneNow != null && (zoneSpeed ?: 0.0) * 3.6 > PedZoneCoach.TRIGGER_KMH && cn.zones != null)
+                        PedZoneCoach.aheadInZone(p.nav, progress, cn.zones, nowMin, dow) else 0.0
+                    val ped = pedCoach.onTick(t, zoneSpeed, zoneNow, ahead)
                     val fast = speedCoach.onTick(t, if (gpsFresh) speed else null, (p.nav.totalM - progress).coerceAtLeast(0.0))
                     val light = beSeen.onTick(speed, sun)
                     when {
                         guardSaid -> Unit
+                        against -> voice.speak(WrongWayLines.line(legalWay.extraSec(rider, ride.dest), lang), lang)
+                        ped != null -> voice.speak(PedLines.line(ped, lang), lang)
                         fast != null -> voice.speak(SpeedLines.line(fast, lang), lang)
                         side != null -> voice.speak(GlareLines.line(side, lang), lang)
                         light != null -> voice.speak(BeSeenLines.line(light, lang), lang)
@@ -368,15 +393,22 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
 
                     if (arrived || progress >= p.nav.totalM - 25.0 || distTo < 25.0) {
                         monitor.stop()
-                        ride.finishRide("%.1f km ridden. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds.".format(p.nav.totalM / 1000.0, monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt()))
+                        ride.finishRide("%.1f km ridden. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds. Wrong-way stretches: %d. Pedestrian zones entered above 35 km/h: %d.".format(p.nav.totalM / 1000.0, monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt(), wrongWay.stretches, pedCoach.fastPasses))
                         onFinished()
                         break
                     }
                 }
             }
 
+            // Shown over the ride rather than pushed as a page, so the ride, its loop and its counts carry on underneath.
+            var hurtOpen by remember { mutableStateOf(false) }
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 NavBanner(plan, progress, ride.simulate, gpsFresh)
+                zoneNow?.let { z ->
+                    AppCard(tint = Ink.warnBg, border = Ink.warnInk) {
+                        Text(PedLines.label(z.kind), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink.warnInk)
+                    }
+                }
                 snap?.let { sn ->
                     CollapseBanner(sn)
                     if (sn.level >= Level.STRAINED && sn.collapseSecondsLeft == 0 && !sn.collapseAlarm) AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
@@ -399,13 +431,15 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryAction("Rest 5 min", onClick = { monitor.stop(); onRest(RideFitness.REST_MIN) }, modifier = Modifier.weight(1f))
+                    SecondaryAction("Someone hurt", onClick = { hurtOpen = true }, modifier = Modifier.weight(1f))
                     PrimaryAction("Delivered", onClick = {
                         monitor.stop()
-                        ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds.".format(monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt()))
+                        ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds. Wrong-way stretches: %d. Pedestrian zones entered above 35 km/h: %d.".format(monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt(), wrongWay.stretches, pedCoach.fastPasses))
                         onFinished()
                     }, modifier = Modifier.weight(1f))
                 }
             }
+            if (hurtOpen) HurtScreen(if (gpsFresh && !ride.simulate) rider else null, lang, onBack = { hurtOpen = false })
         }
     }
 }

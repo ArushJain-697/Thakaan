@@ -85,6 +85,8 @@ class AlertDelivery(private val ctx: Context) {
             r = tts.setLanguage(Locale.forLanguageTag(Lang.EN.tag))
         } else lastFallback = null
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "thakaan-alert")
+        // Debug builds log what was said, so a ride can be checked on an emulator; release builds log nothing.
+        if (ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) android.util.Log.i("ThakaanSay", text)
     }
 
     private fun vibrate(pattern: LongArray) {

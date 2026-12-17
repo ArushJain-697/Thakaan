@@ -16,6 +16,9 @@ sealed class Received {
 
     /** An authentic alert from a buddy; [mine] is true when it is our own message coming back round. */
     class Buddy(val alert: BuddyAlert, val mine: Boolean) : Received()
+
+    /** Someone hurt on the road. [distanceM] from this phone, null when this phone has no position; it is passed on either way. */
+    class Hurt(val notice: FloodNotice, val distanceM: Double?) : Received()
 }
 
 /**
@@ -36,6 +39,7 @@ class MeshNode(
         const val MAX_HOPS = MeshCodec.MAX_HOPS
         const val MAX_DISTANCE_M = 3_000.0
         const val MAX_FLOODS_PER_HOUR = 20
+        const val MAX_HURT_PER_HOUR = 10
         const val MAX_FUTURE_SEC = 300L
         const val SEEN_KEEP_SEC = 3 * 3600L
         const val OUTBOX_KEEP_SEC = 30 * 60L
@@ -47,6 +51,15 @@ class MeshNode(
     private val seen = LinkedHashMap<Int, Long>()
     private val outbox = ArrayDeque<Outgoing>()
     private val floodTimes = ArrayDeque<Long>()
+    private val hurtTimes = ArrayDeque<Long>()
+
+    /** Someone is hurt here: anonymous, for every Thakaan phone within [MAX_HOPS] hops, live for [MeshCodec.HURT_TTL_MIN]. */
+    @Synchronized fun originateHurt(lat: Double, lon: Double, atSec: Long): ByteArray {
+        val n = FloodNotice(random.nextInt(), Math.round(lat * 1e6).toInt(), Math.round(lon * 1e6).toInt(), atSec, MeshCodec.HURT_TTL_MIN)
+        val bytes = MeshCodec.encodeHurt(n, MAX_HOPS)
+        seen[n.id] = nowSec(); queue(bytes)
+        return bytes
+    }
 
     /** A new flood report made on this phone: queued for the air with the full hop count. Returns the bytes. */
     @Synchronized fun originateFlood(lat: Double, lon: Double, reportedAtSec: Long, ttlMin: Int = MeshCodec.MAX_TTL_MIN): ByteArray {
@@ -70,7 +83,7 @@ class MeshNode(
         val now = nowSec()
         trim(now)
         val msg = MeshCodec.decode(raw, buddyKey()) ?: return Received.Ignored("not a valid crew message")
-        val id = when (msg) { is MeshMessage.Flood -> msg.notice.id; is MeshMessage.Buddy -> msg.alert.id }
+        val id = when (msg) { is MeshMessage.Flood -> msg.notice.id; is MeshMessage.Hurt -> msg.notice.id; is MeshMessage.Buddy -> msg.alert.id }
         if (seen.containsKey(id)) return Received.Ignored("already seen")
         when (msg) {
             is MeshMessage.Flood -> {
@@ -85,6 +98,17 @@ class MeshNode(
                 val p = position()
                 val near = p == null || metres(p.first, p.second, n.lat, n.lon) <= MAX_DISTANCE_M
                 return Received.Flood(n, near)
+            }
+            is MeshMessage.Hurt -> {
+                val n = msg.notice
+                if (now - n.reportedAtSec > n.ttlMin * 60L) return Received.Ignored("expired")
+                if (n.reportedAtSec - now > MAX_FUTURE_SEC) return Received.Ignored("dated in the future")
+                while (hurtTimes.isNotEmpty() && now - hurtTimes.first() > 3600) hurtTimes.removeFirst()
+                if (hurtTimes.size >= MAX_HURT_PER_HOUR) return Received.Ignored("too many hurt reports this hour")
+                hurtTimes.addLast(now)
+                seen[id] = now
+                relay(msg)
+                return Received.Hurt(n, position()?.let { metres(it.first, it.second, n.lat, n.lon) })
             }
             is MeshMessage.Buddy -> {
                 seen[id] = now

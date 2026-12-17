@@ -52,6 +52,7 @@ fun HomeScreen(
     onToggleHub: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenQuickCheck: () -> Unit,
+    onHurt: () -> Unit = {},
 ) {
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -65,6 +66,8 @@ fun HomeScreen(
                 }
 
                 if (s != null) CollapseBanner(s)
+                HurtNearbyBanner()
+                SecondaryAction("Someone is hurt", onClick = onHurt)
 
                 if (replaying) AppCard(tint = Color(0xFFF1E6F7), border = Color(0xFF6A1B9A)) {
                     Text("Replaying a recorded shift. Nothing on this screen is live.", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF4A148C))

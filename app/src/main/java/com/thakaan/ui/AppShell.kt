@@ -37,7 +37,7 @@ private enum class Tab(val label: String, val glyph: Glyph) {
     RIDE("Ride", Glyph.RIDE), TODAY("Today", Glyph.TODAY), CHECK("Check", Glyph.CHECK), ROUTE("Route", Glyph.ROUTE), REPORT("Report", Glyph.REPORT),
 }
 
-private enum class Page { SETTINGS, QUICK, FACE, FACE_LIVE, SAFETY, DIAGNOSTICS, PICKUP_CHECK, RIDING }
+private enum class Page { SETTINGS, QUICK, FACE, FACE_LIVE, SAFETY, DIAGNOSTICS, PICKUP_CHECK, RIDING, HURT }
 
 /**
  * The app frame: four tabs with a bottom bar (Ride, Today, Route, Report for delivery partners; Today, Check, Route, Report for everyone else), and everything else pushed on top as a page with a
@@ -76,6 +76,7 @@ fun AppShell(
         Page.FACE_LIVE -> FaceLiveScreen(onBack = ::pop)
         Page.SAFETY -> SafetyScreen(onBack = ::pop)
         Page.DIAGNOSTICS -> DiagnosticsScreen(onBack = ::pop)
+        Page.HURT -> HurtScreen(com.thakaan.shift.ShiftRuntime.engine?.position, hurtLang(androidx.compose.ui.platform.LocalContext.current), onBack = ::pop)
         null -> ThakaanTheme {
             Scaffold(
                 containerColor = Ink.ground,
@@ -100,8 +101,8 @@ fun AppShell(
             ) { inner ->
                 Box(Modifier.fillMaxSize().padding(inner)) {
                     when (tab) {
-                        Tab.RIDE -> RideTab(ride, running, onToggleHub, onStartCheck = { push(Page.PICKUP_CHECK) }, onStartRide = { push(Page.RIDING) }, onOpenSettings = { push(Page.SETTINGS) })
-                        Tab.TODAY -> HomeScreen(running = running, replaying = replaying, workType = workType, onToggleHub = onToggleHub, onOpenSettings = { push(Page.SETTINGS) }, onOpenQuickCheck = { push(Page.QUICK) })
+                        Tab.RIDE -> RideTab(ride, running, onToggleHub, onStartCheck = { push(Page.PICKUP_CHECK) }, onStartRide = { push(Page.RIDING) }, onOpenSettings = { push(Page.SETTINGS) }, onHurt = { push(Page.HURT) })
+                        Tab.TODAY -> HomeScreen(running = running, replaying = replaying, workType = workType, onToggleHub = onToggleHub, onOpenSettings = { push(Page.SETTINGS) }, onOpenQuickCheck = { push(Page.QUICK) }, onHurt = { push(Page.HURT) })
                         Tab.CHECK -> CheckScreen(workType = workType, onQuick = { push(Page.QUICK) }, onFace = { push(Page.FACE) })
                         Tab.ROUTE -> ChhayaScreen(onBack = null)
                         Tab.REPORT -> ShiftReportScreen(onBack = null)
@@ -150,3 +151,7 @@ internal fun quickCheckBlurb(w: WorkType): String {
     }
     return names.joinToString(", ").replaceFirstChar { it.uppercase() } + ". About ${QuickCheckPlan.approxSeconds(w)} seconds."
 }
+
+/** The worker's language for the hurt screen; Hindi when no profile is saved, as on the riding page. */
+fun hurtLang(ctx: android.content.Context): com.thakaan.risk.Lang =
+    com.thakaan.settings.PrefsProfileStore(ctx).load()?.language ?: com.thakaan.risk.Lang.HI
