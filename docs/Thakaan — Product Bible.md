@@ -47,7 +47,7 @@ The first text of this bible described the product as designed. Since then the d
 
 **How to read status.** Three words are used on purpose:
 
-- **Built:** code exists and laptop unit tests pass (594 test cases on 17 Dec 2026, plus the watch app's own tests).
+- **Built:** code exists and laptop unit tests pass (620 test cases on 17 Dec 2026, plus the watch app's own tests).
 - **Seen on the phone:** the first test phone, a high-end Android phone, showed it working.
 - **Seen on the emulator:** an Android emulator showed it working in December 2026 (Android 16, and Android 8.0 with 2 GB of memory and 2 cores for the budget-phone build).
 - **Not verified:** built, but a human, a reference device, a real ride or real outdoor conditions are still needed. Nothing in this class may be claimed as working.
@@ -63,7 +63,7 @@ Thakaan turns the phone an outdoor worker already carries into a personal heat-s
 - **Name:** Thakaan (थकान) means exhaustion; the product exists so the worker never reaches it.
 - **Sub-product:** Chhaya Route (छाया, shade), strain-aware routing to shade and water.
 - **Platform:** Any Android 8.0 or newer phone (32-bit or 64-bit ARM), including the budget phones delivery riders carry, running every model on the CPU. Kotlin and Compose. No NPU, GPU or language model is needed.
-- **Challenge:** Road Safety Innovation Challenge 2027 (IIT Madras), **Theme 2: Protecting Two-Wheeler Riders and Pedestrians**. Thakaan protects app-based delivery riders on two-wheelers. It does not protect pedestrians, and we do not claim it does. The idea document and pitch deck are in `docs/road-safety/`.
+- **Challenge:** Road Safety Innovation Challenge 2027 (IIT Madras), **Theme 2: Protecting Two-Wheeler Riders and Pedestrians**. Thakaan protects app-based delivery riders on two-wheelers, and the pedestrians those riders could hit: a wrong-way warning on one-way streets, 30 km/h zones at crossings, bus stops, schools and markets, and a "Someone is hurt" button that calls 112 or 108, alerts nearby Thakaan phones over Bluetooth and shows the helper's legal rights (Build Map #75 to #77). The idea document and pitch deck are in `docs/road-safety/`.
 - **Team:** Team Bhole Chature: Arush Kumar Jain (team leader), Naman Bhandari and Bhavya Garg.
 - **Framing:** a heat-strain wellbeing tool, not a medical device.
 
@@ -732,6 +732,8 @@ The pitch deck (10 slides, built from real app screens) and the idea document ar
 | What if the phone falls off its mount? | That looks like a crash: one false countdown, cancelled with a tap. |
 | Does drowsiness detection work with a helmet or at night? | The eye reading often does not: a tinted or fogged visor, night or rain gives "face not seen", which never counts as fit and never lowers a level. The sleep clock covers this gap: from hours slept and wake time it predicts sleepiness with the Three-Process Model of Alertness, with no camera. |
 | Will it run on a cheap phone? | It installs on Android 8.0 and newer, 32-bit or 64-bit, every model on the CPU, in a 36 MB debug APK. It ran on an Android 8.0 emulator with 2 GB of memory; it has not been timed on a real budget phone. |
+| What does it do for pedestrians? | Three things, all from the rider's phone. Wrong way down a one-way street: a spoken warning after 40 m with the seconds the legal way really costs. Near crossings, bus stops, schools (at school-run times) and markets: above 35 km/h it asks for 30 and says what that costs in seconds. And "Someone is hurt": 112 or 108, an alert to nearby Thakaan phones, and the Good Samaritan rights on screen. Two-wheelers hit 28.2% of the pedestrians killed in India in 2023. |
+| Why would a passing rider stop to help? | Three in four Indians said they would not, mostly for fear of the police and courts (SaveLIFE survey). The screen shows the law: no civil or criminal liability for helping (Section 134A, Motor Vehicles Act), no one can force them to give their name or address, and they are a witness only if they agree (G.S.R. 594(E), 2020). |
 | Does the rider have to tap while riding? | No. While moving it only speaks and vibrates. "I'm OK" is answered after the bike has stopped, by voice or a tap. |
 | Who gets called after a crash? | Crew and the supervisor at once, then an SMS to the emergency contact at 60 s with 112 on screen. Nothing is sent or dialled without a human tap. |
 | Can you read heart rate on a moving bike? | No, and we don't try. We check at pickups and stops; the heat-balance model carries the estimate between readings. |
@@ -755,6 +757,9 @@ The deck's "where it fails" slide is a short form of this list. Naming the limit
 - **No accuracy figure exists for crash detection or drowsiness.** The thresholds are design values. Neither has been tried on a real crash, a real drowsy rider, or a logged ride over potholes and speed breakers.
 - **Night, rain and helmets.** The eye reading needs a visible face in usable light. With a tinted or fogged visor, at night or in rain it will often read "face not seen": never fit, never a lower level, and no eye-based warning. The sleep clock still warns if the rider answered the sleep questions.
 - **Phone placement.** Crash detection assumes a handlebar mount or a phone carried on the rider. A phone falling off its mount at speed looks like a crash. A crash below 15 km/h, or with no GPS fix just before it, is missed.
+- **Wrong way covers about half the one-way length.** 51.5 of 104.4 km on the demo map can warn; beside a parallel road or the other carriageway the phone cannot tell which road the rider is on and stays silent. Never tried on a real street.
+- **Pedestrian zones come from OpenStreetMap.** Unmapped crossings and bus stops get no zone; school hours are a fixed guess; the radii are design values.
+- **The hurt alert reaches only Thakaan phones with the crew mesh on.** Tested between two emulators, not two phones. The first steps are general first aid, not medical advice; the rights in languages other than English need a native speaker's review.
 - **Heat to crash is evidence, not proof.** Studies link heat and drowsiness to crashes; nobody has shown that Thakaan's prompts reduce crashes. That needs a pilot.
 - **Budget phones are not yet measured.** The app ran on an Android 8.0 emulator with 2 GB of memory; speed, battery and heat on a real budget phone, and the 32-bit build, are untested.
 - **The watch has never run on a real watch.**

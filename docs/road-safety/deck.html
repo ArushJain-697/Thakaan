@@ -97,6 +97,23 @@
   .s2 .band .lane { position: absolute; left: 0; right: 0; top: 80px; }
   .s2 .band .line { position: absolute; left: 64px; top: 26px; font-size: 22px; font-weight: 700; color: var(--paint); }
 
+  /* 6b people on foot: the zebra crossing is this slide's road paint */
+  .s6b .l { position: absolute; left: 64px; top: 56px; width: 470px; }
+  .s6b h2 { font-size: 40px; line-height: 1.05; }
+  .s6b .big { font-size: 150px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; margin-top: 30px; }
+  .s6b .big-cap { font-size: 21px; line-height: 1.4; margin-top: 10px; }
+  .s6b .big-cap b { font-weight: 800; }
+  .s6b .src { font-size: 14px; margin-top: 12px; }
+  .s6b .r { position: absolute; left: 600px; top: 44px; width: 616px; }
+  .s6b .f { padding: 14px 0 16px; }
+  .s6b .f + .f { border-top: 2px dashed rgba(25,25,23,.28); }
+  .s6b .f b { display: block; font-size: 17px; font-weight: 800; color: var(--sub); }
+  .s6b .f q { display: block; font-size: 23px; font-weight: 800; line-height: 1.2; margin-top: 6px; letter-spacing: -0.01em; }
+  .s6b .f .said { font-size: 21px; font-weight: 700; line-height: 1.3; margin-top: 6px; }
+  .s6b .f p.ev { font-size: 15px; line-height: 1.4; color: var(--sub); margin-top: 6px; }
+  .s6b .zebra { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--asphalt); }
+  .s6b .zebra div { position: absolute; left: 64px; top: 12px; bottom: 12px; width: 440px; background: repeating-linear-gradient(90deg, #F4F0E6 0 30px, transparent 30px 60px); }
+
   /* 3 who */
   .s3 .photo { position: absolute; right: 0; top: 0; width: 560px; height: 720px; object-fit: cover; object-position: 68% 50%; }
   .s3 .txt { position: absolute; left: 64px; top: 64px; width: 600px; }
@@ -230,7 +247,7 @@
       <span class="lv strained"><i class="g strained" aria-hidden="true"></i>Strained</span><span class="lv danger"><i class="g danger" aria-hidden="true"></i>Danger</span>
     </div>
   </div>
-  <p class="foot" style="color:#E6E1D5">Team Bhole Chature<span class="sep">/</span>Road Safety Innovation Challenge 2027<span class="sep">/</span>Theme 2: Protecting Two-Wheeler Riders</p>
+  <p class="foot" style="color:#E6E1D5">Team Bhole Chature<span class="sep">/</span>Road Safety Innovation Challenge 2027<span class="sep">/</span>Theme 2: Protecting Two-Wheeler Riders and Pedestrians</p>
   <p class="credit" style="right:56px;top:22px">Photo: Zoshua Colah, Unsplash</p>
   <div class="km" aria-label="Slide 1">1</div>
 </section>
@@ -263,7 +280,7 @@
       <dt>WHERE</dt><dd>Any Android 8.0 or newer phone, budget ones included. This build carries an offline map of central Bengaluru; any city's OpenStreetMap extract can be added.</dd>
       <dt>WHO OFFERS IT</dt><dd>A delivery platform or rider union. The rider keeps the data; the platform sees only a level.</dd>
     </dl>
-    <p class="not">Pedestrians are not covered.</p>
+    <p class="not">And the people on foot around them: slide 7.</p>
   </div>
   <p class="credit" style="right:20px;bottom:12px">Photo: Adhitya Sibikumar, Unsplash</p>
   <div class="km" aria-label="Slide 3" style="right:auto;left:640px">3</div>
@@ -333,6 +350,23 @@
   </div>
 </section>
 
+<!-- 6b -->
+<section class="slide s6b" aria-label="People on foot">
+  <div class="l">
+    <h2>The people a rider could hit</h2>
+    <div class="big">28.2%</div>
+    <p class="big-cap">of the pedestrians killed on India's roads in 2023 were hit by a two-wheeler, <b>more than by cars</b> (24.7%).</p>
+    <p class="src sub">Source: MoRTH, Road Accidents in India 2023.</p>
+  </div>
+  <div class="r">
+    <div class="f"><b>Wrong way down a one-way street</b><q>Wrong way on a one-way street. People crossing are looking the other way. The legal way is about 62 seconds longer.</q><p class="ev">Said after 40 m. People look toward the traffic they expect (Summala et al., 1996). Silent where two roads run side by side.</p></div>
+    <div class="f"><b>30 at crossings, bus stops, schools and markets</b><q>Bus stop, people step out from behind the bus. Slow to 30. It costs only 2 seconds.</q><p class="ev">1,978 zones from OpenStreetMap; schools only at school-run times. London's 20 mph zones: 41.9% fewer casualties (BMJ 2009).</p></div>
+    <div class="f"><b>Someone is hurt</b><p class="said">One button: 112 or 108, the place to read out, and an alert to every Thakaan phone in Bluetooth range, with no internet. The helper's legal rights are on screen.</p><p class="ev">Texting nearby volunteers raised bystander CPR from 48% to 62% (NEJM 2015). 3 in 4 Indians would not stop, most for fear of the police (SaveLIFE).</p></div>
+  </div>
+  <div class="zebra"><div></div></div>
+  <div class="km" aria-label="Slide 7">7</div>
+</section>
+
 <!-- 7 -->
 <section class="slide dark s7" aria-label="How it works">
   <h2>Three kinds of signal, one strain level, four things the app does with it. All offline.</h2>
@@ -364,7 +398,7 @@
     <div><b>Fail-safe</b><p>Losing GPS, face or pulse can never lower a warning. A property test checks it over 1,500 random degraded shifts.</p></div>
     <div><b>Private</b><p>Pulse, face and voice stay on the phone. A supervisor sees the level and the main reasons, nothing more.</p></div>
   </div>
-  <div class="km" aria-label="Slide 7">7</div>
+  <div class="km" aria-label="Slide 8">8</div>
 </section>
 
 <!-- 8 -->
@@ -383,20 +417,21 @@
     </div>
   </div>
   <p class="credit" style="left:486px;bottom:44px;color:var(--sub)">Photo: Nik, Unsplash</p>
-  <div class="km" aria-label="Slide 8">8</div>
+  <div class="km" aria-label="Slide 9">9</div>
 </section>
 
 <!-- 9 -->
 <section class="slide s8" aria-label="Evidence and limits">
   <div class="l">
     <h2>What we have shown</h2>
-    <div class="num">594</div>
-    <p class="after">automated tests pass. 52 are new for riding:</p>
+    <div class="num">620</div>
+    <p class="after">automated tests pass. 78 are new for riding:</p>
     <ul>
       <li>a crash, a pothole, hard braking, a short stop</li>
       <li>lost GPS, a phone dropped while parked</li>
       <li>the sleep clock against its paper's numbers, the low-sun and dusk warnings, and the speed coach against WHO's figure</li>
       <li>a full crash run through the whole engine</li>
+      <li>wrong way and a 45 km/h bus-stop pass on GPS rides, and a hurt alert between two emulators over Bluetooth</li>
       <li>on an emulator: setup, the fall check, crew, supervisor, SMS, 112, offline routing</li>
       <li>on Android 8.0 with 2 GB of memory: sensing, the fall alarm, the pickup check, a ride</li>
     </ul>
@@ -408,11 +443,12 @@
       <li>Night, rain and tinted visors hide the eyes. Then only the sleep clock can warn, and only if the rider answered its two questions.</li>
       <li>A phone falling off its mount looks like a crash.</li>
       <li>Crashes under 15 km/h are missed.</li>
+      <li>Wrong way can warn on half the one-way length; zones are only as good as OpenStreetMap.</li>
       <li>The Get-Up Vote has not been tried with a person, and the watch never on a real watch.</li>
       <li>Never tried on a real ride.</li>
     </ul>
   </div>
-  <div class="km" aria-label="Slide 9">9</div>
+  <div class="km" aria-label="Slide 10">10</div>
 </section>
 
 <!-- 10 -->
@@ -428,7 +464,7 @@
     </div>
   </div>
   <p class="credits">Every app screen in this deck comes from the code in the repository. Photos (Unsplash License): Zoshua Colah, Adhitya Sibikumar, Nik, Atharva Tulsi. Type: Overpass and Noto Sans Devanagari (SIL Open Font License).</p>
-  <div class="km" aria-label="Slide 10">10</div>
+  <div class="km" aria-label="Slide 11">11</div>
 </section>
 
 </main>

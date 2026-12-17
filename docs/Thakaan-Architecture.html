@@ -548,7 +548,7 @@ Danger: drop the destination, go to the nearest cool seat</div>
       <tr><td class="k">Watch (optional)</td><td>Wear OS 3+ app, Wear OS data layer</td><td>Wrist pulse and wrist falls to the paired phone</td></tr>
       <tr><td class="k">Map</td><td>OpenStreetMap extract, own graph builder and shade precompute in Python</td><td>Offline routing and shade</td></tr>
       <tr><td class="k">Console</td><td>Local web page and a small Python server, sealed clipboard messages</td><td>Supervisor view and chain verifier</td></tr>
-      <tr><td class="k">Tests</td><td>JUnit on the laptop: 594 unit tests, plus on-phone self-tests and Android lint</td><td>Safety property, ECTemp vectors, pulse, routing, explainer, crash, pull-over guard, help ladder</td></tr>
+      <tr><td class="k">Tests</td><td>JUnit on the laptop: 620 unit tests, plus on-phone self-tests and Android lint</td><td>Safety property, ECTemp vectors, pulse, routing, explainer, crash, pull-over guard, help ladder</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -622,12 +622,13 @@ Danger: drop the destination, go to the nearest cool seat</div>
 
 <section id="judging">
   <h2><span class="n">13</span>Fit with the challenge</h2>
-  <p class="lede">Road Safety Innovation Challenge 2027, Theme 2: Protecting Two-Wheeler Riders and Pedestrians. Thakaan protects delivery riders on two-wheelers; it does not protect pedestrians.</p>
+  <p class="lede">Road Safety Innovation Challenge 2027, Theme 2: Protecting Two-Wheeler Riders and Pedestrians. Thakaan protects delivery riders on two-wheelers and the pedestrians around them.</p>
   <div class="tbl"><table>
     <thead><tr><th>Question</th><th>What Thakaan shows</th></tr></thead>
     <tbody>
       <tr><td class="k">The road problem</td><td>Riders spend 8 to 12 hours on a two-wheeler in the heat, often short of sleep. Heat and drowsiness slow reactions before the rider feels ill; studies link hot days and drowsiness to more crashes.</td></tr>
       <tr><td class="k">Before, during, after</td><td>A pickup check before riding, a spoken pull-over prompt while riding, crash detection and a help ladder after a crash.</td></tr>
+      <tr><td class="k">Pedestrians</td><td>A spoken warning when a rider goes the wrong way down a one-way street, with the seconds the legal way costs; 30 km/h zones at crossings, bus stops, schools and markets from OpenStreetMap; and a "Someone is hurt" button: 112 or 108, an alert to nearby Thakaan phones over Bluetooth, and the Good Samaritan rights.</td></tr>
       <tr><td class="k">Reach</td><td>Runs on the budget Android phone a rider already carries (Android 8.0+, 32-bit or 64-bit), offline, in five Indian languages, with no wearable and no server.</td></tr>
       <tr><td class="k">Technical depth</td><td>A published core-temperature filter reproduced exactly, a Liljegren WBGT in native code, change detection against each worker's own baseline, strain-aware offline routing, and crash rules that fail safe when GPS is lost.</td></tr>
       <tr><td class="k">Honesty and safety</td><td>Provenance on every reading, six guard switches that turn red, a property test that no degradation lowers a level, and this page's ledger of what is and is not verified.</td></tr>

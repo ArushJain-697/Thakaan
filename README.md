@@ -4,7 +4,7 @@
 
 **Garmi se pehle, Thakaan.** *(Before the heat gets you.)*
 
-*An offline phone app that keeps delivery riders off the road when heat and tiredness make riding unsafe, tells them by voice to pull over, and gets help to them after a crash*
+*An offline phone app that keeps delivery riders off the road when heat and tiredness make riding unsafe, tells them by voice to pull over, protects the people walking around them, and gets help to anyone hurt on the road*
 
 **Road Safety Innovation Challenge 2027 · Theme 2: Protecting Two-Wheeler Riders and Pedestrians**
 
@@ -12,6 +12,12 @@
 
 </div>
 
+> **Protects the people a rider could hit.** In 2023, two-wheelers were the vehicle that hit 28.2% of the pedestrians killed on India's roads, more than cars ([MoRTH, Road Accidents in India 2023](https://morth.nic.in/sites/default/files/Road-Accident-in-India-2023-Publications.pdf)). Three features are for them:
+>
+> - **Wrong way down a one-way street.** Within 40 m the phone says so, and how much longer the legal way really is (62 seconds on our test street). People crossing look toward the traffic they expect; at junctions, drivers scan the usual direction and miss cyclists coming from the other side ([Summala et al., 1996](https://pubmed.ncbi.nlm.nih.gov/8703272/)).
+> - **30 where people walk.** The offline map holds 446 marked crossings, 107 bus stops, 75 schools and the market streets of central Bengaluru. Above 35 km/h in one, the phone says: "Bus stop, people step out from behind the bus. Slow to 30. It costs only 2 seconds. A crash at 45 is 5 times as likely to kill as at 30." School zones count only at school-run times. London's 20 mph zones cut road casualties by 41.9%, most of all for young children ([Grundy et al., BMJ 2009](https://pubmed.ncbi.nlm.nih.gov/20007666/)).
+> - **"Someone is hurt."** One button dials 112 or 108, shows the GPS position to read to the operator, and tells every Thakaan phone in Bluetooth range, with no internet, so the nearest rider can get there first. When Stockholm texted volunteers within 500 m of a cardiac arrest, bystander CPR rose from 48% to 62% ([Ringh et al., NEJM 2015](https://pubmed.ncbi.nlm.nih.gov/26061836/)). Three in four Indians said they would not help a crash victim, most for fear of the police and courts ([SaveLIFE survey](https://www.grsproadsafety.org/survey-in-india-reveals-that-3-out-of-4-bystanders-would-not-help-an-injured-road-crash-victim/)), so the screen also shows the helper's rights under Section 134A of the Motor Vehicles Act, in five languages, ready to show a police officer.
+>
 > **Knows you're too sleepy before your eyes show it.** Thakaan runs the Three-Process Model of Alertness ([Åkerstedt, Folkard and Portin, 2004](https://pubmed.ncbi.nlm.nih.gov/15018267/)), a fatigue model used to check the shift plans of train drivers and airline crews, on how long you slept and when you woke. It tells a night rider "alert until about 01:15" and asks for a 20-minute nap once you cross the line where, in the paper, brain-wave signs of sleepiness can double. No camera needed, so it still works at night, under a visor and in rain.
 >
 > **Warns you about the sun.** From the sun's position and your GPS heading, it warns you when a low sun is in your eyes, or behind you and in oncoming drivers' eyes. A study of 100,411 pedestrian crashes in Taiwan ([BMJ Open, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6720250/)) found glare-related crashes were more likely to kill.
@@ -22,9 +28,9 @@
 
 ---
 
-## Road safety: Theme 2, protecting two-wheeler riders
+## Road safety: Theme 2, protecting two-wheeler riders and the pedestrians around them
 
-**Theme:** Protecting Two-Wheeler Riders and Pedestrians. **Who it protects:** app-based delivery riders on two-wheelers in Indian cities, aged mostly 18 to 45, the group the theme names as highest-risk. **Where:** hot Indian cities; the offline map in this build covers central Bengaluru. It does not protect pedestrians, and we do not claim it does.
+**Theme:** Protecting Two-Wheeler Riders and Pedestrians. **Who it protects:** app-based delivery riders on two-wheelers in Indian cities, aged mostly 18 to 45, the group the theme names as highest-risk. **Where:** hot Indian cities; the offline map in this build covers central Bengaluru. **Pedestrians:** two-wheelers hit more of the pedestrians killed in India than any other vehicle (28.2% in 2023), so the rider's phone also guards the people a rider could hit: wrong-way warnings, 30 km/h zones and the "Someone is hurt" button. The low-sun glare study cited above is itself a study of pedestrian crashes.
 
 **The problem.** A delivery rider spends 8 to 12 hours on a two-wheeler in the sun, under time pressure, often short of sleep. Heat and fatigue slow reactions and judgement well before the rider feels ill, and the rider is the last to notice. Nothing in the rider's day measures this, and nothing tells them to stop.
 
@@ -47,12 +53,16 @@
 | While riding | The front camera reads the eyes in short windows (not at stops, not near the drop point, not when the phone is hot). Drowsy signs or a level of Strained or Danger trigger a **spoken** pull-over prompt with its time cost, repeated every minute while the rider keeps moving | `ride/RideGuard.kt`, `ride/RideMonitor.kt` |
 | A crash | Riding at 15 km/h or more, a 3 g impact, then still stopped 8 s later: the phone asks aloud "are you OK" for 15 s. No answer raises the alarm: nearby crew and the supervisor are asked at once, and 60 s later SMS to the emergency contact is offered, with 112 on screen | `motion/RideCrash.kt`, `risk/EscalationLadder.kt` |
 | A fall at a stop or a heat collapse | Fall or slump plus stillness, then the same countdown | `motion/Collapse.kt` |
+| Wrong way | Every road within 15 m of the GPS fix is checked against the heading. Only when no road there allows the direction of travel and a one-way street forbids it, and after 40 m of riding that way, one spoken line: wrong way, people crossing are looking the other way, and the extra seconds the legal route really takes. At most every 2 minutes; the ride summary counts the stretches. Divided roads (two one-way carriageways side by side) never warn | `chhaya/WrongWay.kt` |
+| People on foot | 1,978 zones from OpenStreetMap: marked crossings, bus stops, school grounds (school days, 07:00 to 09:30 and 12:00 to 16:30) and market streets. Inside one, the reference speed drops from 50 to 30; above 35 km/h for 3 s, one spoken line per pass with the seconds that 30 costs over the rest of the zone and the risk ratio (v / 30)^4. A banner shows the zone while inside it | `chhaya/PedZones.kt`, `tools/chhaya/build_zones.py` |
+| Someone is hurt | On the Ride tab, the Today screen and the riding screen: call 112 or 108 (the dialler opens, the rider presses call), the place to read to the operator, an anonymous "someone is hurt here" over the crew mesh (no name or number; live 30 minutes; 3 hops), first steps, and the Good Samaritan rights. Phones that hear it show "Someone is hurt about 600 m away" with **Ride there** | `ui/HurtScreen.kt`, `ride/FirstResponder.kt`, `mesh/MeshCodec.kt` |
 | Route choice | At Strained or Danger, the route favours shade and adds a water stop; the extra minutes are shown | `chhaya/ChhayaRouter.kt` |
 
 **What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier):
 - the spoken pull-over guard and road-crash detection at speed;
 - the sleep clock (Three-Process Model of Alertness) and the low-sun glare warning;
 - the speed coach (WHO's Power Model figure) and the dusk be-seen reminder (Wells et al., BMJ 2004);
+- for pedestrians: the wrong-way warning, 30 km/h pedestrian zones, and the "Someone is hurt" button with a mesh alert to nearby riders and the Good Samaritan rights card;
 - the help-escalation ladder with SMS and 112, and the stand-up check after "I'm OK";
 - rider-set privacy rules, drink and rest reminders, and an optional Wear OS watch for pulse and falls;
 - **runs on budget phones:** every model now runs on the CPU (the NPU, GPU and language-model paths are gone), and the app installs on Android 8.0 and newer, 32-bit or 64-bit, in a 36 MB debug APK instead of 144 MB.
@@ -64,6 +74,9 @@
 - **The sleep clock is a group average.** The model's parameters come from lab and field studies of drivers, not from this rider, and it leaves out naps, caffeine and the post-lunch dip. It can add a warning, never remove one.
 - **Phone placement.** Crash detection assumes the phone is mounted on the handlebar or carried on the rider. A phone falling off its mount at speed looks like a crash (one false countdown, cancelled with a tap). A crash below 15 km/h, or with no GPS fix just before it, is missed by this rule.
 - **Distraction.** While moving, the app speaks and vibrates; it never asks for a tap. The "I'm OK" answer comes after the bike has stopped.
+- **Wrong way covers about half the one-way length.** On the demo map, 51.5 of 104.4 km of one-way street can warn. Where a one-way road runs within 15 m of a two-way road or of its own other carriageway, the phone cannot tell which one the rider is on and stays silent. GPS heading is unreliable below 7 km/h (2 m/s), so walking a bike the wrong way never warns.
+- **The zones are only as good as OpenStreetMap.** Many real crossings and bus stops are not mapped, school hours are a fixed guess, and the zone radii are design values. Above 35 km/h the coach speaks; it knows nothing about who is actually on the road.
+- **The hurt alert reaches only Thakaan phones.** It goes as far as Bluetooth carries plus 3 relays, to phones with the crew mesh on. It was tested between two emulators on one computer, not between two phones on a street. A receiver with no GPS fix shows "nearby" with no distance. The first steps are general first aid, not medical advice, and the rights text in languages other than English needs a native speaker's review.
 - **Heat to crash is evidence, not proof.** The studies above link heat and drowsiness to crashes; nobody has yet shown that Thakaan's prompts reduce crashes. That needs a pilot.
 - **Devices.** It needs no special chip: every model runs on the CPU, and it installs on any Android 8.0 or newer phone, 32-bit or 64-bit. It was first built on one high-end phone and checked on emulators; it has not yet been timed on a real budget phone. The watch app has never run on a real watch.
 
@@ -311,7 +324,7 @@ Results on emulators (December 2026):
 
 | Result | Value |
 |---|---|
-| Unit tests | **594 pass**, 0 fail, 5 skipped by design |
+| Unit tests | **620 pass**, 0 fail, 5 skipped by design |
 | Android 8.0, 2 GB of memory, 2 cores | Setup, sensing, a fall through to the alarm (crew, supervisor, SMS, 112), the pickup check, a ride, vibration and the signal reading all run with no crash. This run found and fixed two crashes that only happen on older Android |
 | Android 16 | The ride screens, "Do not ride now", "Take 5 minutes to rest" and the alarm, captured for the [pitch deck](docs/road-safety/) |
 | Older-Android check | Android lint reports no call that needs a newer Android than 8.0 |
@@ -419,12 +432,12 @@ On the phone tap *Copy status for console*, then paste into the console page. Th
 ## Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest      # laptop unit tests (594), including the safety property test
+./gradlew :app:testDebugUnitTest      # laptop unit tests (620), including the safety property test
 ./gradlew :app:lintDebug              # flags any call that needs a newer Android than 8.0
 node console/verify_test.js           # console chain verifier against Kotlin-generated fixtures
 ```
 
-The road-safety rules have their own tests: `RideGuardTest` (pull-over prompts), `SleepClockTest` (the model against the paper's values), `SunGlareTest`, `SpeedCostTest`, `BeSeenTest`, `RideCrashTest` (crash, pothole, hard braking, lost GPS) and `ShiftRideCrashTest` (a crash through the whole shift engine).
+The road-safety rules have their own tests: `RideGuardTest` (pull-over prompts), `SleepClockTest` (the model against the paper's values), `SunGlareTest`, `SpeedCostTest`, `BeSeenTest`, `WrongWayTest` and `WrongWayRealMapTest` (riding the real map both ways), `PedZonesTest`, `HurtMeshTest`, `FirstResponderTest`, `RideCrashTest` (crash, pothole, hard braking, lost GPS) and `ShiftRideCrashTest` (a crash through the whole shift engine).
 
 On the phone, open **Diagnostics**:
 
@@ -490,7 +503,7 @@ The 2-minute video script for the challenge is in [`docs/road-safety/README.md`]
 - [`docs/road-safety/`](docs/road-safety/): the idea document, pitch deck (printed from `deck.html`, with real app screens) and demo video script for the Road Safety Innovation Challenge 2027
 - [`docs/Thakaan — Product Bible.md`](docs/Thakaan%20—%20Product%20Bible.md): intent, vectors, formulas, UX, demo and privacy (source of truth on *why*)
 - [`docs/Thakaan — Product Bible, Simplified.md`](docs/Thakaan%20—%20Product%20Bible%2C%20Simplified.md): the same product in plain words
-- [`docs/Thakaan — Build Map v1.md`](docs/Thakaan%20—%20Build%20Map%20v1.md): 74 tickets in strict dependency order, including the riding-safety and budget-phone work (source of truth on *execution*)
+- [`docs/Thakaan — Build Map v1.md`](docs/Thakaan%20—%20Build%20Map%20v1.md): 77 tickets in strict dependency order, including the riding-safety, budget-phone and pedestrian work (source of truth on *execution*)
 - [`docs/TICKETS.md`](docs/TICKETS.md): live checklist
 - [`docs/Thakaan-Architecture.html`](docs/Thakaan-Architecture.html): the architecture diagram and a built-vs-verified ledger
 - [`docs/Thakaan-Inside.html`](docs/Thakaan-Inside.html): every sensor, model and formula, in plain words, with a score playground

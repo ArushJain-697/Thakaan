@@ -5,7 +5,7 @@ Theme 2, Protecting Two-Wheeler Riders and Pedestrians. Submissions close 20 Dec
 | Deliverable | File | State |
 |---|---|---|
 | Idea submission (required) | [`Thakaan Idea.pdf`](Thakaan%20Idea.pdf), source [`Idea.md`](Idea.md) | Ready |
-| Pitch deck (10 slides) | [`Thakaan Pitch Deck.pdf`](Thakaan%20Pitch%20Deck.pdf), printed from [`deck.html`](deck.html); screenshots in [`shots/`](shots/) are from the app on an emulator | Ready |
+| Pitch deck (11 slides) | [`Thakaan Pitch Deck.pdf`](Thakaan%20Pitch%20Deck.pdf), printed from [`deck.html`](deck.html); screenshots in [`shots/`](shots/) are from the app on an emulator | Ready |
 | Proof of concept | This repository as a ZIP on Google Drive, with the top-level README. It installs on any Android 8.0+ phone (32-bit or 64-bit) | Zip and upload |
 | Demo video (2 min max) | Record on a phone, script below | Not recorded |
 

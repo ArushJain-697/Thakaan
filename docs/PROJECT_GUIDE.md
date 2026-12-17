@@ -8,7 +8,7 @@ Thakaan (थकान) is an on-device, offline Android app (Kotlin + Compose) t
 | --- | --- |
 | `docs/Thakaan — Product Bible.md` | Intent, vectors (P/N/E ids), formulas, UX, demo, privacy. Source of truth on **why**. |
 | `docs/Thakaan — Product Bible, Simplified.md` | Same product, plain words + technical view + decoder. Reflects Bible v4. |
-| `docs/Thakaan — Build Map v1.md` | 74 tickets (#1 to #74) with Build / Watch out / Test / Done when. Source of truth on **execution order**. |
+| `docs/Thakaan — Build Map v1.md` | 77 tickets (#1 to #77) with Build / Watch out / Test / Done when. Source of truth on **execution order**. |
 | `docs/TICKETS.md` | Live checklist of all tickets (status, owner, blockers). Update it as tickets land. |
 
 When bible and build map disagree: bible wins on intent, build map wins on execution. Where a document and the code disagree, the code wins; fix the document.
@@ -42,7 +42,7 @@ When bible and build map disagree: bible wins on intent, build map wins on execu
 - **A, Body:** PPG, ECTemp, heat-balance prior, body vectors: #8–#12, #22–#31
 - **B, Brain + World:** motion, environment, brain battery, Chhaya Route: #13–#21, #32–#38, #46–#51
 - **C, Systems + Demo:** skeleton, risk engine, safety checks, screen mirror, console, metrics, demo: #5–#7, #39–#45, #52–#56, #60–#65. C also guards the held-out session for #60.
-- **Shared:** riding safety and budget phones, #66–#74.
+- **Shared:** riding safety, budget phones and pedestrians, #66–#77.
 - Roles are not yet assigned to names.
 
 ## Working rules
@@ -66,10 +66,12 @@ app/                    Kotlin + Compose Android app (any Android 8.0+ phone)
   face/ speech/         face check and riding camera, digit-code recogniser
   exposure/             E1/E15/WBGT/GNSS sky view, rest + drink ledgers
   motion/               activity, stops, collapse countdown, road crash, Get-Up Vote (#13–#15, #67, #68)
-  ride/                 pickup check rules, pull-over guard, ride monitor, low-sun glare, speed coach, be seen (#66)
+  ride/                 pickup check rules, pull-over guard, ride monitor, low-sun glare, speed coach, be seen,
+                        first-responder steps and Good Samaritan rights (#66, #77)
   risk/                 TSS, anchored levels, alert ladder, escalation ladder, safety invariant (#39–#42, #69)
-  chhaya/               graph, shade layers, strain-aware cost, map screen       (#46–#51)
-  mesh/ audit/          Bluetooth LE crew mesh, hash-chained log and signing
+  chhaya/               graph, shade layers, strain-aware cost, map screen,
+                        wrong-way warning, pedestrian zones                      (#46–#51, #75, #76)
+  mesh/ audit/          Bluetooth LE crew mesh (floods, buddy alerts, hurt alerts), hash-chained log and signing (#77)
   shift/ settings/      shift runtime, reminders, onboarding, sharing rules      (#70, #71)
   wrist/                listener for the optional watch                          (#72)
   ui/                   Compose screens, incl. Diagnostics (ECTemp 7/7, Safety checks)

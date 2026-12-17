@@ -1,10 +1,10 @@
 ﻿# Thakaan — Ticket Tracker
 
-Generated from `docs/Thakaan — Build Map v1.md` (74 tickets: #1 to #65 from the first build, #66 to #74 added in December 2026 for riding safety and budget phones). Updated 16 Dec 2026. Tick a box only when the ticket's **Done when** passes its own **Test**. Golden rule: don't start a ticket until its blockers are ticked.
+Generated from `docs/Thakaan — Build Map v1.md` (77 tickets: #1 to #65 from the first build, #66 to #74 added in December 2026 for riding safety and budget phones, #75 to #77 for pedestrians). Updated 17 Dec 2026. Tick a box only when the ticket's **Done when** passes its own **Test**. Golden rule: don't start a ticket until its blockers are ticked.
 
 Owner: A = Body, B = Brain + World, C = Systems + Demo, all = shared. Priority: 🟥 CORE · 🟨 SUPPORTING · ⬜ SEED. Light: ⚪ PRE-BUILD · 🟢 GREEN · 🔴 RED-OK.
 
-**Status note:** `[~]` = code written and laptop unit tests green (594 on 17 Dec 2026), but the device-only part (camera, GNSS, light sensor, speech, haptics, a real ride, a real budget phone, human-in-the-loop) is untested. #41 is `[x]` because its Test runs on the laptop (1,500 random degraded shifts, guard-off-must-fail proofs). Tickets 9-11, 13-21, 24-27, 29, 32-40, 42, 46-48, 50, 54 are in this state. What the first test phone showed, and what the emulator showed in December, is in the Product Bible's "Build status" table.
+**Status note:** `[~]` = code written and laptop unit tests green (620 on 17 Dec 2026), but the device-only part (camera, GNSS, light sensor, speech, haptics, a real ride, a real budget phone, human-in-the-loop) is untested. #41 is `[x]` because its Test runs on the laptop (1,500 random degraded shifts, guard-off-must-fail proofs). Tickets 9-11, 13-21, 24-27, 29, 32-40, 42, 46-48, 50, 54 are in this state. What the first test phone showed, and what the emulator showed in December, is in the Product Bible's "Build status" table.
 
 
 ## Phase 0: Pre-build decisions and foundations
@@ -145,6 +145,14 @@ Owner: A = Body, B = Brain + World, C = Systems + Demo, all = shared. Priority: 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [~] | 73 | Run on any Android 8.0+ phone, CPU only (done on an Android 8.0 emulator with 2 GB of memory; not on a real phone) | all | 🟥 CORE | n/a | FINAL | #5, #6 |
 | [ ] | 74 | Timed on a real budget phone | all | 🟥 CORE | n/a | Stretch | #73 |
+
+## Phase 13: Pedestrians (December 2026)
+
+| Done | # | Ticket | Owner | Priority | Light | Checkpoint | Blocked by |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [~] | 75 | Wrong-way warning (a GPS ride the wrong way down a real one-way street warned on the emulator; never on a real street) | all | 🟥 CORE | n/a | FINAL | #46, #66 |
+| [~] | 76 | 30 km/h pedestrian zones (a 45 km/h GPS pass through a bus stop warned on the emulator; never on a real street) | all | 🟥 CORE | n/a | FINAL | #46, #66 |
+| [~] | 77 | "Someone is hurt" button (alert passed between two emulators over emulated Bluetooth; never between two phones) | all | 🟥 CORE | n/a | FINAL | #53, #69 |
 
 ## App experience (not Build Map tickets)
 The tabs, the Ride panel for delivery partners, the shift panel (scheduled checks and outlook), Quick check by kind of work and the clean-reading wording rule are described in `Thakaan — Product Bible.md` ("Worker panels and the app experience"). They are built with laptop tests green and seen on the first test phone only in part (see the Product Bible's "Build status" table). They touch #60 (face check numbers still unreferenced), #61 (the demo now centres on the Ride panel) and #62 (new limits). Nothing here is ticked `[x]`.

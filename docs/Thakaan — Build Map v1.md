@@ -8,7 +8,7 @@ For anyone building Thakaan who has not read the full bible. Each ticket can be 
 
 **Build model:** 3-person team, first prototype built over 48 hours in Bengaluru. Build order targets **a demoable heart-check + strain gauge by Checkpoint A**, then iterates. Tickets are numbered in strict dependency order: `Blocked by` only ever points to a lower number.
 
-**Where this map stands (16 Dec 2026).** Tickets #1 to #65 are the first build plan; most are built, and `docs/TICKETS.md` holds each one's live state. In December 2026 the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2** (two-wheeler riders) and made to run on budget phones: those tickets are #66 to #74, in Phases 11 and 12 at the end.
+**Where this map stands (17 Dec 2026).** Tickets #1 to #65 are the first build plan; most are built, and `docs/TICKETS.md` holds each one's live state. In December 2026 the product was extended for the **Road Safety Innovation Challenge 2027, Theme 2** (two-wheeler riders) and made to run on budget phones: those tickets are #66 to #74, in Phases 11 and 12. Tickets #75 to #77, in Phase 13, protect the pedestrians around the rider.
 
 ### Priority tag
 
@@ -934,6 +934,44 @@ Added for the Road Safety Innovation Challenge 2027, Theme 2. All thresholds are
 **Build:** Install on a real 2 to 3 GB Android 8 to 10 phone, ideally a 32-bit one. Time the pickup check and the riding camera window, and log battery and phone heat over a 1-hour shift.
 
 **Done when:** each number is recorded with the phone model, or the gap is stated.
+
+## Phase 13: Pedestrians (December 2026)
+
+### #75: Wrong-way warning on one-way streets
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #46, #66
+
+**Build:** From the road graph's one-way flags, find every road within 15 m of the GPS fix and compare its direction with the heading. Warn only when no road there allows the direction of travel and a one-way street forbids it, after 40 m of riding that way, at most every 2 minutes. The spoken line gives the extra seconds of the legal route to the drop point (legal routing minus routing that ignores one-way rules). Count wrong-way stretches in the ride summary (`chhaya/WrongWay.kt`).
+
+**Watch out:** divided roads (two one-way carriageways a few metres apart) and one-way streets next to two-way roads; GPS heading below walking speed.
+
+**Test:** synthetic block (each direction, reverse-stored one-way, divided road, no heading, slow, the 2-minute quiet time, legal-cost numbers); on the real map, legal routes never warn and a single one-way street ridden backwards warns once; share of one-way length that can warn.
+
+**Done when:** a GPS ride the wrong way down a real one-way street speaks the warning with its cost (done on the emulator), and on a real street (not yet).
+
+### #76: 30 km/h pedestrian zones
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #46, #66
+
+**Build:** `tools/chhaya/build_zones.py` turns an OpenStreetMap extract into circles for marked crossings, bus stops, school grounds (within 60 m of their edge) and market streets. On the ride, inside a zone the reference speed drops to 30; above 35 km/h for 3 s, one spoken line per pass with the seconds 30 costs over the rest of the zone and the risk ratio (v / 30)^4. School zones only on school days at school-run times. A banner while inside; the summary counts fast passes (`chhaya/PedZones.kt`).
+
+**Watch out:** school campuses large enough to cover a third of the map (fixed by measuring from the grounds' edge); a crossing inside a school zone (the school wins).
+
+**Test:** school hours, zone priority, once per pass with a quiet minute, slow or unknown speed silent, metres of the route ahead inside a zone, every language, the real zones file.
+
+**Done when:** a 45 km/h GPS pass through a real bus stop speaks and shows the banner (done on the emulator), and on a real street (not yet).
+
+### #77: "Someone is hurt" button
+
+**Priority:** 🟥 CORE · **Type:** Prototype · **Checkpoint:** FINAL · **Blocked by:** #53, #69
+
+**Build:** On the Ride tab, the Today screen and the riding screen: open the dialler with 112 or 108, show the GPS position to read out, send an anonymous "someone is hurt here" over the crew mesh (message type 3, the flood layout, live 30 minutes, 3 hops, at most 10 an hour per phone), first steps, and the Good Samaritan rights (Section 134A of the Motor Vehicles Act; G.S.R. 594(E), 2020) in the rider's language and English. Phones that hear it show the distance and **Ride there** (`ui/HurtScreen.kt`, `ride/FirstResponder.kt`).
+
+**Watch out:** a fake or flooding sender (rate limit, expiry, future dates); an older phone must drop the new type rather than misread it; no position on the receiving phone.
+
+**Test:** codec round trip and relay, three phones with distances, expiry, future and rate limit, every language carries the same steps and rights.
+
+**Done when:** an alert sent from one phone reaches another and routes it there (done between two emulators over emulated Bluetooth), and between two phones on a street (not yet).
 
 ## Future work (after the challenge)
 
