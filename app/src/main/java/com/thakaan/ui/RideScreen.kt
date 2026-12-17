@@ -66,7 +66,11 @@ import com.thakaan.chhaya.TrafficEstimate
 import com.thakaan.body.SleepState
 import com.thakaan.exposure.SolarPosition
 import com.thakaan.ride.Alertness
+import com.thakaan.ride.BeSeenAdvisor
+import com.thakaan.ride.BeSeenLines
 import com.thakaan.ride.GlareLines
+import com.thakaan.ride.SpeedCoach
+import com.thakaan.ride.SpeedLines
 import com.thakaan.ride.GlareWarner
 import com.thakaan.settings.PrefsCheckInStore
 import com.thakaan.ride.CameraDecision
@@ -199,6 +203,7 @@ fun RideTab(
                                 val atRisk = sleep.atRisk(nowMinOfDay())
                                 Text(sleep.line(nowMinOfDay()), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = if (atRisk) Ink.alertInk else Ink.ink)
                             }
+                            Text(BeSeenLines.CARD, fontSize = 14.sp, color = Ink.sub)
                             PrimaryAction("Start pickup check", onClick = onStartCheck, enabled = running)
                         }
                     }
@@ -299,6 +304,9 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
             // The sleep clock (works with no face in view) and low-sun glare, both spoken.
             val sleep = remember { todaysSleep(ctx) }
             val glare = remember { GlareWarner() }
+            // What speeding saves and costs, and a be-seen reminder when the light goes.
+            val speedCoach = remember { SpeedCoach() }
+            val beSeen = remember { BeSeenAdvisor() }
             var headingKnown by remember { mutableStateOf(false) }
             val voice = remember { AlertDelivery(ctx.applicationContext) }
             val lang = remember { com.thakaan.settings.PrefsProfileStore(ctx).load()?.language ?: com.thakaan.risk.Lang.HI }
@@ -346,13 +354,21 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                     } != null
                     val sun = if (gpsFresh) SolarPosition.at(System.currentTimeMillis() / 1000, rider.first, rider.second) else null
                     val side = glare.onTick(t, speed, sun, if (headingKnown) heading else null)
-                    if (side != null && !guardSaid) voice.speak(GlareLines.line(side, lang), lang)
+                    // One spoken line per second at most, in order of urgency: pull over, speed, glare, be seen.
+                    val fast = speedCoach.onTick(t, if (gpsFresh) speed else null, (p.nav.totalM - progress).coerceAtLeast(0.0))
+                    val light = beSeen.onTick(speed, sun)
+                    when {
+                        guardSaid -> Unit
+                        fast != null -> voice.speak(SpeedLines.line(fast, lang), lang)
+                        side != null -> voice.speak(GlareLines.line(side, lang), lang)
+                        light != null -> voice.speak(BeSeenLines.line(light, lang), lang)
+                    }
                     if (monitor.alertness == Alertness.NO_FACE) alertness = Alertness.NO_FACE
                     note = monitor.note
 
                     if (arrived || progress >= p.nav.totalM - 25.0 || distTo < 25.0) {
                         monitor.stop()
-                        ride.finishRide("%.1f km ridden. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d.".format(p.nav.totalM / 1000.0, monitor.windows, monitor.drowsyWindows, guard.ignored))
+                        ride.finishRide("%.1f km ridden. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds.".format(p.nav.totalM / 1000.0, monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt()))
                         onFinished()
                         break
                     }
@@ -385,7 +401,7 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                     SecondaryAction("Rest 5 min", onClick = { monitor.stop(); onRest(RideFitness.REST_MIN) }, modifier = Modifier.weight(1f))
                     PrimaryAction("Delivered", onClick = {
                         monitor.stop()
-                        ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d.".format(monitor.windows, monitor.drowsyWindows, guard.ignored))
+                        ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds.".format(monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt()))
                         onFinished()
                     }, modifier = Modifier.weight(1f))
                 }
