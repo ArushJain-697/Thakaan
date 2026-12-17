@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -56,7 +54,8 @@ fun OnboardingScreen(onDone: (UserProfile) -> Unit) {
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                tick.let { Text("Set up Thakaan", fontSize = 26.sp, fontWeight = FontWeight.Bold) }
+                tick.let { Text("Set up Thakaan", fontSize = 28.sp, fontWeight = FontWeight.Black) }
+                LaneRule()
                 when (flow.step) {
                     OnboardingStep.LANGUAGE -> {
                         Text("Which language should alerts speak?", fontSize = 20.sp)
@@ -67,7 +66,7 @@ fun OnboardingScreen(onDone: (UserProfile) -> Unit) {
                     }
                     OnboardingStep.WORK -> {
                         Text("What kind of work do you do?", fontSize = 20.sp)
-                        Text("This decides which checks Thakaan asks you to do. You can change it later in Settings.", fontSize = 16.sp, color = Color.DarkGray)
+                        Text("This decides which checks Thakaan asks you to do. You can change it later in Settings.", fontSize = 16.sp, color = Ink.sub)
                         com.thakaan.settings.WorkType.entries.forEach { w ->
                             val pick: () -> Unit = { flow.workType = w; tick += 1 }
                             val inner: @Composable () -> Unit = {
@@ -105,14 +104,14 @@ fun OnboardingScreen(onDone: (UserProfile) -> Unit) {
                             Switch(flow.share, { flow.share = it; tick++ })
                             Text("Show my position to my supervisor", fontSize = 18.sp)
                         }
-                        Text("Off by default. This is a heat-strain wellbeing tool, not a medical device.", fontSize = 16.sp, color = Color.DarkGray)
+                        Text("Off by default. This is a heat-strain wellbeing tool, not a medical device.", fontSize = 16.sp, color = Ink.sub)
                     }
                     OnboardingStep.DONE -> Text("All set.", fontSize = 22.sp)
                 }
-                error?.let { Text(it, fontSize = 18.sp, color = Color(0xFFB00020)) }
+                error?.let { Text(it, fontSize = 18.sp, color = Ink.alertInk) }
                 if (flow.step != OnboardingStep.DONE) {
-                    Button(onClick = { advance() }, Modifier.fillMaxWidth().height(64.dp)) { Text(if (flow.step == OnboardingStep.PRIVACY) "Finish" else "Next", fontSize = 22.sp) }
-                    if (flow.step != OnboardingStep.LANGUAGE) OutlinedButton(onClick = { flow.back(); error = null; tick++ }, Modifier.fillMaxWidth()) { Text("Back", fontSize = 18.sp) }
+                    PrimaryAction(if (flow.step == OnboardingStep.PRIVACY) "Finish" else "Next", onClick = { advance() })
+                    if (flow.step != OnboardingStep.LANGUAGE) SecondaryAction("Back", onClick = { flow.back(); error = null; tick++ })
                 }
             }
         }

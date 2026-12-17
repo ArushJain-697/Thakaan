@@ -38,7 +38,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import com.thakaan.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thakaan.risk.Level
@@ -46,44 +51,64 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The look of the app: a calm field instrument that stays readable in direct sun. Warm off-white ground, deep navy ink, one
- * navy accent, white cards with a thin warm border. Level colour is never the only cue: every level also has a shape and a word.
- * Text is dark on light everywhere (high contrast), numbers use tabular figures so they do not jitter as they update.
+ * The look of the app is the road a rider is on, the same language as the pitch deck: road-paint ground, asphalt ink, and
+ * road-marking yellow as the one accent, kept for the action to take next and the tab you are on. Overpass is drawn from
+ * highway signage, so it stays readable at a glance in direct sun. Level colour is never the only cue: every level also
+ * has a shape and a word. Numbers use tabular figures so they do not jitter as they update.
  */
 object Ink {
-    val ground = Color(0xFFF5F2EC)
-    val card = Color.White
-    val ink = Color(0xFF14202B)
-    val sub = Color(0xFF4A5864)
-    val line = Color(0xFFE2DDD3)
-    val accent = Color(0xFF0F3D63)
-    val accentSoft = Color(0xFFE3EDF6)
-    val warnBg = Color(0xFFFFF4E0)
-    val warnInk = Color(0xFF8A5A00)
-    val alertBg = Color(0xFFFCE8E6)
+    val ground = Color(0xFFF4F0E6)      // road paint
+    val card = Color(0xFFFBF9F3)        // the white of a kilometre stone, one step lighter than the ground
+    val ink = Color(0xFF191917)         // asphalt
+    val sub = Color(0xFF55524B)         // 7.0:1 on the ground
+    val line = Color(0xFFD8D2C4)
+    val accent = Color(0xFF191917)      // filled controls are asphalt; yellow is reserved, see [yellow]
+    val accentSoft = Color(0xFFFBEFC7)  // a yellow wash for "worth knowing" notes
+    val yellow = Color(0xFFF2B705)      // road marking: the next action and the current tab, never body text
+    val asphalt = Color(0xFF191917)
+    val onAsphalt = Color(0xFFF4F0E6)
+    val subOnAsphalt = Color(0xFFB9B4A8)
+    val warnBg = Color(0xFFFBEFC7)
+    val warnInk = Color(0xFF7A4F00)
+    val alertBg = Color(0xFFFBE4E0)
     val alertInk = Color(0xFF9B0000)
+    val okInk = Color(0xFF1B7F3B)
+    val route = Color(0xFF191917)       // a route is drawn as asphalt with a yellow centre line
 }
 
+@OptIn(ExperimentalTextApi::class)
+private fun overpass(w: Int) = Font(R.font.overpass, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+
+/** Overpass, a variable font, at the weights the app uses. Glyphs it lacks (Devanagari, Tamil...) fall back to the system font. */
+val Overpass = FontFamily(overpass(400), overpass(500), overpass(600), overpass(700), overpass(800), overpass(900))
+
 private val ThakaanColors = lightColorScheme(
-    primary = Ink.accent, onPrimary = Color.White,
-    primaryContainer = Ink.accentSoft, onPrimaryContainer = Ink.accent,
-    secondaryContainer = Ink.accentSoft, onSecondaryContainer = Ink.accent,
+    primary = Ink.asphalt, onPrimary = Ink.onAsphalt,
+    primaryContainer = Ink.accentSoft, onPrimaryContainer = Ink.ink,
+    secondaryContainer = Color(0xFFE5DFD2), onSecondaryContainer = Ink.ink, // slider tracks and similar: neutral, not the yellow wash
     background = Ink.ground, onBackground = Ink.ink,
     surface = Ink.card, onSurface = Ink.ink, onSurfaceVariant = Ink.sub,
-    surfaceVariant = Ink.accentSoft, outline = Ink.line, outlineVariant = Ink.line,
+    surfaceVariant = Ink.card, outline = Color(0xFF8A857A), outlineVariant = Ink.line, // outline 3.6:1 on a card: switch and field edges must be visible
 )
 
-private val ThakaanType = Typography(
-    headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold),
-    titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 17.sp),
-    bodyMedium = TextStyle(fontSize = 15.sp),
-    labelLarge = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-)
+private val ThakaanType = Typography().let { t ->
+    fun TextStyle.o() = copy(fontFamily = Overpass)
+    Typography(
+        displayLarge = t.displayLarge.o(), displayMedium = t.displayMedium.o(), displaySmall = t.displaySmall.o(),
+        headlineLarge = t.headlineLarge.o(), headlineMedium = TextStyle(fontFamily = Overpass, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold),
+        headlineSmall = t.headlineSmall.o(),
+        titleLarge = TextStyle(fontFamily = Overpass, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold),
+        titleMedium = TextStyle(fontFamily = Overpass, fontSize = 18.sp, fontWeight = FontWeight.Bold), titleSmall = t.titleSmall.o(),
+        bodyLarge = TextStyle(fontFamily = Overpass, fontSize = 17.sp, lineHeight = 24.sp),
+        bodyMedium = TextStyle(fontFamily = Overpass, fontSize = 15.sp, lineHeight = 21.sp), bodySmall = t.bodySmall.o(),
+        labelLarge = TextStyle(fontFamily = Overpass, fontSize = 17.sp, fontWeight = FontWeight.Bold),
+        labelMedium = t.labelMedium.o(), labelSmall = t.labelSmall.o(),
+    )
+}
 
+/** Three radii: 8 for small marks, 12 for controls, 16 for blocks. Nothing is a pill except the provenance tag. */
 private val ThakaanShapes = Shapes(
-    small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(24.dp),
+    small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(16.dp),
 )
 
 @Composable
@@ -91,55 +116,88 @@ fun ThakaanTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = ThakaanColors, typography = ThakaanType, shapes = ThakaanShapes, content = content)
 }
 
+/**
+ * The lane marking: yellow dashes on a strip of asphalt, the deck's divider. It sits under the title of each main tab,
+ * once per screen, so the app reads as the road and not as a generic list of cards.
+ */
+@Composable
+fun LaneRule(modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxWidth().height(10.dp).background(Ink.asphalt, RoundedCornerShape(3.dp))) {
+        val dash = 22.dp.toPx(); val gap = 14.dp.toPx(); val h = 3.dp.toPx(); val y = (size.height - h) / 2
+        var x = 8.dp.toPx()
+        while (x < size.width - 8.dp.toPx()) { drawRect(Ink.yellow, Offset(x, y), Size(minOf(dash, size.width - 8.dp.toPx() - x), h)); x += dash + gap }
+    }
+}
+
+/** A dashed rule between rows, as on the deck's fact lists. Lighter than a box, and it keeps a list a list. */
+@Composable
+fun DashRule(modifier: Modifier = Modifier, color: Color = Ink.line) {
+    Canvas(modifier.fillMaxWidth().height(2.dp)) {
+        val d = 6.dp.toPx(); val g = 5.dp.toPx(); var x = 0f
+        while (x < size.width) { drawRect(color, Offset(x, 0f), Size(minOf(d, size.width - x), size.height)); x += d + g }
+    }
+}
+
 /** Tabular figures: digits keep their width, so a counter does not shift the text next to it. */
 val Tabular = TextStyle(fontFeatureSettings = "tnum")
 
-/** White card with a thin warm border. Radius 20 so a 12-radius child with 8 padding nests concentrically. */
+/**
+ * A block on the page: kilometre-stone white, no border, radius 16. A block that carries a state (alert, warning, level)
+ * passes a [tint] and a [border] in that state's colour, so a border always means something.
+ */
 @Composable
-fun AppCard(modifier: Modifier = Modifier, tint: Color = Ink.card, border: Color = Ink.line, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    val base = modifier.fillMaxWidth().background(tint, shape).let { m -> m.then(Modifier.border(BorderStroke(1.dp, border), shape)) }
+fun AppCard(modifier: Modifier = Modifier, tint: Color = Ink.card, border: Color? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val base = modifier.fillMaxWidth().background(tint, shape).let { m -> if (border != null) m.border(BorderStroke(2.dp, border), shape) else m }
     val clickable = if (onClick != null) base.clickable(onClick = onClick) else base
     Column(clickable.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 
 @Composable
 fun SectionLabel(text: String) {
-    Text(text.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink.sub, letterSpacing = 1.2.sp, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
+    Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink.sub, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
 }
 
-/** One number with a label under it. */
+/** One reading as a row: what it is on the left, the number on the right, a dashed rule under it. */
 @Composable
-fun StatTile(label: String, value: String, modifier: Modifier = Modifier, note: String? = null) {
-    Column(
-        modifier.background(Ink.card, RoundedCornerShape(16.dp)).then(Modifier.border(BorderStroke(1.dp, Ink.line), RoundedCornerShape(16.dp))).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(label, fontSize = 13.sp, color = Ink.sub, fontWeight = FontWeight.Medium)
-        Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink.ink, style = Tabular)
-        if (note != null) Text(note, fontSize = 12.sp, color = Ink.sub)
+fun ReadingRow(label: String, value: String, note: String? = null, last: Boolean = false) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(label, fontSize = 16.sp, color = Ink.ink, fontWeight = FontWeight.SemiBold)
+                if (note != null) Text(note, fontSize = 13.sp, color = Ink.sub)
+            }
+            Text(value, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Ink.ink, style = Tabular)
+        }
+        if (!last) DashRule()
     }
 }
 
-/** Filled button in the accent colour, at least 52 dp tall (a gloved or sweaty thumb needs the room). */
+/**
+ * The action to take next: road-marking yellow with asphalt text (10:1), at least 56 dp tall for a gloved or sweaty thumb.
+ * One per screen. [danger] is the alarm red with white text, for answering an alarm or calling for help.
+ */
 @Composable
 fun PrimaryAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false) {
-    val bg = if (!enabled) Color(0xFFD9D5CC) else if (danger) Ink.alertInk else Ink.accent
+    val bg = if (!enabled) Ink.line else if (danger) Ink.alertInk else Ink.yellow
+    val fg = if (!enabled) Ink.sub else if (danger) Color.White else Ink.ink
     Box(
-        modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).background(bg, RoundedCornerShape(16.dp)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp),
+        modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).background(bg, RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick, role = androidx.compose.ui.semantics.Role.Button).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = if (enabled) Color.White else Ink.sub, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = fg, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold) }
 }
 
-/** Outlined button for the second choice on a screen. */
+/** The second choice on a screen: an asphalt outline, no fill. [danger] outlines it in alarm red. */
 @Composable
-fun SecondaryAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun SecondaryAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false) {
+    val c = if (!enabled) Ink.sub else if (danger) Ink.alertInk else Ink.ink
     Box(
-        modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).background(Ink.card, RoundedCornerShape(16.dp))
-            .then(Modifier.border(BorderStroke(1.5.dp, if (enabled) Ink.accent else Ink.line), RoundedCornerShape(16.dp)))
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp),
+        modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp)
+            .border(BorderStroke(2.dp, if (enabled) c else Ink.line), RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick, role = androidx.compose.ui.semantics.Role.Button).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = if (enabled) Ink.accent else Ink.sub, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+    ) { Text(text, color = c, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
 }
 
 /** A row in a settings list: title, optional second line, chevron. */
@@ -228,7 +286,7 @@ fun IconAction(g: Glyph, description: String, onClick: () -> Unit) {
 fun PageHeader(title: String, onBack: (() -> Unit)?, trailing: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (onBack != null) IconAction(Glyph.BACK, "Back", onBack)
-        Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = if (onBack == null) 4.dp else 0.dp))
+        Text(title, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = if (onBack == null) 4.dp else 0.dp))
         trailing()
     }
 }
@@ -245,15 +303,15 @@ fun StrainGauge(tss: Int, level: Level, idle: Boolean = false, modifier: Modifie
         Canvas(Modifier.size(230.dp)) {
             val stroke = 26.dp.toPx(); val inset = stroke / 2
             val arc = Size(size.width - stroke, size.height - stroke)
-            drawArc(Color(0x1F14202B), 135f, 270f, false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(Color(0x1F191917), 135f, 270f, false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
             if (sweep > 0.5f) drawArc(level.color, 135f, sweep, false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (idle) {
-                Text("Ready", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Ink.sub)
+                Text("Ready", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Ink.sub)
                 Text("not sensing", fontSize = 16.sp, color = Ink.sub)
             } else {
-                Text("${level.shape} ${level.word}", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = level.color)
+                Text("${level.shape} ${level.word}", fontSize = 36.sp, fontWeight = FontWeight.Black, color = level.color)
                 Text("Strain $tss", fontSize = 20.sp, color = Ink.ink, style = Tabular, fontWeight = FontWeight.Medium)
             }
         }
@@ -261,30 +319,30 @@ fun StrainGauge(tss: Int, level: Level, idle: Boolean = false, modifier: Modifie
     }
 }
 
-/** Equal-width choices in one rounded track (radius 14 = inner 11 + 3 padding, so the corners nest). At least 44 dp tall. */
+/** Equal-width choices in one track (radius 12 = inner 9 + 3 padding, so the corners nest). The chosen one is asphalt. At least 44 dp tall. */
 @Composable
 fun Segmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     Row(
-        modifier.fillMaxWidth().background(Ink.ground, RoundedCornerShape(14.dp)).border(BorderStroke(1.dp, Ink.line), RoundedCornerShape(14.dp)).padding(3.dp),
+        modifier.fillMaxWidth().background(Ink.card, RoundedCornerShape(12.dp)).border(BorderStroke(1.dp, Ink.line), RoundedCornerShape(12.dp)).padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             Box(
-                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).background(if (on) Ink.accent else Color.Transparent, RoundedCornerShape(11.dp)).clickable { onSelect(i) },
+                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).background(if (on) Ink.asphalt else Color.Transparent, RoundedCornerShape(9.dp)).clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
                 contentAlignment = Alignment.Center,
-            ) { Text(label, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Color.White else Ink.ink, maxLines = 1) }
+            ) { Text(label, fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Ink.onAsphalt else Ink.ink, maxLines = 1) }
         }
     }
 }
 
-/** A rounded choice for a scrolling row (the map layers). At least 40 dp tall. */
+/** A choice in a scrolling row (the map layers). The chosen one is asphalt with paint text. At least 44 dp tall. */
 @Composable
 fun Pill(text: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(10.dp)
     Box(
-        Modifier.defaultMinSize(minHeight = 40.dp).background(if (selected) Ink.accentSoft else Ink.card, shape)
-            .border(BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) Ink.accent else Ink.line), shape).clickable(onClick = onClick).padding(horizontal = 16.dp),
+        Modifier.defaultMinSize(minHeight = 44.dp).background(if (selected) Ink.asphalt else Ink.card, shape)
+            .border(BorderStroke(1.dp, if (selected) Ink.asphalt else Ink.line), shape).clickable(onClick = onClick, role = androidx.compose.ui.semantics.Role.Tab).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) Ink.accent else Ink.ink) }
+    ) { Text(text, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) Ink.onAsphalt else Ink.ink) }
 }

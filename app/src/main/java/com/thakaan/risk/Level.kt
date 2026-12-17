@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
  */
 enum class Level(val word: String, val shape: String, val color: Color) {
     COOL("Cool", "●", Color(0xFF1B7F3B)),
-    WARMING("Warming", "▲", Color(0xFFB26A00)),
+    WARMING("Warming", "▲", Color(0xFF8A5A00)),
     STRAINED("Strained", "◆", Color(0xFFC03A00)),
     DANGER("Danger", "■", Color(0xFF9B0000)),
 }

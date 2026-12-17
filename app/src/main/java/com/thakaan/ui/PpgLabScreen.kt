@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,13 +111,13 @@ fun PpgLabScreen(onBack: () -> Unit) {
             }
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("PPG lab", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("PPG lab", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                 Text(status, fontSize = 16.sp)
-                if (running) Text("$secsLeft s left", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                if (running) Text("$secsLeft s left", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Red (pulse component, last 8 s)", fontSize = 14.sp)
-                Wave(redWave, Color(0xFFB00020))
+                Wave(redWave, Ink.alertInk)
                 Text("Green (pulse component, last 8 s)", fontSize = 14.sp)
-                Wave(greenWave, Color(0xFF1B7F3B))
+                Wave(greenWave, Ink.okInk)
                 if (liveHr.isNotEmpty()) Text(liveHr, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 if (strength.isNotEmpty()) Text(strength, fontSize = 15.sp)
                 if (!granted) {
@@ -139,7 +137,7 @@ private const val SECONDS = 45
 
 @Composable
 private fun Wave(points: List<Float>, color: Color) {
-    Canvas(Modifier.fillMaxWidth().height(110.dp).background(Color(0xFFF2F2F2))) {
+    Canvas(Modifier.fillMaxWidth().height(110.dp).background(Ink.card)) {
         if (points.size < 2) return@Canvas
         val lo = points.min(); val hi = points.max(); val span = (hi - lo).coerceAtLeast(1e-3f)
         val step = size.width / (points.size - 1)
@@ -148,6 +146,6 @@ private fun Wave(points: List<Float>, color: Color) {
             val y1 = size.height - (points[i] - lo) / span * size.height
             drawLine(color, Offset((i - 1) * step, y0), Offset(i * step, y1), strokeWidth = 4f)
         }
-        drawRect(Color.Gray, style = Stroke(1f))
+        drawRect(Ink.sub, style = Stroke(1f))
     }
 }

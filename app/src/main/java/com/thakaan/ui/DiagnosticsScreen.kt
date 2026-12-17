@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,8 +74,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Button(onClick = onBack) { Text("Back", fontSize = 18.sp) }
-                Text("Diagnostics", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                PageHeader("Diagnostics", onBack)
                 Text("${Build.MODEL}, SoC ${if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else Build.HARDWARE}, Android ${Build.VERSION.RELEASE}", fontSize = 14.sp)
 
                 Section("Sensor health") {
@@ -204,17 +202,17 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun Line(label: String, value: String, ok: Boolean) {
     val shown = (if (ok) "✓ " else "✗ ") + value
-    val color = if (ok) Color(0xFF1B7F3B) else Color(0xFF9B0000)
+    val color = if (ok) Ink.okInk else Ink.alertInk
     if (value.length > 24 || label.length + value.length > 40) {
         // long results go under their label so they read as a sentence instead of a squeezed column
-        Column(Modifier.fillMaxWidth().border(1.dp, Color.Gray, RoundedCornerShape(8.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.fillMaxWidth().border(1.dp, Ink.sub, RoundedCornerShape(8.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, fontSize = 15.sp)
             Text(shown, fontSize = 15.sp, color = color, fontWeight = FontWeight.SemiBold)
         }
         return
     }
     Row(
-        Modifier.fillMaxWidth().border(1.dp, Color.Gray, RoundedCornerShape(8.dp)).padding(10.dp),
+        Modifier.fillMaxWidth().border(1.dp, Ink.sub, RoundedCornerShape(8.dp)).padding(10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

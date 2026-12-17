@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,13 +46,14 @@ fun ShiftReportScreen(onBack: (() -> Unit)?) {
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Shift report", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("Shift report", fontSize = 28.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
+                LaneRule()
                 if (log.isEmpty) {
                     Text("Nothing to report yet. Start sensing, and this fills in as the shift goes on.", fontSize = 18.sp)
                 } else {
                     val total = log.coveredSec.coerceAtLeast(1.0)
                     Text("Covered %.0f min of readings".format(log.coveredSec / 60.0), fontSize = 18.sp)
-                    Row(Modifier.fillMaxWidth().height(28.dp).background(Color(0xFFE0E0E0), RoundedCornerShape(6.dp))) {
+                    Row(Modifier.fillMaxWidth().height(28.dp).background(Ink.line, RoundedCornerShape(6.dp))) {
                         Level.entries.forEach { l ->
                             val s = log.secondsAt(l)
                             if (s > 0) Box(Modifier.weight((s / total).toFloat().coerceAtLeast(0.01f)).height(28.dp).background(l.color))
@@ -66,8 +65,8 @@ fun ShiftReportScreen(onBack: (() -> Unit)?) {
                             Text("%.0f min".format(log.secondsAt(l) / 60.0), fontSize = 20.sp)
                         }
                     }
-                    if (log.gapSec > 0) Text("No readings for %.0f min (the phone was off or not sensing). This time is not counted as Cool.".format(log.gapSec / 60.0), fontSize = 14.sp, color = Color(0xFF8A5A00))
-                    Text("Highest level: ${log.peakLevel.shape} ${log.peakLevel.word}", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = log.peakLevel.color)
+                    if (log.gapSec > 0) Text("No readings for %.0f min (the phone was off or not sensing). This time is not counted as Cool.".format(log.gapSec / 60.0), fontSize = 14.sp, color = Ink.warnInk)
+                    Text("Highest level: ${log.peakLevel.shape} ${log.peakLevel.word}", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = log.peakLevel.color)
 
                     val ch = log.changes()
                     if (ch.isNotEmpty()) {
@@ -88,12 +87,12 @@ fun ShiftReportScreen(onBack: (() -> Unit)?) {
                     val sim = (log.shareFrom(Provenance.SIMULATED) * 100).toInt()
                     Text(
                         if (log.allReal) "Data: all real readings" else "Data: $real% real, $replay% replay, $sim% simulated. This report is not a real shift.",
-                        fontSize = 14.sp, color = if (log.allReal) Color.DarkGray else Color(0xFF9B0000), fontWeight = if (log.allReal) FontWeight.Normal else FontWeight.Bold,
+                        fontSize = 14.sp, color = if (log.allReal) Ink.sub else Ink.alertInk, fontWeight = if (log.allReal) FontWeight.Normal else FontWeight.Bold,
                     )
                     Button(onClick = { copy(ctx, log.levelsOnlySummary()) }, Modifier.fillMaxWidth()) { Text("Copy levels-only summary", fontSize = 18.sp) }
-                    Text("The copy has minutes at each level and the highest level only: no strain number, symptoms or air dose.", fontSize = 12.sp, color = Color.DarkGray)
+                    Text("The copy has minutes at each level and the highest level only: no strain number, symptoms or air dose.", fontSize = 12.sp, color = Ink.sub)
                 }
-                Text("Heat-strain wellbeing tool, not a medical device. Levels are not temperatures.", fontSize = 12.sp, color = Color.DarkGray)
+                Text("Heat-strain wellbeing tool, not a medical device. Levels are not temperatures.", fontSize = 12.sp, color = Ink.sub)
                 if (onBack != null) OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text("Back", fontSize = 18.sp) }
             }
         }

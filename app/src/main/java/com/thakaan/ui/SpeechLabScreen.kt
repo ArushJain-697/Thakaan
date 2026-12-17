@@ -16,10 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,9 +59,9 @@ fun SpeechLabScreen(onBack: () -> Unit) {
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Speech lab (Whisper)", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("Speech lab (Whisper)", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
                 if (!here) {
-                    Text("The Whisper files are not on this phone. Run tools/push_models.sh whisper on the laptop with the phone connected.", fontSize = 16.sp, color = Color(0xFF9B0000))
+                    Text("The Whisper files are not on this phone. Run tools/push_models.sh whisper on the laptop with the phone connected.", fontSize = 16.sp, color = Ink.alertInk)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     WhisperRunner.LANGUAGES.forEach { l ->
@@ -71,7 +69,7 @@ fun SpeechLabScreen(onBack: () -> Unit) {
                     }
                 }
                 Text(status, fontSize = 16.sp)
-                transcript?.let { Text("\"$it\"", fontSize = 26.sp, fontWeight = FontWeight.Bold) }
+                transcript?.let { Text("\"$it\"", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
                 Button(
                     onClick = {
                         if (!mic) { askMic.launch(Manifest.permission.RECORD_AUDIO); return@Button }
@@ -91,7 +89,7 @@ fun SpeechLabScreen(onBack: () -> Unit) {
                     },
                     enabled = here && !busy, modifier = Modifier.fillMaxWidth().height(64.dp),
                 ) { Text(if (mic) "Speak (6 s)" else "Allow the microphone", fontSize = 22.sp) }
-                Text("Advisory only. Whisper-tiny is weak in Hindi and weaker in Kannada, and what it hears never changes a level. The spoken digit and haan/nahi checks still use the Vosk grammar. Audio stays in memory and is dropped.", fontSize = 13.sp, color = Color.DarkGray)
+                Text("Advisory only. Whisper-tiny is weak in Hindi and weaker in Kannada, and what it hears never changes a level. The spoken digit and haan/nahi checks still use the Vosk grammar. Audio stays in memory and is dropped.", fontSize = 13.sp, color = Ink.sub)
                 OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text("Back", fontSize = 18.sp) }
             }
         }

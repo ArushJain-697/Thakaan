@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,16 +38,16 @@ fun CheckInScreen(onAnswer: (sleptWell: Boolean?, ate: Boolean?, unwell: Boolean
             var hours by remember { mutableStateOf<Int?>(null) }
             var woke by remember { mutableStateOf<Int?>(null) }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Today's check-in", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("A few taps. It stays on this phone.", fontSize = 16.sp, color = Color.DarkGray)
+                Text("Today's check-in", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                Text("A few taps. It stays on this phone.", fontSize = 16.sp, color = Ink.sub)
                 Question("Did you sleep well last night?", slept) { slept = it }
                 Question("Have you eaten today?", ate) { ate = it }
                 Question("Do you feel unwell right now?", unwell) { unwell = it }
                 Choice("How many hours did you sleep?", listOf(3, 4, 5, 6, 7, 8).map { (if (it == 8) "8+" else "$it") to it }, hours) { hours = it }
                 Choice("When did you wake up?", listOf(4, 5, 6, 7, 8, 9, 10, 11).map { "%d am".format(it) to it * 60 } + listOf("12 pm" to 12 * 60, "2 pm" to 14 * 60, "4 pm" to 16 * 60, "6 pm" to 18 * 60), woke) { woke = it }
-                Text("Your sleep and wake time tell the sleep clock when tiredness will catch up with you, even at night when the camera cannot see your eyes.", fontSize = 14.sp, color = Color.DarkGray)
-                Button(onClick = { onAnswer(slept, ate, unwell, hours, woke) }, Modifier.fillMaxWidth().height(64.dp)) { Text("Done", fontSize = 22.sp) }
-                OutlinedButton(onClick = { onAnswer(null, null, null, null, null) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Skip", fontSize = 18.sp) }
+                Text("Your sleep and wake time tell the sleep clock when tiredness will catch up with you, even at night when the camera cannot see your eyes.", fontSize = 14.sp, color = Ink.sub)
+                PrimaryAction("Done", onClick = { onAnswer(slept, ate, unwell, hours, woke) })
+                SecondaryAction("Skip", onClick = { onAnswer(null, null, null, null, null) })
             }
         }
     }

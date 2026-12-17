@@ -23,9 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -93,7 +91,7 @@ fun QuickCheckScreen(onBack: () -> Unit, workType: com.thakaan.settings.WorkType
     ThakaanTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Quick check", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text("Quick check", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                 when {
                     engine == null -> {
                         Text("Start sensing on the Today screen first.", fontSize = 20.sp)
@@ -103,8 +101,8 @@ fun QuickCheckScreen(onBack: () -> Unit, workType: com.thakaan.settings.WorkType
                     step == null -> {
                         Text("About ${plan.totalSeconds} seconds. ${plan.steps.size} short steps.", fontSize = 20.sp)
                         Text("Do it while standing or sitting still, in shade if you can.", fontSize = 18.sp)
-                        Button(onClick = { step = plan.next(null) }, Modifier.fillMaxWidth().height(64.dp)) { Text("Start", fontSize = 22.sp) }
-                        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text("Not now", fontSize = 18.sp) }
+                        PrimaryAction("Start", onClick = { step = plan.next(null) })
+                        SecondaryAction("Not now", onClick = onBack)
                     }
                     else -> {
                         val s = step!!
@@ -149,8 +147,8 @@ private fun finish(engine: ShiftEngine, o: QuickCheckOutcome) {
 private fun Summary(o: QuickCheckOutcome, onBack: () -> Unit) {
     Text("Check finished", fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
     o.summary().forEach { Text(it, fontSize = 18.sp) }
-    Text("Your numbers stay on this phone. The Today screen shows the level.", fontSize = 16.sp, color = Color.DarkGray)
-    Button(onClick = onBack, Modifier.fillMaxWidth().height(64.dp)) { Text("Done", fontSize = 22.sp) }
+    Text("Your numbers stay on this phone. The Today screen shows the level.", fontSize = 16.sp, color = Ink.sub)
+    PrimaryAction("Done", onClick = onBack)
 }
 
 /** The face check as a step: it moves on when the camera read something usable, and records the step as skipped when it did not. */
@@ -166,8 +164,8 @@ private fun FaceStep(o: QuickCheckOutcome, advance: () -> Unit, skip: (String) -
 
 @Composable
 private fun StepFailed(text: String, retry: () -> Unit, skip: (String) -> Unit) {
-    Text(text, fontSize = 18.sp, color = Color(0xFFB00020))
-    Button(onClick = retry, Modifier.fillMaxWidth().height(56.dp)) { Text("Try again", fontSize = 20.sp) }
+    Text(text, fontSize = 18.sp, color = Ink.alertInk)
+    PrimaryAction("Try again", onClick = retry)
     OutlinedButton(onClick = { skip("worker skipped") }, Modifier.fillMaxWidth()) { Text("Skip this step", fontSize = 18.sp) }
 }
 
@@ -185,7 +183,7 @@ private fun FingertipStep(engine: ShiftEngine, o: QuickCheckOutcome, round: Int,
 
     if (!granted) {
         Text("Thakaan needs the camera to read your pulse from your fingertip. Nothing is saved.", fontSize = 18.sp)
-        Button(onClick = { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Allow camera", fontSize = 20.sp) }
+        PrimaryAction("Allow camera", onClick = { ask.launch(Manifest.permission.CAMERA) })
         OutlinedButton(onClick = { skip("camera not allowed") }, Modifier.fillMaxWidth()) { Text("Skip this step", fontSize = 18.sp) }
         return
     }
@@ -194,7 +192,7 @@ private fun FingertipStep(engine: ShiftEngine, o: QuickCheckOutcome, round: Int,
         StepFailed(guard.prompt ?: "Phone is too hot for this check.", retry) { why -> skip(why) }
         return
     }
-    guard.prompt?.let { Text(it, fontSize = 16.sp, color = Color.DarkGray) }
+    guard.prompt?.let { Text(it, fontSize = 16.sp, color = Ink.sub) }
     Text("Rest your arm on a table. Cover the camera and the light with your fingertip, touching lightly. Keep still. The graph below should show one bump for each heartbeat.", fontSize = 20.sp)
 
     val frames = remember(round) { ArrayList<PpgFrame>() }
@@ -277,10 +275,10 @@ private fun FingertipStep(engine: ShiftEngine, o: QuickCheckOutcome, round: Int,
         }
     }
     if (failed == null) {
-        finalNote?.let { Text(it, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1B7F3B)) }
+        finalNote?.let { Text(it, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Ink.okInk) }
         if (finalNote == null) {
             val left = CheckStepId.FINGERTIP.seconds - secs
-            Text(if (left > 0) "$left s" else "A few more seconds", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text(if (left > 0) "$left s" else "A few more seconds", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
             Text(if (left > 0) "Reading your pulse..." else "Keep still: checking the reading once more", fontSize = 20.sp)
         }
         Waveform(wave)
@@ -300,14 +298,14 @@ private fun thermalDecision(ctx: Context): com.thakaan.ppg.GuardDecision {
 
 @Composable
 private fun Waveform(points: List<Float>) {
-    Canvas(Modifier.fillMaxWidth().height(90.dp).background(Color(0xFFF2F2F2))) {
+    Canvas(Modifier.fillMaxWidth().height(90.dp).background(Ink.card)) {
         if (points.size < 2) return@Canvas
         val lo = points.min(); val hi = points.max(); val span = (hi - lo).coerceAtLeast(1e-3f)
         val step = size.width / (points.size - 1)
         for (i in 1 until points.size) {
             val y0 = size.height * (1 - (points[i - 1] - lo) / span)
             val y1 = size.height * (1 - (points[i] - lo) / span)
-            drawLine(Color(0xFFC62828), Offset((i - 1) * step, y0), Offset(i * step, y1), strokeWidth = 3f)
+            drawLine(Ink.alertInk, Offset((i - 1) * step, y0), Offset(i * step, y1), strokeWidth = 3f)
         }
     }
 }
@@ -332,7 +330,7 @@ private fun TremorStep(o: QuickCheckOutcome, round: Int, advance: () -> Unit, re
         o.tremor = r
         if (r.valid) advance() else failed = o.advice(CheckStepId.TREMOR)
     }
-    if (failed == null) Text("${CheckStepId.TREMOR.seconds - secs} s", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+    if (failed == null) Text("${CheckStepId.TREMOR.seconds - secs} s", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
     else StepFailed(failed!!, retry, skip)
 }
 
@@ -356,9 +354,9 @@ private fun TappingStep(o: QuickCheckOutcome, round: Int, advance: () -> Unit, r
         if (r.valid) advance() else failed = o.advice(CheckStepId.TAPPING)
     }
     if (failed != null) { StepFailed(failed!!, retry, skip); return }
-    Text("${CheckStepId.TAPPING.seconds - secs} s", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+    Text("${CheckStepId.TAPPING.seconds - secs} s", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
     Box(
-        Modifier.fillMaxWidth().height(260.dp).background(Color(0xFFF2F2F2))
+        Modifier.fillMaxWidth().height(260.dp).background(Ink.card)
             .pointerInput(round) {
                 boxW = size.width; boxH = size.height
                 awaitEachGesture {
@@ -374,8 +372,8 @@ private fun TappingStep(o: QuickCheckOutcome, round: Int, advance: () -> Unit, r
             for (i in 0..1) {
                 val c = Offset(size.width * (if (i == 0) 0.2f else 0.8f), size.height * 0.5f)
                 val lit = i == next
-                drawCircle(if (lit) Color(0xFF1565C0) else Color(0xFFBDBDBD), radius = targetW.toFloat() / 2, center = c)
-                drawCircle(Color.Black, radius = targetW.toFloat() / 2, center = c, style = Stroke(3f))
+                drawCircle(if (lit) Ink.asphalt else Ink.line, radius = targetW.toFloat() / 2, center = c)
+                drawCircle(Ink.ink, radius = targetW.toFloat() / 2, center = c, style = Stroke(3f))
             }
         }
     }
@@ -397,7 +395,7 @@ private fun SpeechStep(rec: com.thakaan.speech.DigitRecognizer, o: QuickCheckOut
     }
     if (!granted) {
         Text("This step listens for four numbers. The sound is not saved.", fontSize = 18.sp)
-        Button(onClick = { ask.launch(android.Manifest.permission.RECORD_AUDIO) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Allow microphone", fontSize = 20.sp) }
+        PrimaryAction("Allow microphone", onClick = { ask.launch(android.Manifest.permission.RECORD_AUDIO) })
         OutlinedButton(onClick = { skip("microphone not allowed") }, Modifier.fillMaxWidth()) { Text("Skip this step", fontSize = 18.sp) }
         return
     }
@@ -411,7 +409,7 @@ private fun SpeechStep(rec: com.thakaan.speech.DigitRecognizer, o: QuickCheckOut
     }
     if (failed != null) { StepFailed(failed!!, retry, skip); return }
     Text("Say this number:", fontSize = 20.sp)
-    Text(code.toList().joinToString("  "), fontSize = 56.sp, fontWeight = FontWeight.Bold)
+    Text(code.toList().joinToString("  "), fontSize = 56.sp, fontWeight = FontWeight.ExtraBold)
     Text(if (phase == "ready") "Get ready..." else "Listening... say the four digits now", fontSize = 20.sp)
 }
 
@@ -431,7 +429,5 @@ private fun SymptomStep(o: QuickCheckOutcome, advance: () -> Unit) {
     }
     Text("How hard was the work? ${effort.toInt()} of 10", fontSize = 18.sp)
     Slider(value = effort, onValueChange = { effort = it }, valueRange = 0f..10f, steps = 9)
-    Button(onClick = { o.symptoms = picked.value; o.effort = effort.toInt(); advance() }, Modifier.fillMaxWidth().height(64.dp)) {
-        Text(if (picked.value.isEmpty()) "None, all fine" else "Done", fontSize = 22.sp)
-    }
+    PrimaryAction(if (picked.value.isEmpty()) "None, all fine" else "Done", onClick = { o.symptoms = picked.value; o.effort = effort.toInt(); advance() })
 }

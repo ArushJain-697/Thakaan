@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -42,14 +41,14 @@ fun SafetyScreen(onBack: () -> Unit) {
             val results = remember(g) { SafetyChecks.runAll(g) }
             val passed = results.count { it.passed }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onBack) { Text("Back", fontSize = 18.sp) }
-                Text("Safety checks: $passed/${results.size} PASS", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = if (passed == results.size) Color(0xFF1B7F3B) else Color(0xFF9B0000))
+                PageHeader("Safety checks", onBack)
+                Text("$passed of ${results.size} pass", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = if (passed == results.size) Ink.okInk else Ink.alertInk)
                 results.forEach { r ->
                     Column(
-                        Modifier.fillMaxWidth().border(2.dp, if (r.passed) Color(0xFF1B7F3B) else Color(0xFF9B0000), RoundedCornerShape(8.dp)).padding(12.dp),
+                        Modifier.fillMaxWidth().border(2.dp, if (r.passed) Ink.okInk else Ink.alertInk, RoundedCornerShape(8.dp)).padding(12.dp),
                     ) {
-                        Text("${if (r.passed) "PASS" else "FAIL"}  ${r.id}. ${r.name}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (r.passed) Color(0xFF1B7F3B) else Color(0xFF9B0000))
-                        Text(r.detail, fontSize = 14.sp, color = Color.DarkGray)
+                        Text("${if (r.passed) "PASS" else "FAIL"}  ${r.id}. ${r.name}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (r.passed) Ink.okInk else Ink.alertInk)
+                        Text(r.detail, fontSize = 14.sp, color = Ink.sub)
                     }
                 }
                 Text("Guard switches (a check that cannot fail proves nothing)", fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -67,7 +66,7 @@ fun SafetyScreen(onBack: () -> Unit) {
 
 @Composable
 private fun GuardRow(label: String, on: Boolean, set: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(if (on) Color.Transparent else Color(0xFFFFEBEE)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().background(if (on) Color.Transparent else Ink.alertBg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 8.dp))
         Switch(checked = on, onCheckedChange = set)
     }

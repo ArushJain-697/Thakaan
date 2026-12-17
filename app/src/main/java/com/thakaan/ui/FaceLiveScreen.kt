@@ -19,9 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,14 +88,14 @@ fun FaceLiveScreen(onBack: () -> Unit) {
             }
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Face live view", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text("Face live view", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                 if (session == null) {
                     Text(
                         "See what the phone reads from your face: pulse, breathing, variability, an experimental oxygen estimate and eye and yawn signs. " +
                             "Hold the phone at arm's length, face the light (not direct sun) and keep still. Nothing is saved or sent.",
                         fontSize = 17.sp,
                     )
-                    problem?.let { Text(it, fontSize = 17.sp, color = Color(0xFFB00020)) }
+                    problem?.let { Text(it, fontSize = 17.sp, color = Ink.alertInk) }
                     if (!granted) Button(onClick = { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Allow camera", fontSize = 20.sp) }
                     else Button(onClick = {
                         val s = FaceLiveSession(ctx)
@@ -110,7 +108,7 @@ fun FaceLiveScreen(onBack: () -> Unit) {
                     Preview(v)
                     Cards(v)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Engineering: record the skin-colour numbers (never pictures) to a file on this phone, so the pulse method can be tuned.", fontSize = 13.sp, color = Color.DarkGray)
+                        Text("Engineering: record the skin-colour numbers (never pictures) to a file on this phone, so the pulse method can be tuned.", fontSize = 13.sp, color = Ink.sub)
                         if (!recOn) OutlinedButton(onClick = { session?.startRecording(); recOn = true; recNote = "" }, Modifier.fillMaxWidth()) { Text("Record this session (up to 3 min)", fontSize = 16.sp) }
                         else Button(onClick = { recNote = session?.stopRecording()?.let { "Saved $it (kept on this phone only)." } ?: "Too little to save."; recOn = false }, Modifier.fillMaxWidth()) { Text("Stop and save recording ($recSecs s)", fontSize = 16.sp) }
                         if (recNote.isNotEmpty()) Text(recNote, fontSize = 14.sp)
@@ -120,7 +118,7 @@ fun FaceLiveScreen(onBack: () -> Unit) {
                 }
                 Text(
                     "Experimental wellbeing readings, not medical measurements. The oxygen figure is a rough optical estimate that has not been checked against an oximeter unless you calibrate it.",
-                    fontSize = 13.sp, color = Color.DarkGray,
+                    fontSize = 13.sp, color = Ink.sub,
                 )
             }
         }
@@ -131,7 +129,7 @@ fun FaceLiveScreen(onBack: () -> Unit) {
 internal fun Preview(v: LiveView?) {
     val bmp = v?.picture
     val ratio = if (bmp != null && bmp.height > 0) bmp.width.toFloat() / bmp.height else 0.75f
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ink.ink)) {
         Box(Modifier.fillMaxWidth().graphicsLayer(scaleX = -1f)) { // mirrored like a selfie camera; the overlay is drawn inside so it flips with it
             Canvas(Modifier.fillMaxWidth().height((400 / ratio.coerceAtLeast(0.5f)).dp.coerceAtMost(480.dp))) {
                 if (bmp != null && v != null) {
@@ -181,12 +179,12 @@ private fun Cards(v: LiveView?) {
 @Composable
 private fun Card(title: String, value: String, note: String, good: Boolean) {
     Column(
-        Modifier.fillMaxWidth().border(2.dp, if (good) Color(0xFF2E7D32) else Color(0xFF9E9E9E), RoundedCornerShape(10.dp)).padding(10.dp),
+        Modifier.fillMaxWidth().border(2.dp, if (good) Ink.okInk else Ink.line, RoundedCornerShape(10.dp)).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(title, fontSize = 14.sp, color = Color.DarkGray)
-        Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (good) Color(0xFF1B5E20) else Color.Black)
-        if (note.isNotEmpty()) Text(note, fontSize = 13.sp, color = Color.DarkGray)
+        Text(title, fontSize = 14.sp, color = Ink.sub)
+        Text(value, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (good) Ink.okInk else Ink.ink)
+        if (note.isNotEmpty()) Text(note, fontSize = 13.sp, color = Ink.sub)
     }
 }
 
@@ -205,7 +203,7 @@ private fun OxygenCalibration(v: LiveView?, store: OxygenCalibrationStore, text:
                 else { val base = o.estimatePct - (store.offsetPct() ?: 0.0); store.saveOffset(ref - base); setNote("Saved. Estimates now follow your oximeter.") }
             }) { Text("Calibrate", fontSize = 16.sp) }
         }
-        if (note.isNotEmpty()) Text(note, fontSize = 14.sp, color = Color.DarkGray)
+        if (note.isNotEmpty()) Text(note, fontSize = 14.sp, color = Ink.sub)
         if (store.offsetPct() != null) OutlinedButton(onClick = { store.clear(); setNote("Calibration removed.") }) { Text("Remove calibration", fontSize = 14.sp) }
     }
 }

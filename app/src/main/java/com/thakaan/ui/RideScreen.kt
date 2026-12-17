@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -172,12 +173,12 @@ fun RideTab(
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Ride", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
+                    Text("Ride", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
                     IconAction(Glyph.GEAR, "Settings", onOpenSettings)
                 }
+                LaneRule()
                 snapNow?.let { CollapseBanner(it) }
                 HurtNearbyBanner(onGo = if (ride.stage == RideSession.Stage.WAITING) { p -> ride.dest = p } else null)
-                SecondaryAction("Someone is hurt", onClick = onHurt)
                 when (ride.stage) {
                     RideSession.Stage.WAITING -> {
                         if (!running) AppCard(tint = Ink.warnBg, border = Ink.warnInk) {
@@ -186,7 +187,7 @@ fun RideTab(
                             PrimaryAction("Start sensing", onClick = onToggleHub)
                         }
                         AppCard {
-                            Text("Drop point", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("Drop point", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                             Text("Tap the map to set where you are delivering.", fontSize = 15.sp, color = Ink.sub)
                             if (nav != null) {
                                 RideMap(
@@ -205,7 +206,7 @@ fun RideTab(
                             }
                         }
                         AppCard {
-                            Text("Before you ride", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("Before you ride", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                             Text("Check your face, pulse, a quick tapping game and how you feel. About 2 minutes. If you are fit to ride, the map starts. If not, you rest first.", fontSize = 15.sp, color = Ink.sub)
                             val sleepCtx = LocalContext.current
                             val sleep = remember { todaysSleep(sleepCtx) }
@@ -232,8 +233,8 @@ fun RideTab(
                     RideSession.Stage.VERDICT -> {
                         val f = ride.fitness ?: Fitness(Verdict.RETRY, "Look at the screen again", "")
                         val color = when (f.verdict) { Verdict.FIT -> Level.COOL.color; Verdict.REST -> Level.STRAINED.color; Verdict.RETRY -> Ink.sub }
-                        AppCard(tint = color.copy(alpha = 0.08f).compositeOver(Color.White), border = color) {
-                            Text(f.headline, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = color)
+                        AppCard(tint = color.copy(alpha = 0.06f).compositeOver(Ink.card), border = color) {
+                            Text(f.headline, fontSize = 30.sp, fontWeight = FontWeight.Black, color = color)
                             Text(f.detail, fontSize = 17.sp, color = Ink.ink)
                         }
                         when (f.verdict) {
@@ -253,20 +254,21 @@ fun RideTab(
                         LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
                         val left = ((ride.restEndsAtMs - now) / 1000).coerceAtLeast(0)
                         AppCard(tint = Ink.warnBg, border = Ink.warnInk) {
-                            Text(if (left > 0) "Rest and drink water" else "Rest is done", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.warnInk)
-                            Text("%d:%02d".format(left / 60, left % 60), fontSize = 56.sp, fontWeight = FontWeight.Bold, color = Ink.ink, style = Tabular)
+                            Text(if (left > 0) "Rest and drink water" else "Rest is done", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink.warnInk)
+                            Text("%d:%02d".format(left / 60, left % 60), fontSize = 60.sp, fontWeight = FontWeight.Black, color = Ink.ink, style = Tabular)
                             Text("Sit in the shade. Drink some water. Then check again.", fontSize = 16.sp, color = Ink.ink)
                         }
                         PrimaryAction("Check again", onClick = onStartCheck)
                     }
                     RideSession.Stage.DELIVERED -> {
-                        AppCard(tint = Level.COOL.color.copy(alpha = 0.08f).compositeOver(Color.White), border = Level.COOL.color) {
-                            Text("Delivered", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Level.COOL.color)
+                        AppCard(tint = Level.COOL.color.copy(alpha = 0.06f).compositeOver(Ink.card), border = Level.COOL.color) {
+                            Text("Delivered", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Level.COOL.color)
                             Text(ride.summary ?: "", fontSize = 16.sp, color = Ink.ink)
                         }
                         PrimaryAction("Next pickup", onClick = { ride.reset() })
                     }
                 }
+                SecondaryAction("Someone is hurt", onClick = onHurt, danger = true)
                 Text("Heat-strain wellbeing tool, not a medical device.", fontSize = 12.sp, color = Ink.sub, modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
@@ -431,7 +433,7 @@ fun RidingPage(ride: RideSession, onFinished: () -> Unit, onRest: (Int) -> Unit)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryAction("Rest 5 min", onClick = { monitor.stop(); onRest(RideFitness.REST_MIN) }, modifier = Modifier.weight(1f))
-                    SecondaryAction("Someone hurt", onClick = { hurtOpen = true }, modifier = Modifier.weight(1f))
+                    SecondaryAction("Someone hurt", onClick = { hurtOpen = true }, modifier = Modifier.weight(1f), danger = true)
                     PrimaryAction("Delivered", onClick = {
                         monitor.stop()
                         ride.finishRide("Marked delivered. Camera windows: %d, with drowsy signs: %d. Pull-over prompts not followed: %d. Riding above 50 km/h saved %d seconds. Wrong-way stretches: %d. Pedestrian zones entered above 35 km/h: %d.".format(monitor.windows, monitor.drowsyWindows, guard.ignored, speedCoach.savedSec.toInt(), wrongWay.stretches, pedCoach.fastPasses))
@@ -452,25 +454,25 @@ private fun buzz(ctx: Context) {
 @Composable
 private fun NavBanner(plan: RideNav.Plan?, progress: Double, simulated: Boolean, gpsFresh: Boolean) {
     Row(
-        Modifier.fillMaxWidth().background(Ink.accent, RoundedCornerShape(20.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().background(Ink.asphalt, RoundedCornerShape(16.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         val step = plan?.nav?.nextStep(progress)
         if (step == null || plan == null) {
-            Text(if (plan == null) "Finding the route..." else "You have arrived", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+            Text(if (plan == null) "Finding the route..." else "You have arrived", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.weight(1f))
         } else {
             ManeuverArrow(step.maneuver)
             Column(Modifier.weight(1f)) {
                 val d = NavRoute.distanceText(step.atM - progress)
-                Text(if (d == "now") "Now" else d, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, style = Tabular)
+                Text(if (d == "now") "Now" else d, fontSize = 34.sp, fontWeight = FontWeight.Black, color = Ink.yellow, style = Tabular)
                 Text(step.maneuver.word, fontSize = 18.sp, color = Color.White)
             }
             val remaining = (plan.nav.totalM - progress).coerceAtLeast(0.0)
             Column(horizontalAlignment = Alignment.End) {
                 Text("%.1f km".format(remaining / 1000.0), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, style = Tabular)
-                Text("about %.0f min".format(max(1.0, plan.etaMin * remaining / max(1.0, plan.nav.totalM))), fontSize = 14.sp, color = Color(0xCCFFFFFF), style = Tabular)
-                if (simulated) Text("SIMULATED", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD54F))
-                else if (!gpsFresh) Text("Waiting for GPS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD54F))
+                Text("about %.0f min".format(max(1.0, plan.etaMin * remaining / max(1.0, plan.nav.totalM))), fontSize = 14.sp, color = Ink.subOnAsphalt, style = Tabular)
+                if (simulated) Text("SIMULATED", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Ink.yellow)
+                else if (!gpsFresh) Text("Waiting for GPS", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Ink.yellow)
             }
         }
     }
@@ -502,32 +504,32 @@ private fun ManeuverArrow(m: Maneuver) {
 @Composable
 private fun ScoreColumn(s: ShiftSnapshot?, alertness: Alertness, cam: CameraDecision, watching: Boolean, note: String?, speedKmh: Int?, modifier: Modifier) {
     Column(
-        modifier.background(Ink.card, RoundedCornerShape(16.dp)).border(BorderStroke(1.dp, Ink.line), RoundedCornerShape(16.dp)).padding(10.dp),
+        modifier.background(Ink.card, RoundedCornerShape(16.dp)).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text("SCORE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink.sub, letterSpacing = 1.sp)
+        Text("Score", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Ink.sub)
         if (s != null) {
             Text("${s.level.shape} ${s.level.word}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = s.level.color)
             Text("Strain ${s.tss}", fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Ink.ink, style = Tabular)
         } else Text("Start sensing", fontSize = 15.sp, color = Ink.sub)
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.line))
-        Text("EYES", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink.sub, letterSpacing = 1.sp)
+        DashRule()
+        Text("Eyes", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Ink.sub)
         val c = when (alertness) { Alertness.ALERT -> Level.COOL.color; Alertness.DROWSY -> Level.STRAINED.color; else -> Ink.sub }
         Text(alertness.word, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = c)
         if (alertness == Alertness.NO_FACE && note != null) Text(note, fontSize = 11.sp, color = Ink.sub)
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.line))
-        Text("CAMERA", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ink.sub, letterSpacing = 1.sp)
-        Text(if (watching) "On" else "Off", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (watching) Ink.accent else Ink.sub)
+        DashRule()
+        Text("Camera", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Ink.sub)
+        Text(if (watching) "On" else "Off", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (watching) Ink.ink else Ink.sub)
         Text(cam.reason.substringAfter(": "), fontSize = 11.sp, color = Ink.sub)
         Box(Modifier.weight(1f))
-        Text(if (speedKmh != null) "$speedKmh km/h" else "-- km/h", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink.ink, style = Tabular)
+        Text(if (speedKmh != null) "$speedKmh km/h" else "-- km/h", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Ink.ink, style = Tabular)
     }
 }
 
 // ------------------------------------------------------------------------------------------------ the map
 
 /**
- * Roads in grey, the route in blue, the rider as an arrow and the drop point as a red pin. [follow] centres on the rider with a
+ * Roads in warm grey, the route as asphalt with a yellow centre line, the rider as a yellow arrow and the drop point as a red pin. [follow] centres on the rider with a
  * 320 m radius (the riding screen); otherwise the whole map window is shown and a tap sets the drop point.
  */
 @Composable
@@ -555,7 +557,7 @@ private fun RideMap(
     }
 
     Canvas(
-        modifier.background(Color(0xFFF4F6F8)).pointerInput(follow) {
+        modifier.background(Ink.card).pointerInput(follow) {
             detectTapGestures { p ->
                 val f = frame(size.width.toFloat(), size.height.toFloat())
                 val lon = f.cLon + ((p.x - f.w / 2) / f.pxPerM) / (f.k * NavRoute.M_PER_DEG)
@@ -574,23 +576,27 @@ private fun RideMap(
                 if (kotlin.math.abs(dx) > reach + 120 || kotlin.math.abs(dy) > reach + 120) continue
             }
             val gm = g.edgeGeom[e]
-            for (i in 0 until gm.size - 2 step 2) drawLine(Color(0xFFB8BEC6), Offset(f.x(gm[i + 1] / 1e6), f.y(gm[i] / 1e6)), Offset(f.x(gm[i + 3] / 1e6), f.y(gm[i + 2] / 1e6)), thin, StrokeCap.Round)
+            for (i in 0 until gm.size - 2 step 2) drawLine(MAP_ROAD, Offset(f.x(gm[i + 1] / 1e6), f.y(gm[i] / 1e6)), Offset(f.x(gm[i + 3] / 1e6), f.y(gm[i + 2] / 1e6)), thin, StrokeCap.Round)
         }
         nav?.let { r ->
             for (i in 0 until r.points.size - 1) drawLine(Color.White, Offset(f.x(r.points[i].second), f.y(r.points[i].first)), Offset(f.x(r.points[i + 1].second), f.y(r.points[i + 1].first)), if (follow) 20f else 14f, StrokeCap.Round)
-            for (i in 0 until r.points.size - 1) drawLine(Color(0xFF0D47A1), Offset(f.x(r.points[i].second), f.y(r.points[i].first)), Offset(f.x(r.points[i + 1].second), f.y(r.points[i + 1].first)), if (follow) 12f else 8f, StrokeCap.Round)
+            for (i in 0 until r.points.size - 1) drawLine(Ink.route, Offset(f.x(r.points[i].second), f.y(r.points[i].first)), Offset(f.x(r.points[i + 1].second), f.y(r.points[i + 1].first)), if (follow) 12f else 8f, StrokeCap.Round)
+            val centre = Path().apply { r.points.forEachIndexed { i, p -> if (i == 0) moveTo(f.x(p.second), f.y(p.first)) else lineTo(f.x(p.second), f.y(p.first)) } }
+            drawPath(centre, Ink.yellow, style = Stroke(if (follow) 3f else 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
         }
         val d = Offset(f.x(dest.second), f.y(dest.first))
-        drawCircle(Color.White, 22f, d); drawCircle(Color(0xFFC62828), 16f, d)
+        drawCircle(Color.White, 22f, d); drawCircle(Ink.alertInk, 16f, d)
         val me = Offset(f.x(rider.second), f.y(rider.first))
         if (follow) {
             rotate(heading.toFloat(), me) {
                 val arrow = Path().apply { moveTo(me.x, me.y - 30f); lineTo(me.x - 20f, me.y + 20f); lineTo(me.x, me.y + 9f); lineTo(me.x + 20f, me.y + 20f); close() }
-                drawPath(arrow, Color.White, style = Stroke(10f)); drawPath(arrow, Color(0xFF0D47A1))
+                drawPath(arrow, Ink.asphalt, style = Stroke(10f)); drawPath(arrow, Ink.yellow)
             }
-        } else { drawCircle(Color.White, 20f, me); drawCircle(Color.Black, 14f, me) }
+        } else { drawCircle(Ink.asphalt, 20f, me); drawCircle(Ink.yellow, 13f, me) }
     }
 }
+
+private val MAP_ROAD = Color(0xFFCFC8B8)
 
 private fun nowMinOfDay(): Int = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
 

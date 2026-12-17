@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +23,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,24 +83,7 @@ fun AppShell(
         null -> ThakaanTheme {
             Scaffold(
                 containerColor = Ink.ground,
-                bottomBar = {
-                    Column {
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.line))
-                        NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
-                            tabs.forEach { t ->
-                                NavigationBarItem(
-                                    selected = tab == t, onClick = { chosenTab = t },
-                                    icon = { GlyphIcon(t.glyph, if (tab == t) Ink.accent else Ink.sub) },
-                                    label = { Text(t.label, fontSize = 13.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Medium) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = Ink.accentSoft, selectedTextColor = Ink.accent, unselectedTextColor = Ink.sub,
-                                        selectedIconColor = Ink.accent, unselectedIconColor = Ink.sub,
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                },
+                bottomBar = { RoadTabBar(tabs, tab) { chosenTab = it } },
             ) { inner ->
                 Box(Modifier.fillMaxSize().padding(inner)) {
                     when (tab) {
@@ -113,6 +99,29 @@ fun AppShell(
     }
 }
 
+/**
+ * The tab bar is the road: an asphalt strip along the bottom. The tab you are on is road-marking yellow, bold, with a
+ * lane dash under it, so it is marked by colour, weight and shape. Each tab is at least 56 dp tall and says what it is.
+ */
+@Composable
+private fun RoadTabBar(tabs: List<Tab>, current: Tab, onPick: (Tab) -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Ink.asphalt).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp)) {
+        tabs.forEach { t ->
+            val on = t == current
+            val c = if (on) Ink.yellow else Ink.subOnAsphalt
+            Column(
+                Modifier.weight(1f).defaultMinSize(minHeight = 56.dp)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab, onClick = { onPick(t) }),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                GlyphIcon(t.glyph, c)
+                Text(t.label, fontSize = 13.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium, color = c, modifier = Modifier.padding(top = 2.dp))
+                Box(Modifier.padding(top = 3.dp).width(18.dp).height(3.dp).background(if (on) Ink.yellow else Color.Transparent))
+            }
+        }
+    }
+}
+
 /** The Check tab: the checks a worker can run, the quick one first. */
 @Composable
 private fun CheckScreen(workType: WorkType, onQuick: () -> Unit, onFace: () -> Unit) {
@@ -120,8 +129,9 @@ private fun CheckScreen(workType: WorkType, onQuick: () -> Unit, onFace: () -> U
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PageHeader("Check", null)
+                LaneRule()
                 AppCard {
-                    Text("Quick check", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Quick check", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                     Text(quickCheckBlurb(workType) + " A step you skip is marked skipped, never guessed.", fontSize = 15.sp, color = Ink.sub)
                     Text("Set for: ${workType.label}. Change this in Settings.", fontSize = 13.sp, color = Ink.sub)
                     PrimaryAction("Start quick check", onClick = onQuick)

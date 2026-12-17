@@ -426,7 +426,7 @@ Thakaan detects where the phone is and switches modes, so the same app serves a 
 
 ### The idea
 
-A worker should open Thakaan and see one answer, not a diagnostic tool. The look is a "calm field instrument": warm off-white ground, dark ink text, one navy accent, amber for caution, red only for alert, tabular numerals so numbers do not jump, custom drawn icons, large tap targets, readable in sun. Everything that exists for development, the demo or the audit (record and replay, the console copy, Safety checks, Diagnostics, the face live view, sensor streams) lives in Settings, so the worker's screens stay clean and a reviewer can still open them.
+A worker should open Thakaan and see one answer, not a diagnostic tool. The look is the road the rider is on, the same as the pitch deck: road-paint ground, asphalt ink, and road-marking yellow as the one accent, kept for the next action and the current tab. The tab bar is an asphalt strip, each main tab has a lane marking under its title, and routes are drawn as asphalt with a yellow centre line. Overpass, a typeface drawn from highway signage, is bundled for reading at a glance in sun. Amber is for caution, red only for alerts and help, numerals are tabular so numbers do not jump, icons are drawn in code, and tap targets are large. Everything that exists for development, the demo or the audit (record and replay, the console copy, Safety checks, Diagnostics, the face live view, sensor streams) lives in Settings, so the worker's screens stay clean and a reviewer can still open them.
 
 ### Tabs by kind of work
 

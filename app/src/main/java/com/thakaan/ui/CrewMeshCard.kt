@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -49,14 +47,14 @@ fun CrewMeshCard() {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         msg = if (granted.values.all { it }) CrewMesh.enable(ctx) ?: "" else "Bluetooth permission is needed for the crew mesh"
     }
-    Column(Modifier.fillMaxWidth().border(1.dp, Color.Gray, RoundedCornerShape(10.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().border(1.dp, Ink.sub, RoundedCornerShape(10.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Crew mesh (Bluetooth, no internet)", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Switch(checked = st.enabled, onCheckedChange = { on ->
                 if (on) { if (BleMesh.hasPermissions(ctx)) msg = CrewMesh.enable(ctx) ?: "" else ask.launch(BleMesh.permissions()) } else CrewMesh.disable()
             })
         }
-        Text(if (msg.isNotEmpty()) msg else st.status, fontSize = 14.sp, color = if (msg.isNotEmpty()) Color(0xFF9B0000) else Color.DarkGray)
+        Text(if (msg.isNotEmpty()) msg else st.status, fontSize = 14.sp, color = if (msg.isNotEmpty()) Ink.alertInk else Ink.sub)
         if (st.enabled) {
             val ago = st.lastHeardSec?.let { "last heard ${((System.currentTimeMillis() / 1000 - it) / 60).coerceAtLeast(0)} min ago" } ?: "nothing heard yet"
             Text("Messages heard: ${st.heard}, $ago", fontSize = 14.sp)
@@ -78,7 +76,7 @@ fun CrewMeshCard() {
             when (ev.ask) {
                 null -> Text("Buddy ${ev.tag}: ${ev.level.shape} ${ev.level.word} at $at", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ev.level.color)
                 com.thakaan.mesh.MeshCodec.ASK_CHECK, com.thakaan.mesh.MeshCodec.ASK_ALARM -> if (System.currentTimeMillis() / 1000 - ev.atSec > 20 * 60) {
-                    Text("Buddy ${ev.tag} asked for help at $at", fontSize = 15.sp, color = Color.DarkGray) // too old to answer from here
+                    Text("Buddy ${ev.tag} asked for help at $at", fontSize = 15.sp, color = Ink.sub) // too old to answer from here
                 } else {
                     val what = if (ev.ask == com.thakaan.mesh.MeshCodec.ASK_ALARM) "may have collapsed: go now" else "asks you to check on them"
                     Text("Buddy ${ev.tag} $what ($at)", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ev.level.color)
@@ -87,10 +85,10 @@ fun CrewMeshCard() {
                         OutlinedButton(onClick = { CrewMesh.answer(coming = false) }) { Text("Can't come") }
                     }
                 }
-                com.thakaan.mesh.MeshCodec.ASK_COMING -> Text("Buddy ${ev.tag} is on the way ($at)", fontSize = 15.sp, color = Color.DarkGray)
-                else -> Text("Buddy ${ev.tag} can't come ($at)", fontSize = 15.sp, color = Color.DarkGray)
+                com.thakaan.mesh.MeshCodec.ASK_COMING -> Text("Buddy ${ev.tag} is on the way ($at)", fontSize = 15.sp, color = Ink.sub)
+                else -> Text("Buddy ${ev.tag} can't come ($at)", fontSize = 15.sp, color = Ink.sub)
             }
         }
-        Text("Shares: flood reports (no name or device) and, to paired buddies only, your level when it reaches Strained or Danger. Never heart rate or scores. After a collapse, paired buddies are also asked to come.", fontSize = 11.sp, color = Color.DarkGray)
+        Text("Shares: flood reports (no name or device) and, to paired buddies only, your level when it reaches Strained or Danger. Never heart rate or scores. After a collapse, paired buddies are also asked to come.", fontSize = 11.sp, color = Ink.sub)
     }
 }

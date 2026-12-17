@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,7 +96,7 @@ fun FaceCheckBody(embedded: Boolean, onDone: () -> Unit, onSkip: (() -> Unit)? =
 
     val frame = if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
     Column(frame, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (!embedded) Text("Face check", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        if (!embedded) Text("Face check", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         when (phase) {
             Phase.INTRO -> {
                 Text(
@@ -110,15 +108,15 @@ fun FaceCheckBody(embedded: Boolean, onDone: () -> Unit, onSkip: (() -> Unit)? =
                     Checkbox(checked = baseline, onCheckedChange = { baseline = it })
                     Text("I feel rested: use this as my normal", fontSize = 17.sp)
                 }
-                problem?.let { Text(it, fontSize = 18.sp, color = Color(0xFFB00020)) }
+                problem?.let { Text(it, fontSize = 18.sp, color = Ink.alertInk) }
                 if (!granted) {
-                    Button(onClick = { ask.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth().height(56.dp)) { Text("Allow camera", fontSize = 20.sp) }
+                    PrimaryAction("Allow camera", onClick = { ask.launch(Manifest.permission.CAMERA) })
                 } else {
-                    Button(onClick = {
+                    PrimaryAction("Start", onClick = {
                         val s = FaceCheckSession(ctx)
                         val err = s.start()
                         if (err != null) { problem = err } else { problem = null; session = s; phase = Phase.RUNNING }
-                    }, Modifier.fillMaxWidth().height(64.dp)) { Text("Start", fontSize = 22.sp) }
+                    })
                 }
                 if (embedded) OutlinedButton(onClick = { onSkip?.invoke() }, Modifier.fillMaxWidth()) { Text("Skip this step", fontSize = 18.sp) }
                 else OutlinedButton(onClick = onDone, Modifier.fillMaxWidth()) { Text("Back", fontSize = 18.sp) }
@@ -130,11 +128,11 @@ fun FaceCheckBody(embedded: Boolean, onDone: () -> Unit, onSkip: (() -> Unit)? =
                 val p = l?.pulse
                 Text(
                     if (p?.accepted == true && p.hrBpm != null) "Pulse: %.0f beats a minute".format(p.hrBpm) else "Reading your pulse...",
-                    fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    fontSize = 28.sp, fontWeight = FontWeight.ExtraBold,
                 )
                 Text(l?.state?.prompt ?: "Starting the camera", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 Text("Up to ${l?.secondsLeft ?: (FaceCheckSession.SETTLE_SEC + FaceCheckSession.MAX_SEC)} s left. It stops sooner once the pulse is clear.", fontSize = 16.sp)
-                Text("Face seen in ${l?.facePercent ?: 0}% of frames" + if (l?.cameraLocked == true) "" else " (camera settling)", fontSize = 14.sp, color = Color.DarkGray)
+                Text("Face seen in ${l?.facePercent ?: 0}% of frames" + if (l?.cameraLocked == true) "" else " (camera settling)", fontSize = 14.sp, color = Ink.sub)
                 OutlinedButton(onClick = { session?.abort(); session = null; phase = Phase.INTRO }, Modifier.fillMaxWidth()) { Text("Cancel", fontSize = 18.sp) }
             }
             Phase.RESULT -> Result(outcome, saved, doneLabel = if (embedded) "Continue" else "Done", onAgain = { outcome = null; phase = Phase.INTRO }, onBack = onDone)
@@ -164,7 +162,7 @@ internal fun saveFaceResults(o: FaceCheckOutcome, baseline: Boolean, store: Fati
 private fun Result(o: FaceCheckOutcome?, saved: String, doneLabel: String, onAgain: () -> Unit, onBack: () -> Unit) {
     if (o == null) return
     if (o.error != null) {
-        Text("The face check could not run: ${o.error}", fontSize = 18.sp, color = Color(0xFFB00020))
+        Text("The face check could not run: ${o.error}", fontSize = 18.sp, color = Ink.alertInk)
     } else {
         Text("Check finished (${o.frames} frames)", fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         val r = o.rppg
@@ -180,9 +178,9 @@ private fun Result(o: FaceCheckOutcome?, saved: String, doneLabel: String, onAga
         } else {
             Text("Eyes not read. ${f?.reason?.prompt ?: "Look at the screen and keep still."}", fontSize = 18.sp)
         }
-        Text(saved, fontSize = 16.sp, color = Color.DarkGray)
-        Text("Your numbers stay on this phone.", fontSize = 14.sp, color = Color.DarkGray)
+        Text(saved, fontSize = 16.sp, color = Ink.sub)
+        Text("Your numbers stay on this phone.", fontSize = 14.sp, color = Ink.sub)
     }
-    Button(onClick = onAgain, Modifier.fillMaxWidth().height(56.dp)) { Text("Again", fontSize = 20.sp) }
+    PrimaryAction("Again", onClick = onAgain)
     OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text(doneLabel, fontSize = 18.sp) }
 }

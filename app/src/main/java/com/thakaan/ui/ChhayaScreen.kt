@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -86,7 +85,7 @@ private val SUN = Color(0xFFFF8F00)
 private val PART_SHADE = Color(0xFFB8A21E)
 private val SHADE_GREEN = Color(0xFF1B8E3E)
 private val ROAD_GREY = Color(0xFFB8BEC6)
-private val ROUTE_BLUE = Color(0xFF0D47A1)
+private val ROUTE_BLUE = Ink.route
 private val WATER_BLUE = Color(0xFF0091EA)
 private val SHELTER_PURPLE = Color(0xFF6A1B9A)
 private val FLOOD_RED = Color(0xFFD50000)
@@ -157,15 +156,16 @@ fun ChhayaScreen(onBack: (() -> Unit)?) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (onBack != null) IconAction(Glyph.BACK, "Back", onBack)
-                    Text("Route", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
+                    Text("Route", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
                     ProvenanceChip(if (override != null || live == null) com.thakaan.core.Provenance.SIMULATED else live.provenance)
                 }
+                LaneRule()
                 RouteSummary(route, sunDown)
                 AppCard {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MapLayer.entries.forEach { l -> Pill(l.label, layer == l) { layer = l } }
                     }
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF4F6F8))) {
+                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Ink.card)) {
                     Canvas(
                         Modifier.fillMaxSize().clipToBounds()
                             .pointerInput(g) {
@@ -224,7 +224,7 @@ fun ChhayaScreen(onBack: (() -> Unit)?) {
                         // the plain fastest route, faint and dashed, so the shadier route can be compared with it
                         if (route != null && route.arcs != route.fastestArcs) route.fastestArcs.forEach { a ->
                             val pts = g.arcPolyline(a)
-                            for (i in 0 until pts.size - 1) drawLine(Color(0xFF455A64), Offset(px(pts[i].second), py(pts[i].first)), Offset(px(pts[i + 1].second), py(pts[i + 1].first)), strokeWidth = 5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f)))
+                            for (i in 0 until pts.size - 1) drawLine(Ink.sub, Offset(px(pts[i].second), py(pts[i].first)), Offset(px(pts[i + 1].second), py(pts[i + 1].first)), strokeWidth = 5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f)))
                         }
                         // route: all white edges first, then the blue line, so joints between segments stay solid
                         route?.arcs?.forEach { a ->
@@ -260,11 +260,11 @@ fun ChhayaScreen(onBack: (() -> Unit)?) {
                             label(measurer, "Stop here", o + Offset(26f, -14f), ROUTE_BLUE)
                         }
                         val you = Offset(px(origin.second), py(origin.first))
-                        drawCircle(Color.White, 20f, you); drawCircle(Color.Black, 14f, you)
-                        label(measurer, "You", you + Offset(22f, -14f), Color.Black)
+                        drawCircle(Color.White, 20f, you); drawCircle(Ink.ink, 14f, you)
+                        label(measurer, "You", you + Offset(22f, -14f), Ink.ink)
                         val to = Offset(px(dest.second), py(dest.first))
-                        drawCircle(Color.White, 22f, to); drawCircle(Color(0xFFC62828), 16f, to)
-                        label(measurer, "Destination (tap map to move)", to + Offset(24f, -14f), Color(0xFFC62828))
+                        drawCircle(Color.White, 22f, to); drawCircle(Ink.alertInk, 16f, to)
+                        label(measurer, "Destination (tap map to move)", to + Offset(24f, -14f), Ink.alertInk)
                     }
                     Text(
                         when (layer) {
@@ -275,7 +275,7 @@ fun ChhayaScreen(onBack: (() -> Unit)?) {
                             MapLayer.TRAFFIC -> "Typical traffic by road type and hour, and your own speed"
                             MapLayer.AIR -> "Air quality for the area, the same on every street"
                         },
-                        Modifier.align(Alignment.TopStart).padding(8.dp).background(Color(0xE6FFFFFF), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
+                        Modifier.align(Alignment.TopStart).padding(8.dp).background(Ink.card.copy(alpha = 0.92f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
                         fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     )
                 }
@@ -313,8 +313,8 @@ private fun RouteSummary(route: com.thakaan.chhaya.Route?, sunDown: Boolean) {
         }
         return
     }
-    AppCard(tint = Ink.accentSoft, border = Ink.accent) {
-        Text("YOUR ROUTE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink.accent, letterSpacing = 1.2.sp)
+    AppCard(tint = Ink.accentSoft) {
+        Text("Your route", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink.sub)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Metric(if (route.level == Level.DANGER) "Do this" else "Extra time", if (route.extraText == "No extra time") "None" else route.extraText, Modifier.weight(1f))
             Metric("Shade", if (sunDown) "Night" else "%.0f%%".format(route.shadeShare * 100), Modifier.weight(1f))
@@ -331,9 +331,9 @@ private fun RouteSummary(route: com.thakaan.chhaya.Route?, sunDown: Boolean) {
 
 @Composable
 private fun Metric(label: String, value: String, modifier: Modifier, note: String? = null) {
-    Column(modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(12.dp)) {
-        Text(label, fontSize = 12.sp, color = Ink.sub, fontWeight = FontWeight.Medium)
-        Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.ink, style = Tabular, maxLines = 1)
+    Column(modifier.padding(vertical = 4.dp)) {
+        Text(label, fontSize = 13.sp, color = Ink.sub, fontWeight = FontWeight.Bold)
+        Text(value, fontSize = 24.sp, fontWeight = FontWeight.Black, color = Ink.ink, style = Tabular, maxLines = 1)
         if (note != null) Text(note, fontSize = 12.sp, color = Ink.sub)
     }
 }
@@ -371,13 +371,13 @@ private fun LayerNote(layer: MapLayer, rider: com.thakaan.chhaya.RiderLog, pmNow
         }
         else -> return
     }
-    Text(text, fontSize = 13.sp, color = Color(0xFF37474F), modifier = Modifier.fillMaxWidth().background(Color(0xFFF1F3F5), RoundedCornerShape(8.dp)).padding(8.dp))
+    Text(text, fontSize = 13.sp, color = Ink.ink, modifier = Modifier.fillMaxWidth().background(Ink.card, RoundedCornerShape(8.dp)).padding(8.dp))
 }
 
 private fun DrawScope.label(m: TextMeasurer, text: String, at: Offset, color: Color) {
     val r = m.measure(text, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = color))
     val pos = Offset(at.x.coerceIn(6f, (size.width - r.size.width - 8f).coerceAtLeast(6f)), at.y.coerceIn(6f, (size.height - r.size.height - 8f).coerceAtLeast(6f)))
-    drawRoundRect(Color(0xF2FFFFFF), pos - Offset(5f, 3f), Size(r.size.width + 10f, r.size.height + 6f), cornerRadius = CornerRadius(8f, 8f))
+    drawRoundRect(Ink.card.copy(alpha = 0.95f), pos - Offset(5f, 3f), Size(r.size.width + 10f, r.size.height + 6f), cornerRadius = CornerRadius(8f, 8f))
     drawText(r, topLeft = pos)
 }
 
@@ -386,11 +386,11 @@ private fun DrawScope.label(m: TextMeasurer, text: String, at: Offset, color: Co
 private fun Legend(layer: MapLayer) {
     androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when (layer) {
-            MapLayer.SHADE -> { Swatch(SHADE_GREEN, "Shade"); Swatch(PART_SHADE, "Part shade"); Swatch(SUN, "Full sun"); Swatch(ROUTE_BLUE, "Your route"); Swatch(Color(0xFF455A64), "Fastest (dashed)") }
+            MapLayer.SHADE -> { Swatch(SHADE_GREEN, "Shade"); Swatch(PART_SHADE, "Part shade"); Swatch(SUN, "Full sun"); Swatch(ROUTE_BLUE, "Your route"); Swatch(Ink.sub, "Fastest (dashed)") }
             MapLayer.WATER -> { Dot(WATER_BLUE, "Water (listed, not verified)"); Dot(SHELTER_PURPLE, "Shelter"); Swatch(ROUTE_BLUE, "Route") }
             MapLayer.FLOODS -> { Swatch(FLOOD_RED, "Reported flooded (3 h)"); Swatch(ROUTE_BLUE, "Route avoids it") }
             MapLayer.SIGNAL -> { Swatch(SHADE_GREEN, "Good"); Swatch(SIGNAL_WEAK, "Weak"); Swatch(FLOOD_RED, "Poor or none"); Swatch(ROAD_GREY, "Not measured yet") }
-            MapLayer.TRAFFIC -> { Swatch(SHADE_GREEN, "Free"); Swatch(SIGNAL_WEAK, "Slow"); Swatch(FLOOD_RED, "Jammed"); Swatch(Color.DarkGray, "Thick = measured by you, thin = typical estimate") }
+            MapLayer.TRAFFIC -> { Swatch(SHADE_GREEN, "Free"); Swatch(SIGNAL_WEAK, "Slow"); Swatch(FLOOD_RED, "Jammed"); Swatch(Ink.sub, "Thick = measured by you, thin = typical estimate") }
             MapLayer.AIR -> com.thakaan.chhaya.PmBand.entries.forEach { Swatch(airTint(it).copy(alpha = 1f), it.word) }
         }
     }

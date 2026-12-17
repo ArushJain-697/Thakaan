@@ -1,6 +1,7 @@
 package com.thakaan.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,27 +61,27 @@ fun HomeScreen(
             val s = snap
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Thakaan", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
+                    Text("Thakaan", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Ink.ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
                     if (s != null) ProvenanceChip(s.provenance)
                     IconAction(Glyph.GEAR, "Settings", onOpenSettings)
                 }
 
+                LaneRule()
                 if (s != null) CollapseBanner(s)
                 HurtNearbyBanner()
-                SecondaryAction("Someone is hurt", onClick = onHurt)
 
-                if (replaying) AppCard(tint = Color(0xFFF1E6F7), border = Color(0xFF6A1B9A)) {
-                    Text("Replaying a recorded shift. Nothing on this screen is live.", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF4A148C))
+                if (replaying) AppCard(tint = Ink.accentSoft, border = Ink.warnInk) {
+                    Text("Replaying a recorded shift. Nothing on this screen is live.", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink.ink)
                 }
 
                 val level = s?.level ?: Level.COOL
-                AppCard(tint = if (s != null) lerp(Color.White, level.color, 0.07f) else Ink.card, border = if (s != null) lerp(Ink.line, level.color, 0.45f) else Ink.line) {
+                AppCard(tint = if (s != null) lerp(Ink.card, level.color, 0.06f) else Ink.card, border = if (s != null) level.color else null) {
                     StrainGauge(tss = s?.tss ?: 0, level = level, idle = s == null)
                     if (s != null) {
                         val noPulse = "no fresh heart reading"
                         val reasons = s.drivers.filter { !it.equals(noPulse, true) }
                         val headline = (s.forecastHeadline ?: AlertLadder.plan(level, Lang.EN).bannerText ?: reasons.firstOrNull() ?: if (s.drivers.any { it.equals(noPulse, true) }) "Do a quick check to read your pulse" else "Holding steady").replaceFirstChar { it.uppercase() }
-                        Text(headline, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink.ink)
+                        Text(headline, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink.ink)
                         reasons.filter { it.replaceFirstChar { c -> c.uppercase() } != headline }.take(3).forEach { Text("•  $it", fontSize = 15.sp, color = Ink.sub) }
                     } else {
                         Text(if (replaying) "Replay is running." else "Your level appears here once sensing starts.", fontSize = 17.sp, color = Ink.sub)
@@ -92,19 +93,18 @@ fun HomeScreen(
 
                 if (s != null) {
                     s.outlook?.let { OutlookCard(it, s.level) }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatTile("Sun today", "%.0f min".format(s.sunDoseMin), Modifier.weight(1f))
-                        StatTile("Since rest", "%.0f min".format(s.minutesSinceRest), Modifier.weight(1f))
+                    SectionLabel("Today so far")
+                    Column(Modifier.padding(horizontal = 4.dp)) {
+                        ReadingRow("Sun", "%.0f min".format(s.sunDoseMin))
+                        ReadingRow("Since your last rest", "%.0f min".format(s.minutesSinceRest))
+                        ReadingRow("Water", waterText(s.hydrationText), note = "fluid deficit")
+                        ReadingRow("Heat index", s.wbgtC?.let { "%.0f".format(it) } ?: "unknown", note = if (s.wbgtC == null) "counted as hot" else "weather and sun", last = s.airDoseText.isEmpty())
+                        if (s.airDoseText.isNotEmpty()) Column(Modifier.padding(vertical = 10.dp)) {
+                            Text("Air", fontSize = 16.sp, color = Ink.ink, fontWeight = FontWeight.SemiBold)
+                            Text(s.airDoseText, fontSize = 15.sp, color = Ink.sub)
+                        }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatTile("Water", waterText(s.hydrationText), Modifier.weight(1f), note = "fluid deficit")
-                        StatTile("Heat index", s.wbgtC?.let { "%.0f".format(it) } ?: "unknown", Modifier.weight(1f), note = if (s.wbgtC == null) "counted as hot" else "weather and sun")
-                    }
-                    if (s.airDoseText.isNotEmpty()) AppCard {
-                        Text("Air dose today", fontSize = 13.sp, color = Ink.sub, fontWeight = FontWeight.Medium)
-                        Text(s.airDoseText, fontSize = 15.sp, color = Ink.ink)
-                    }
-                    s.rainCue?.let { cue -> AppCard(tint = Ink.accentSoft, border = Ink.accent) { Text(cue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink.accent) } }
+                    s.rainCue?.let { cue -> AppCard(tint = Ink.accentSoft) { Text(cue, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink.ink) } }
                 }
 
                 if (!workType.rides) {
@@ -116,6 +116,7 @@ fun HomeScreen(
                     }
                 }
 
+                SecondaryAction("Someone is hurt", onClick = onHurt, danger = true)
                 Text("Heat-strain wellbeing tool, not a medical device. Levels are not temperatures.", fontSize = 12.sp, color = Ink.sub, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
             }
         }
@@ -124,13 +125,11 @@ fun HomeScreen(
 
 @Composable
 fun ProvenanceChip(p: Provenance) {
-    val bg = when (p) {
-        Provenance.REAL -> Color(0xFF1B7F3B)
-        Provenance.REPLAY -> Color(0xFF6A1B9A)
-        Provenance.SIMULATED -> Color(0xFF455A64)
-    }
-    Box(Modifier.background(bg, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp)) {
-        Text(p.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    // A real state, not decoration: is this number from the sensors, a recording, or made up for a demo? REAL is quiet;
+    // the two that are not live are yellow on asphalt so nobody mistakes them for a live reading.
+    val live = p == Provenance.REAL
+    Box(Modifier.background(if (live) Color.Transparent else Ink.asphalt, RoundedCornerShape(6.dp)).border(1.5.dp, Ink.asphalt, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+        Text(p.name, color = if (live) Ink.ink else Ink.yellow, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 
@@ -146,10 +145,10 @@ private fun waterText(raw: String): String {
 private fun OutlookCard(o: Outlook, level: Level) {
     val color = when (o.band) { OutlookBand.LOW -> Level.COOL.color; OutlookBand.MODERATE -> Level.WARMING.color; OutlookBand.HIGH -> Level.STRAINED.color }
     val already = level >= Level.STRAINED
-    AppCard(tint = color.copy(alpha = 0.07f).compositeOver(Color.White), border = color.copy(alpha = 0.5f).compositeOver(Ink.line)) {
-        Text("NEXT ${o.horizonMin} MINUTES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink.sub, letterSpacing = 1.2.sp)
+    AppCard(tint = color.copy(alpha = 0.06f).compositeOver(Ink.card), border = color) {
+        Text("The next ${o.horizonMin} minutes", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink.sub)
         if (!already) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("${o.strainedPct}%", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = color, style = Tabular)
+            Text("${o.strainedPct}%", fontSize = 46.sp, fontWeight = FontWeight.Black, color = color, style = Tabular)
             Column {
                 Text("chance of reaching Strained", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink.ink)
                 Text("${o.band.word} risk", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
@@ -183,21 +182,21 @@ internal fun CollapseBanner(s: com.thakaan.shift.ShiftSnapshot) {
     val engine = ShiftRuntime.engine
     when {
         s.collapseAlarm -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
-            Text("Alarm: help is being called", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            Text("Alarm: help is being called", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink.alertInk)
             EscalationLines(s)
             PrimaryAction("Someone is with me, stop the alarm", onClick = { engine?.resolveCollapse() }, danger = true)
         }
         s.collapseSecondsLeft > 0 -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
-            Text("Are you OK? Say haan or tap. ${s.collapseSecondsLeft} s", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk, style = Tabular)
+            Text("Are you OK? Say haan or tap. ${s.collapseSecondsLeft} s", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink.alertInk, style = Tabular)
             PrimaryAction("I'm OK", onClick = { engine?.confirmSafe() }, danger = true)
         }
         // Get-Up Vote: the words were heard, now the body gets its say.
         s.collapseStage == "verifying" -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
-            Text("Good. Now stand up and walk a few steps.", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            Text("Good. Now stand up and walk a few steps.", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink.alertInk)
             PrimaryAction("I need help", onClick = { engine?.reportHurt() }, danger = true)
         }
         s.collapseStage == "buddy_check" -> AppCard(tint = Ink.alertBg, border = Ink.alertInk) {
-            Text(s.escalation?.text ?: "Asking your crew to check on you", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink.alertInk)
+            Text(s.escalation?.text ?: "Asking your crew to check on you", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink.alertInk)
             EscalationLines(s)
             PrimaryAction("Someone is here", onClick = { engine?.resolveCollapse() }, danger = true)
         }
