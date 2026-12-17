@@ -31,7 +31,7 @@ It targets the group the theme calls highest-risk: young two-wheeler riders on l
 - The pedestrians around them.
 - Anyone hurt on the road nearby.
 
-**Policy alignment:** the design follows the **Safe System approach**, which assumes people make mistakes and builds the system to catch them. It serves the UN Decade of Action for Road Safety 2021 to 2030, whose target is to halve road deaths (SDG target 3.6).
+**Policy alignment:** the design follows the **Safe System approach**, which assumes people make mistakes and builds the system to catch them: here, missing data never lowers a warning, and a crash starts the call for help even if the rider cannot ask. It serves the UN Decade of Action for Road Safety 2021 to 2030, whose target is to halve road deaths (SDG target 3.6).
 
 ## 2. Problem definition
 
@@ -42,13 +42,9 @@ Their crash risk rises with two human factors nobody measures during a shift:
 - **Heat stress.** Riding at noon in an Indian summer, with a stop at every red light over hot tarmac, slowly raises body strain. Heat slows reaction time and judgement before the rider feels ill.
 - **Fatigue.** Long hours and short sleep make riders drowsy, and a drowsy rider is the last to notice.
 
-The same riders are a danger to people on foot.
-- In 2023, two-wheelers were the vehicle that hit 28.2% of the pedestrians killed in India, more than cars (24.7%) (MoRTH, Road Accidents in India 2023).
-- Wrong-side driving caused 5.4% of road deaths in 2022, second only to speeding (MoRTH, 2022). A delivery rider saving a U-turn is a familiar sight.
+The same riders are a danger to people on foot. In 2023, two-wheelers were the vehicle that hit 28.2% of the pedestrians killed in India, more than cars (24.7%) (MoRTH, Road Accidents in India 2023). Wrong-side driving caused 5.4% of road deaths in 2022, second only to speeding (MoRTH, 2022), and a delivery rider saving a U-turn is a familiar sight.
 
-**Problem statement:** the problem has two halves.
-- A rider who is too hot or too tired to ride safely gets no warning and keeps riding. If they crash, help is slow to reach them.
-- Nothing tells a rider in a hurry when they are putting the people around them at risk.
+**Problem statement:** a rider who is too hot or too tired to ride safely gets no warning and keeps riding, and if they crash, help is slow to reach them. Nothing tells a rider in a hurry when they are putting the people around them at risk.
 
 ## 3. Road users and place
 
@@ -108,9 +104,7 @@ This is a fatigue-risk tool that works at night and behind visors, where the cam
 The 25° limit is the angle at which older drivers are dazzled, as cited by a Taiwan study of 100,411 pedestrian crashes (BMJ Open, 2019). That study found glare-related crashes more likely to kill.
 
 **Speed coach.** Riders speed to save time, so the coach answers in time. Above 55 km/h the phone says what the speed buys and what it costs: "You are at 62. Slowing to 50 for the 4 km left costs only 56 seconds. A crash at 62 is 2.4 times as likely to kill."
-- The risk is the **Power Model** as WHO states it: every 1% more speed means 4% more risk of a fatal crash.
-- 50 km/h is WHO's urban limit.
-- The ride summary adds up the seconds that riding above 50 actually saved.
+The risk is the **Power Model** as WHO states it: every 1% more speed means 4% more risk of a fatal crash. 50 km/h is WHO's urban limit. The ride summary adds up the seconds that riding above 50 actually saved.
 
 **Be seen at dusk.** When the sun drops low, and again when it is dark, the phone says once: headlight on, wear something reflective. In the BMJ's Auckland study, riders in reflective or fluorescent clothing had 37% fewer crash injuries, and riders in a white helmet 24% fewer.
 
@@ -120,9 +114,7 @@ The 25° limit is the angle at which older drivers are dazzled, as cited by a Ta
 - the rider has gone 40 m that way.
 
 Then it says: "Wrong way on a one-way street. People crossing are looking the other way. The legal way is about 62 seconds longer."
-- **The 62 seconds:** the app routes the legal way and the free way to the drop point and subtracts.
-- **Why people crossing are at risk:** they look toward the traffic they expect. In a study of junction crashes, drivers turning scanned the usual direction and missed cyclists coming from the other side (Summala et al., 1996).
-- **Divided roads never warn:** there, two one-way carriageways run side by side.
+The 62 seconds come from routing the legal way and the free way to the drop point and subtracting. People crossing are at risk because they look toward the traffic they expect: in a study of junction crashes, drivers turning scanned the usual direction and missed cyclists coming from the other side (Summala et al., 1996). Divided roads, where two one-way carriageways run side by side, never warn.
 
 **Geofenced 30 km/h pedestrian zones.** 1,978 zones from OpenStreetMap cover the demo area:
 - 446 marked crossings;
@@ -131,8 +123,7 @@ Then it says: "Wrong way on a one-way street. People crossing are looking the ot
 - the market streets.
 
 Inside a zone the speed reference drops from 50 to 30, the speed WHO asks for wherever people walk among traffic. Above 35 km/h for 3 seconds, the phone names the place and prices the risk: "Bus stop, people step out from behind the bus. Slow to 30. It costs only 2 seconds. A crash at 45 is 5 times as likely to kill as at 30."
-- The cost is the seconds that 30 takes over the rest of the zone.
-- London's 20 mph zones cut road casualties by 41.9%, most for young children (Grundy et al., BMJ 2009).
+The cost is the seconds that 30 takes over the rest of the zone. London's 20 mph zones cut road casualties by 41.9%, most for young children (Grundy et al., BMJ 2009).
 
 **"Someone is hurt": a peer-to-peer first-responder network.** The button is on the Ride tab, the Today screen and the riding screen. It does three things:
 - opens the dialler with 112 or 108 filled in;
@@ -141,11 +132,7 @@ Inside a zone the speed reference drops from 50 to 30, the speed WHO asks for wh
 
 Every Thakaan phone in range hears the alert and passes it on, up to 3 hops, for 30 minutes, with no internet. A rider who hears it sees "Someone is hurt about 600 m away" and a **Ride there** button that routes them to it.
 
-**Why it should work:**
-- **The model:** Stockholm's lay-responder dispatch. Texting volunteers within 500 m of a cardiac arrest raised bystander CPR from 48% to 62% (Ringh et al., NEJM 2015).
-- **The barrier:** three in four Indians said they would not help a crash victim, most for fear of the police and courts (SaveLIFE Foundation survey).
-
-**Rights card:** so the screen also shows the helper's legal rights, in the rider's language and in English.
+The model is Stockholm's lay-responder dispatch, where texting volunteers within 500 m of a cardiac arrest raised bystander CPR from 48% to 62% (Ringh et al., NEJM 2015). In India the barrier is fear: three in four people said they would not help a crash victim, most for fear of the police and courts (SaveLIFE Foundation survey). So the screen also shows the helper's legal rights, in the rider's language and in English:
 - No civil or criminal liability (Section 134A, Motor Vehicles Act).
 - No one can force them to give their name or address.
 - They are a witness only if they agree (Good Samaritan Rules, 2020).
@@ -183,23 +170,20 @@ What happens next depends on the answer:
 
 **What is new:**
 
-1. **Fitness-to-ride from the rider's body, not the road.** Existing rider safety tools protect against the road. Thakaan uses multimodal sensing on the phone the rider already carries to judge whether they are fit to be on the road at all.
-2. **A positive-evidence gate.** The app has to see the rider's eyes and a non-strained level before it says "fit". Absence of evidence is never treated as safety.
-3. **Voice-first, eyes-on-road interaction.** Every prompt during a ride is spoken, with its time cost, in the rider's language. The screen is never the channel at speed.
+1. **Fitness-to-ride judged from the rider's body.** Helmets, ABS and speed alerts protect against the road. Thakaan uses multimodal sensing on the phone the rider already carries to judge whether they are fit to be on the road at all.
+2. **A positive-evidence gate.** The app has to see the rider's eyes and a non-strained level before it says "fit".
+3. **Voice-first, eyes-on-road interaction.** Every prompt during a ride is spoken, with its time cost, in the rider's language. Nothing needs a look or a tap while moving.
 4. **Crash detection that does not need the rider to lie still.** Fall detectors on phones and watches usually wait for stillness. A hurt rider who is conscious moves, and needs the question most. Thakaan uses the bike's speed instead.
 5. **Fail-safe by design.** Losing information (no GPS, no face, no pulse) can never lower a warning. A property-based test checks this rule on 1,500 randomly generated shifts with information removed or corrupted.
 6. **Predictive warnings that need no camera.** The sleep clock predicts sleepiness from sleep and the time of day with a published fatigue model. The glare warning works from the sun's position. Neither needs to see the rider's face.
 7. **A behavioural nudge aimed at the real reason for risk.** A rider speeds to save time, so the speed coach answers in time: the seconds saved against how much likelier a crash is to kill.
 8. **Pedestrian protection with no roadside infrastructure.** The wrong-way and pedestrian-zone warnings need no hardware on the road. The one-way rules and the zones are in the offline map, and the voice reaches the one person who can slow down.
-9. **Peer-to-peer emergency response without internet.** A crash victim's nearest help is often another rider. The "Someone is hurt" alert travels phone to phone over Bluetooth LE, and comes with the legal protection that removes the main reason people do not stop.
+9. **Peer-to-peer emergency response without internet.** The "Someone is hurt" alert goes to other riders, who are on the road all shift, phone to phone over Bluetooth LE. It carries the legal protections that answer the main reason people in the SaveLIFE survey gave for not stopping.
 10. **Edge AI with privacy by design.** The app has no internet permission. Pulse, face and voice never leave the phone, and a supervisor sees only the level. This follows the data-minimisation principle of India's Digital Personal Data Protection Act, 2023.
 
 ## 6. Road safety impact
 
-**Theory of change.** Each step leads to the next:
-1. Riders who are measured as impaired are stopped or slowed at the moment of highest risk.
-2. That means fewer impaired-riding minutes, lower speeds where people walk, and faster help after a crash.
-3. That means fewer and less severe crashes for riders and pedestrians.
+**Theory of change.** Thakaan stops or slows a rider at the moment they are measured as impaired, or are riding fast where people walk, and calls help after a crash. Fewer impaired-riding minutes, lower speeds in pedestrian zones and faster help should mean fewer and less severe crashes for riders and pedestrians. The pilot is designed to test that last step.
 
 **Impact pathways:**
 - **Fewer impaired-riding minutes.** Riders at Danger are stopped before they start. Riders who become drowsy or strained mid-ride are told to stop.
@@ -221,10 +205,10 @@ What happens next depends on the answer:
 
 **Scalability.**
 - **Cost per rider:** close to zero. There is no server, data plan or new hardware.
-- **Reach:** it runs on budget phones, so it can reach a workforce NITI Aayog projects at 23.5 million.
+- **Reach:** it runs on budget phones, so a rider does not need a recent phone to use it. Delivery riders are part of the gig workforce NITI Aayog projects at 23.5 million by 2029-30.
 - **Language:** five languages ship today, and more can be added through the same offline voice pipeline.
 
-**What is not yet shown:** we have not shown that Thakaan reduces crashes. That needs the pilot in section 8.
+We have not yet shown that Thakaan reduces crashes. That needs the pilot in section 8.
 
 ## 7. Evidence
 
@@ -249,7 +233,7 @@ What happens next depends on the answer:
 
 ### Verification and validation of the build
 
-- **Automated tests:** 620 automated tests pass, including the fail-safe property-based test. Each feature has its own tests:
+- 620 automated tests pass, including the fail-safe property-based test. Each feature has its own tests:
 
   | Feature | Tests |
   | --- | --- |
@@ -325,7 +309,7 @@ What happens next depends on the answer:
 
 **Running cost after the pilot:** no server and no data plan. Upkeep is the app itself and yearly map updates per city.
 
-**Who deploys it:** a delivery platform or rider union, as an opt-in safety feature. Riders keep their data, and the platform sees only levels. Platforms gain a duty-of-care tool and a measurable safety record for their riders.
+**Who deploys it:** a delivery platform or rider union, as an opt-in safety feature. Riders keep their data, and the platform sees only levels. The platform gets the ride-summary counts (prompts followed, speeding in pedestrian zones, wrong-way metres) as a safety record it can act on.
 
 **Rollout plan:**
 1. **Calibration before the pilot:**
