@@ -66,7 +66,7 @@ app/                    Kotlin + Compose Android app (any Android 8.0+ phone)
   face/ speech/         face check and riding camera, digit-code recogniser
   exposure/             E1/E15/WBGT/GNSS sky view, rest + drink ledgers
   motion/               activity, stops, collapse countdown, road crash, Get-Up Vote (#13–#15, #67, #68)
-  ride/                 pickup check rules, pull-over guard, ride monitor, low-sun glare (#66)
+  ride/                 pickup check rules, pull-over guard, ride monitor, low-sun glare, speed coach, be seen (#66)
   risk/                 TSS, anchored levels, alert ladder, escalation ladder, safety invariant (#39–#42, #69)
   chhaya/               graph, shade layers, strain-aware cost, map screen       (#46–#51)
   mesh/ audit/          Bluetooth LE crew mesh, hash-chained log and signing

@@ -38,6 +38,10 @@ Thakaan is an Android app that runs entirely on the rider's phone, offline, with
 
 **Low-sun glare.** From the sun's position and the GPS heading, the phone says "Sun in your eyes. Slow down and keep a bigger gap" when the rider heads into a low sun, and warns that oncoming drivers may not see them when the sun is behind. The 25° limit is the angle at which older drivers are dazzled, as cited by a Taiwan study of 100,411 pedestrian crashes (BMJ Open, 2019), which found glare-related crashes more likely to kill.
 
+**Speeding, priced in seconds.** Riders speed to save time. Above 55 km/h the phone says what that buys and what it costs: "You are at 62. Slowing to 50 for the 4 km left costs only 56 seconds. A crash at 62 is 2.4 times as likely to kill." The risk is the Power Model as WHO states it: every 1% more speed means 4% more risk of a fatal crash; 50 km/h is WHO's urban limit. The ride summary adds up the seconds that riding above 50 actually saved.
+
+**Be seen at dusk.** When the sun drops low, and again when it is dark, the phone says once: headlight on, wear something reflective. In the BMJ's Auckland study, riders in reflective or fluorescent clothing had 37% fewer crash injuries, and riders in a white helmet 24% fewer.
+
 **After a crash: detection and a help ladder.** If the rider was moving at 15 km/h or more, the phone feels a hard impact (3 g), and the rider is still stopped 8 seconds later, the phone asks aloud "are you OK?".
 - "I'm OK", followed by standing up and walking: nothing more happens.
 - No answer: it asks the rider's crew nearby over Bluetooth (no internet needed) and the supervisor at once, then, about a minute later, offers an SMS to the emergency contact with the location, and shows 112.
@@ -53,7 +57,8 @@ Thakaan is an Android app that runs entirely on the rider's phone, offline, with
 4. **Crash detection that does not need the rider to lie still.** Fall detectors on phones and watches usually wait for stillness. A hurt rider who is conscious moves, and needs the question most; Thakaan uses the bike's speed instead.
 5. **Fail-safe by design.** Losing information (no GPS, no face, no pulse) can never lower a warning. This rule is checked by a property test that runs 1,500 randomly generated shifts with information removed or corrupted.
 6. **Two warnings that work when the camera cannot.** The sleep clock predicts sleepiness from sleep and the time of day with a published fatigue model, and the glare warning works from the sun's position. Neither needs to see the rider's face.
-7. **Offline and private.** No internet permission. Pulse, face and voice never leave the phone; a supervisor sees only the level.
+7. **It argues with the rider's real reason for risk.** A rider speeds to save time, so the speed coach answers in time: the seconds saved against how much likelier a crash is to kill.
+8. **Offline and private.** No internet permission. Pulse, face and voice never leave the phone; a supervisor sees only the level.
 
 ## 6. Road safety impact
 
@@ -74,10 +79,12 @@ We have not shown that Thakaan reduces crashes. That needs the pilot in section 
 - The driver was drowsy, measured by eye closure, in 9.5% of crashes in a large US naturalistic driving study (car drivers; no rider-specific figure found). AAA Foundation for Traffic Safety. https://aaafoundation.org/prevalence-drowsy-driving-crashes-estimates-large-scale-naturalistic-driving-study/
 - In a study of 100,411 pedestrian crashes in Taiwan (2003 to 2016), 13,355 involved sun glare, and those were more likely to be fatal. *BMJ Open*, 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6720250/
 - The Three-Process Model of Alertness predicts sleepiness from sleep and the body clock, and was validated on truck drivers, train drivers and lab subjects. Åkerstedt, Folkard and Portin, *Aviation, Space, and Environmental Medicine*, 2004. https://pubmed.ncbi.nlm.nih.gov/15018267/
+- Every 1% increase in mean speed produces a 4% increase in fatal crash risk (the Power Model). WHO road traffic injuries fact sheet. https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries
+- Motorcycle riders wearing reflective or fluorescent clothing had a 37% lower risk of crash injury, and those with a white helmet a 24% lower risk, in a case-control study of 463 crashed and 1,233 control riders in Auckland. Wells et al., *BMJ*, 2004. https://pubmed.ncbi.nlm.nih.gov/14742349/
 - In a 2025 survey of 1,000 Indian platform workers in 10 cities, 27% reported a traffic accident and 62% a near miss (self-reported, not peer-reviewed). https://trak.in/stories/27-gig-workers-encounter-accidents-25-work-more-than-70-hrs-week/
 
 **That the solution works as built:**
-- 583 automated tests pass, including the fail-safe property test, 10 tests for the pull-over guard, 8 for the sleep clock (checked against the paper's worked values), 7 for the glare warning, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
+- 594 automated tests pass, including the fail-safe property test, 10 tests for the pull-over guard, 8 for the sleep clock (checked against the paper's worked values), 7 for the glare warning, 6 for the speed coach (checked against WHO's 1% to 4% figure), 5 for the dusk reminder, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
 - On an Android emulator: setup, sensing, a simulated fall with no answer (crew, supervisor, then SMS and 112 offered at about one minute), "I'm OK" without getting up (crew asked), and offline routing.
 - On an Android 8.0 emulator with 2 GB of memory and 2 cores: setup, sensing, the fall check through to the alarm, the pickup check and a ride, with no crash.
 - On a real phone, earlier: the strain level, the core-temperature filter against its 7 published reference vectors, offline routing, the collapse countdown, and the safety checks.
@@ -86,6 +93,7 @@ We have not shown that Thakaan reduces crashes. That needs the pilot in section 
 - **No accuracy figure exists** for crash detection or drowsiness. The thresholds are design values, not tuned on real riders or real crashes.
 - **Night, rain and helmets:** the eye reading needs a visible face in usable light. At night, behind a tinted or fogged visor, or in rain, it often cannot read the eyes, which gives no eye-based drowsiness warning (it never wrongly says "fit"). The sleep clock still warns, but only if the rider answered the sleep questions, and its parameters are group averages, not fitted to the rider.
 - **Phone placement:** a phone falling off its mount at speed looks like a crash (one false prompt, cancelled with a tap). A crash under 15 km/h, or with no GPS fix just before it, is missed by the crash rule.
+- **Speed numbers:** the Power Model was fitted to mean speeds on whole roads and fits highways better than city streets, and the app knows no posted limits, only WHO's 50 km/h. The Auckland figures are associations, not a measured effect of a vest.
 - **Rural roads:** the offline map is city-only, and GPS speed is less reliable with poor sky view.
 - **Translations:** the Hindi, Kannada, Tamil and Telugu lines need review by native speakers.
 
