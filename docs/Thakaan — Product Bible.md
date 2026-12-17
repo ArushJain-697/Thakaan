@@ -47,7 +47,7 @@ The first text of this bible described the product as designed. Since then the d
 
 **How to read status.** Three words are used on purpose:
 
-- **Built:** code exists and laptop unit tests pass (558 test cases across 71 test files on 16 Dec 2026, plus the watch app's own tests).
+- **Built:** code exists and laptop unit tests pass (583 test cases on 17 Dec 2026, plus the watch app's own tests).
 - **Seen on the phone:** the first test phone, a high-end Android phone, showed it working.
 - **Seen on the emulator:** an Android emulator showed it working in December 2026 (Android 16, and Android 8.0 with 2 GB of memory and 2 cores for the budget-phone build).
 - **Not verified:** built, but a human, a reference device, a real ride or real outdoor conditions are still needed. Nothing in this class may be claimed as working.
@@ -730,7 +730,7 @@ The pitch deck (10 slides, built from real app screens) and the idea document ar
 | --- | --- |
 | How accurate is the crash detection? | Not measured. The thresholds are design values. It needs staged drops of a mounted phone and logged rides over potholes and speed breakers before anyone quotes a number. A false trigger costs one tap, because it only starts the "are you OK" countdown. |
 | What if the phone falls off its mount? | That looks like a crash: one false countdown, cancelled with a tap. |
-| Does drowsiness detection work with a helmet or at night? | Often not: a tinted or fogged visor, night or rain gives "face not seen". That never counts as fit and never lowers a level, but it also gives no drowsiness warning. |
+| Does drowsiness detection work with a helmet or at night? | The eye reading often does not: a tinted or fogged visor, night or rain gives "face not seen", which never counts as fit and never lowers a level. The sleep clock covers this gap: from hours slept and wake time it predicts sleepiness with the Three-Process Model of Alertness, with no camera. |
 | Will it run on a cheap phone? | It installs on Android 8.0 and newer, 32-bit or 64-bit, every model on the CPU, in a 36 MB debug APK. It ran on an Android 8.0 emulator with 2 GB of memory; it has not been timed on a real budget phone. |
 | Does the rider have to tap while riding? | No. While moving it only speaks and vibrates. "I'm OK" is answered after the bike has stopped, by voice or a tap. |
 | Who gets called after a crash? | Crew and the supervisor at once, then an SMS to the emergency contact at 60 s with 112 on screen. Nothing is sent or dialled without a human tap. |
@@ -753,7 +753,7 @@ The pitch deck (10 slides, built from real app screens) and the idea document ar
 The deck's "where it fails" slide is a short form of this list. Naming the limits ourselves is better than a reviewer finding them.
 
 - **No accuracy figure exists for crash detection or drowsiness.** The thresholds are design values. Neither has been tried on a real crash, a real drowsy rider, or a logged ride over potholes and speed breakers.
-- **Night, rain and helmets.** The eye reading needs a visible face in usable light. With a tinted or fogged visor, at night or in rain it will often read "face not seen": never fit, never a lower level, but no drowsiness warning either.
+- **Night, rain and helmets.** The eye reading needs a visible face in usable light. With a tinted or fogged visor, at night or in rain it will often read "face not seen": never fit, never a lower level, and no eye-based warning. The sleep clock still warns if the rider answered the sleep questions.
 - **Phone placement.** Crash detection assumes a handlebar mount or a phone carried on the rider. A phone falling off its mount at speed looks like a crash. A crash below 15 km/h, or with no GPS fix just before it, is missed.
 - **Heat to crash is evidence, not proof.** Studies link heat and drowsiness to crashes; nobody has shown that Thakaan's prompts reduce crashes. That needs a pilot.
 - **Budget phones are not yet measured.** The app ran on an Android 8.0 emulator with 2 GB of memory; speed, battery and heat on a real budget phone, and the 32-bit build, are untested.

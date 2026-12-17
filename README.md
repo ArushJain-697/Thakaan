@@ -12,6 +12,10 @@
 
 </div>
 
+> **Knows you're too sleepy before your eyes show it.** Thakaan runs the Three-Process Model of Alertness ([Åkerstedt, Folkard and Portin, 2004](https://pubmed.ncbi.nlm.nih.gov/15018267/)), a fatigue model used to check the shift plans of train drivers and airline crews, on how long you slept and when you woke. It tells a night rider "alert until about 01:15" and asks for a 20-minute nap once you cross the line where, in the paper, brain-wave signs of sleepiness can double. No camera needed, so it still works at night, under a visor and in rain.
+>
+> **Warns you about the sun.** From the sun's position and your GPS heading, it warns you when a low sun is in your eyes, or behind you and in oncoming drivers' eyes. A study of 100,411 pedestrian crashes in Taiwan ([BMJ Open, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6720250/)) found glare-related crashes were more likely to kill.
+
 ---
 
 ## Road safety: Theme 2, protecting two-wheeler riders
@@ -32,6 +36,8 @@
 | Moment | What happens | Where in the code |
 |---|---|---|
 | Before a ride | A 2-minute pickup check (face, pulse, tapping, how you feel). Danger means **do not ride**; Strained, a reported symptom or drowsy eyes mean rest first. Fit needs positive evidence: a face the camera could not read never counts as fit | `ride/RideRules.kt` (`RideFitness`) |
+| Sleep clock | From the check-in's hours slept and wake time, the Three-Process Model predicts alertness through the day and shows when it will fall below the sleepiness line. Below it, the pickup check asks for a 20-minute nap and the ride guard says so aloud, at most every 15 minutes. It needs no camera, so it covers the night and visor cases the eye reading misses | `body/SleepClock.kt`, `ride/RideGuard.kt` |
+| Low sun | The sun's position (NOAA algorithm) against the GPS heading: within 25° of the line of travel, one spoken warning to slow down and keep a gap, or, with the sun behind, to watch for oncoming drivers who cannot see you. At most once every 10 minutes, only while moving | `ride/SunGlare.kt` |
 | While riding | The front camera reads the eyes in short windows (not at stops, not near the drop point, not when the phone is hot). Drowsy signs or a level of Strained or Danger trigger a **spoken** pull-over prompt with its time cost, repeated every minute while the rider keeps moving | `ride/RideGuard.kt`, `ride/RideMonitor.kt` |
 | A crash | Riding at 15 km/h or more, a 3 g impact, then still stopped 8 s later: the phone asks aloud "are you OK" for 15 s. No answer raises the alarm: nearby crew and the supervisor are asked at once, and 60 s later SMS to the emergency contact is offered, with 112 on screen | `motion/RideCrash.kt`, `risk/EscalationLadder.kt` |
 | A fall at a stop or a heat collapse | Fall or slump plus stillness, then the same countdown | `motion/Collapse.kt` |
@@ -39,13 +45,15 @@
 
 **What is new for this challenge** (the heat-strain engine, sensing and routing were built earlier):
 - the spoken pull-over guard and road-crash detection at speed;
+- the sleep clock (Three-Process Model of Alertness) and the low-sun glare warning;
 - the help-escalation ladder with SMS and 112, and the stand-up check after "I'm OK";
 - rider-set privacy rules, drink and rest reminders, and an optional Wear OS watch for pulse and falls;
 - **runs on budget phones:** every model now runs on the CPU (the NPU, GPU and language-model paths are gone), and the app installs on Android 8.0 and newer, 32-bit or 64-bit, in a 36 MB debug APK instead of 144 MB.
 
 **Honest limits.** Read these before any number in this README.
 - **No accuracy figure exists for crash detection or drowsiness.** The thresholds are design values. Neither has been tried on a real crash, a real drowsy rider, or a logged ride over potholes and speed breakers.
-- **Night, rain and helmets.** The eye reading needs a visible face in usable light. At night, with a tinted or fogged visor, or in rain, it will often read "face not seen", which never counts as fit and never lowers a level, but also gives no drowsiness warning.
+- **Night, rain and helmets.** The eye reading needs a visible face in usable light. At night, with a tinted or fogged visor, or in rain, it will often read "face not seen", which never counts as fit and never lowers a level, and gives no eye-based drowsiness warning. The sleep clock still warns in these cases, but only if the rider answered the two sleep questions.
+- **The sleep clock is a group average.** The model's parameters come from lab and field studies of drivers, not from this rider, and it leaves out naps, caffeine and the post-lunch dip. It can add a warning, never remove one.
 - **Phone placement.** Crash detection assumes the phone is mounted on the handlebar or carried on the rider. A phone falling off its mount at speed looks like a crash (one false countdown, cancelled with a tap). A crash below 15 km/h, or with no GPS fix just before it, is missed by this rule.
 - **Distraction.** While moving, the app speaks and vibrates; it never asks for a tap. The "I'm OK" answer comes after the bike has stopped.
 - **Heat to crash is evidence, not proof.** The studies above link heat and drowsiness to crashes; nobody has yet shown that Thakaan's prompts reduce crashes. That needs a pilot.
@@ -97,6 +105,8 @@ The system answers seven questions, in order, before it says a word to the worke
 | Supervisor console | Local web page; levels and coarse reasons only, never raw heart rate or voice | Built, verifier cross-checked |
 | Crew mesh | Bluetooth LE flood reports and buddy alerts, no internet | Built |
 | Pull-over guard | Spoken pull-over prompts while riding when drowsy or Strained or Danger, repeated while the rider keeps moving | Built, laptop-tested; not tried on a real ride |
+| Sleep clock | Three-Process Model of Alertness from hours slept and wake time; nap advice at pickup and a spoken prompt while riding | Built, laptop-tested against the paper's worked values |
+| Low-sun warning | Sun position against GPS heading; spoken glare warning ahead or behind | Built, laptop-tested; not tried on a real ride |
 | Road-crash detection | Riding speed, impact, then stopped: starts the "are you OK" countdown | Built, laptop-tested with synthetic rides; no real crash data |
 | Help escalation | After a fall or crash with no answer: crew and supervisor at once, then SMS to the emergency contact and 112 at 60 s. "I'm OK but not up": crew first, supervisor at 2 min, SMS at 5 min | Built, seen on the emulator |
 | Runs on budget phones | Android 8.0 and newer, 32-bit and 64-bit ARM, every model on the CPU; newer Android features sit behind version checks | Built; seen on an Android 8.0 emulator with 2 GB of memory, not yet on a real budget phone |
@@ -291,7 +301,7 @@ Results on emulators (December 2026):
 
 | Result | Value |
 |---|---|
-| Unit tests | **558 pass**, 0 fail, 5 skipped by design |
+| Unit tests | **583 pass**, 0 fail, 5 skipped by design |
 | Android 8.0, 2 GB of memory, 2 cores | Setup, sensing, a fall through to the alarm (crew, supervisor, SMS, 112), the pickup check, a ride, vibration and the signal reading all run with no crash. This run found and fixed two crashes that only happen on older Android |
 | Android 16 | The ride screens, "Do not ride now", "Take 5 minutes to rest" and the alarm, captured for the [pitch deck](docs/road-safety/) |
 | Older-Android check | Android lint reports no call that needs a newer Android than 8.0 |
@@ -399,12 +409,12 @@ On the phone tap *Copy status for console*, then paste into the console page. Th
 ## Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest      # laptop unit tests (558), including the safety property test
+./gradlew :app:testDebugUnitTest      # laptop unit tests (583), including the safety property test
 ./gradlew :app:lintDebug              # flags any call that needs a newer Android than 8.0
 node console/verify_test.js           # console chain verifier against Kotlin-generated fixtures
 ```
 
-The road-safety rules have their own tests: `RideGuardTest` (pull-over prompts), `RideCrashTest` (crash, pothole, hard braking, lost GPS) and `ShiftRideCrashTest` (a crash through the whole shift engine).
+The road-safety rules have their own tests: `RideGuardTest` (pull-over prompts), `SleepClockTest` (the model against the paper's values), `SunGlareTest`, `RideCrashTest` (crash, pothole, hard braking, lost GPS) and `ShiftRideCrashTest` (a crash through the whole shift engine).
 
 On the phone, open **Diagnostics**:
 

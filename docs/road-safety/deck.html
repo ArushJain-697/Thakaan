@@ -390,11 +390,12 @@
 <section class="slide s8" aria-label="Evidence and limits">
   <div class="l">
     <h2>What we have shown</h2>
-    <div class="num">558</div>
-    <p class="after">automated tests pass. 16 are new for riding:</p>
+    <div class="num">583</div>
+    <p class="after">automated tests pass. 41 are new for riding:</p>
     <ul>
       <li>a crash, a pothole, hard braking, a short stop</li>
       <li>lost GPS, a phone dropped while parked</li>
+      <li>the sleep clock against the published model's own numbers, and the low-sun warning</li>
       <li>a full crash run through the whole engine</li>
       <li>on an emulator: setup, the fall check, crew, supervisor, SMS, 112, offline routing</li>
       <li>on Android 8.0 with 2 GB of memory: sensing, the fall alarm, the pickup check, a ride</li>
@@ -404,7 +405,7 @@
     <h2>and where it fails</h2>
     <ul>
       <li>No accuracy figure for crash or drowsiness: the thresholds are design values.</li>
-      <li>Night, rain and tinted visors hide the eyes. Then there is no warning, but never a false "fit".</li>
+      <li>Night, rain and tinted visors hide the eyes. Then only the sleep clock can warn, and only if the rider answered its two questions.</li>
       <li>A phone falling off its mount looks like a crash.</li>
       <li>Crashes under 15 km/h are missed.</li>
       <li>The Get-Up Vote has not been tried with a person, and the watch never on a real watch.</li>

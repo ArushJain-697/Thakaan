@@ -34,6 +34,10 @@ Thakaan is an Android app that runs entirely on the rider's phone, offline, with
 
 **While riding: a spoken pull-over guard.** The front camera reads the eyes in short windows (not at stops, not near the drop point, not when the phone is hot). If it sees drowsy signs, or the strain level reaches Strained or Danger, the phone **says** "pull over in shade and drink water, it takes 5 minutes" in the rider's language (Hindi, Kannada, Tamil, Telugu or English). It never asks for a tap while the bike is moving. It repeats every minute until the rider stops, then thanks them. The ride summary counts prompts that were not followed.
 
+**The sleep clock: a warning that needs no camera.** The daily check-in asks two one-tap questions: hours slept and wake time. From these the app runs the Three-Process Model of Alertness (Åkerstedt, Folkard and Portin, 2004), a published model used to check the shift plans of train drivers and airline crews. It predicts alertness through the day and shows "alert until about 01:15". Once the prediction falls below the model's sleepiness line, where the paper reports brain-wave signs of sleepiness sharply increasing and sometimes doubling, the pickup check asks for a 20-minute nap and the ride guard says so aloud, at most every 15 minutes. This covers night riding and visors, where the camera cannot see the eyes.
+
+**Low-sun glare.** From the sun's position and the GPS heading, the phone says "Sun in your eyes. Slow down and keep a bigger gap" when the rider heads into a low sun, and warns that oncoming drivers may not see them when the sun is behind. The 25° limit is the angle at which older drivers are dazzled, as cited by a Taiwan study of 100,411 pedestrian crashes (BMJ Open, 2019), which found glare-related crashes more likely to kill.
+
 **After a crash: detection and a help ladder.** If the rider was moving at 15 km/h or more, the phone feels a hard impact (3 g), and the rider is still stopped 8 seconds later, the phone asks aloud "are you OK?".
 - "I'm OK", followed by standing up and walking: nothing more happens.
 - No answer: it asks the rider's crew nearby over Bluetooth (no internet needed) and the supervisor at once, then, about a minute later, offers an SMS to the emergency contact with the location, and shows 112.
@@ -48,7 +52,8 @@ Thakaan is an Android app that runs entirely on the rider's phone, offline, with
 3. **Voice-only while moving.** Every in-ride prompt is spoken, with its time cost, in the rider's language. The screen is never the channel at speed.
 4. **Crash detection that does not need the rider to lie still.** Fall detectors on phones and watches usually wait for stillness. A hurt rider who is conscious moves, and needs the question most; Thakaan uses the bike's speed instead.
 5. **Fail-safe by design.** Losing information (no GPS, no face, no pulse) can never lower a warning. This rule is checked by a property test that runs 1,500 randomly generated shifts with information removed or corrupted.
-6. **Offline and private.** No internet permission. Pulse, face and voice never leave the phone; a supervisor sees only the level.
+6. **Two warnings that work when the camera cannot.** The sleep clock predicts sleepiness from sleep and the time of day with a published fatigue model, and the glare warning works from the sun's position. Neither needs to see the rider's face.
+7. **Offline and private.** No internet permission. Pulse, face and voice never leave the phone; a supervisor sees only the level.
 
 ## 6. Road safety impact
 
@@ -67,17 +72,19 @@ We have not shown that Thakaan reduces crashes. That needs the pilot in section 
 - Across 272 Latin American cities (2000 to 2019), road deaths were 1.16 times as likely on very hot days and 1.18 times on extremely hot days. SALURBAL, Drexel University, 2025. https://drexel.edu/lac/media/news/2025/October/heat-road-mortality/
 - In Jinan, China, high temperatures were associated with road deaths over the following days, most strongly for motorcycle occupants. https://pmc.ncbi.nlm.nih.gov/articles/PMC11074458
 - The driver was drowsy, measured by eye closure, in 9.5% of crashes in a large US naturalistic driving study (car drivers; no rider-specific figure found). AAA Foundation for Traffic Safety. https://aaafoundation.org/prevalence-drowsy-driving-crashes-estimates-large-scale-naturalistic-driving-study/
+- In a study of 100,411 pedestrian crashes in Taiwan (2003 to 2016), 13,355 involved sun glare, and those were more likely to be fatal. *BMJ Open*, 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6720250/
+- The Three-Process Model of Alertness predicts sleepiness from sleep and the body clock, and was validated on truck drivers, train drivers and lab subjects. Åkerstedt, Folkard and Portin, *Aviation, Space, and Environmental Medicine*, 2004. https://pubmed.ncbi.nlm.nih.gov/15018267/
 - In a 2025 survey of 1,000 Indian platform workers in 10 cities, 27% reported a traffic accident and 62% a near miss (self-reported, not peer-reviewed). https://trak.in/stories/27-gig-workers-encounter-accidents-25-work-more-than-70-hrs-week/
 
 **That the solution works as built:**
-- 558 automated tests pass, including the fail-safe property test, 6 tests for the pull-over guard, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
+- 583 automated tests pass, including the fail-safe property test, 10 tests for the pull-over guard, 8 for the sleep clock (checked against the paper's worked values), 7 for the glare warning, and 10 for crash detection (crash, pothole, hard braking, short stop, lost GPS, a phone dropped while parked, and a full crash through the shift engine).
 - On an Android emulator: setup, sensing, a simulated fall with no answer (crew, supervisor, then SMS and 112 offered at about one minute), "I'm OK" without getting up (crew asked), and offline routing.
 - On an Android 8.0 emulator with 2 GB of memory and 2 cores: setup, sensing, the fall check through to the alarm, the pickup check and a ride, with no crash.
 - On a real phone, earlier: the strain level, the core-temperature filter against its 7 published reference vectors, offline routing, the collapse countdown, and the safety checks.
 
 **Where it fails or is unproven (stated plainly):**
 - **No accuracy figure exists** for crash detection or drowsiness. The thresholds are design values, not tuned on real riders or real crashes.
-- **Night, rain and helmets:** the eye reading needs a visible face in usable light. At night, behind a tinted or fogged visor, or in rain, it often cannot read the eyes, which gives no drowsiness warning (it never wrongly says "fit").
+- **Night, rain and helmets:** the eye reading needs a visible face in usable light. At night, behind a tinted or fogged visor, or in rain, it often cannot read the eyes, which gives no eye-based drowsiness warning (it never wrongly says "fit"). The sleep clock still warns, but only if the rider answered the sleep questions, and its parameters are group averages, not fitted to the rider.
 - **Phone placement:** a phone falling off its mount at speed looks like a crash (one false prompt, cancelled with a tap). A crash under 15 km/h, or with no GPS fix just before it, is missed by the crash rule.
 - **Rural roads:** the offline map is city-only, and GPS speed is less reliable with poor sky view.
 - **Translations:** the Hindi, Kannada, Tamil and Telugu lines need review by native speakers.
